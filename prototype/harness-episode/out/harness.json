@@ -1,0 +1,593 @@
+{
+ "plan": {
+  "moment": "She secretly takes one leaf out of the Chaitanya Bhagavata and hides it under the firewood in the kitchen.",
+  "moment_src": [
+   "42.24",
+   "43.14"
+  ],
+  "before": "She is so afraid of blame that she will not even look at a piece of paper in front of others.",
+  "after": "She holds a stolen page in her left hand while she cooks and looks at it inside her veil.",
+  "big_question": "She wants to learn to read; if anyone finds out, she faces endless blame and harsh words.",
+  "opening_src": [
+   "31.6",
+   "31.7",
+   "31.8",
+   "31.9",
+   "31.10",
+   "31.17",
+   "31.18",
+   "31.19",
+   "32.1",
+   "32.2",
+   "32.3",
+   "32.4",
+   "40.10"
+  ],
+  "scenes": [
+   {
+    "title": "The dream",
+    "place": "asleep, then awake with her eyes closed",
+    "action": "she dreams she is reading the Chaitanya Bhagavata, a book she has never seen, wakes in joy, and asks God to show her that book",
+    "src": [
+     "41.7",
+     "41.8",
+     "41.9",
+     "41.10",
+     "41.13",
+     "41.23",
+     "42.3",
+     "42.4",
+     "42.5"
+    ],
+    "link": "BUT she cannot read, so how would she even know which book it is?"
+   },
+   {
+    "title": "The book arrives",
+    "place": "the kitchen",
+    "action": "while she cooks, her husband tells their son Bipin that the Chaitanya Bhagavata will stay here, and leaves it; she hurries to look and remembers it by its pictures",
+    "src": [
+     "42.10",
+     "42.11",
+     "42.12",
+     "42.13",
+     "42.14",
+     "42.15",
+     "42.17",
+     "42.18",
+     "42.20",
+     "42.21",
+     "42.22",
+     "42.23"
+    ],
+    "link": "SO now that she knows the book, she does something she has never dared"
+   },
+   {
+    "title": "One leaf",
+    "place": "the room, then the kitchen",
+    "action": "when the book is put away in the room she opens it and hides one leaf; frightened, she looks for a safe place and hides it under the firewood in the kitchen",
+    "src": [
+     "42.24",
+     "42.25",
+     "43.2",
+     "43.3",
+     "43.10",
+     "43.11",
+     "43.12",
+     "43.13",
+     "43.14"
+    ],
+    "link": "BUT she has the leaf and no time to look at it"
+   },
+   {
+    "title": "Inside the veil",
+    "place": "the kitchen, cooking",
+    "action": "with chores all day and children waking at night there is no time, so she holds the leaf in her left hand while cooking and looks at it inside her veil; she hides one of her son's palm leaves too and compares the letters",
+    "src": [
+     "43.15",
+     "43.16",
+     "43.20",
+     "43.21",
+     "43.22",
+     "44.9",
+     "44.10",
+     "44.11",
+     "44.12",
+     "44.13",
+     "44.14",
+     "44.15"
+    ],
+    "link": ""
+   }
+  ]
+ },
+ "parts": [
+  {
+   "part": "opening",
+   "lines": [
+    {
+     "type": "aside",
+     "kn": "ಬಾ ಮಗು, ಕೂತ್ಕೋ. ಕಾಫಿ ಆಯ್ತಾ?",
+     "src": [],
+     "en": "Come on baby, sit down. Did you get the coffee?"
+    },
+    {
+     "type": "book",
+     "kn": "ರಾಸಸುಂದರಿ ಆಗ ಬರೀ ಹದಿನಾಲ್ಕು ವರ್ಷದವಳು, ಮನಸಲ್ಲಿ ಓದ್ಬೇಕು ಅಂತ ಆಸೆ ಪಟ್ಟಳು.",
+     "src": [
+      "31.6",
+      "31.7"
+     ],
+     "p": 0.9755674600601196,
+     "en": "Rasasundari was just fourteen years old when she wished to study."
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕಾಲದಲ್ಲಿ ಹೆಣ್ಣುಮಕ್ಕಳು ಓದೋ ಹಾಗಿಲ್ಲ ಅಂತಿದ್ರು.",
+     "src": [
+      "31.8",
+      "31.9"
+     ],
+     "p": 0.9041855931282043,
+     "en": "Back then, they used to say girls shouldn't study."
+    },
+    {
+     "type": "book",
+     "kn": "ಜನ ಐದು ಹತ್ತು ಜನ ಸೇರಿ ಈ ತರಹ ಮಾತಾಡ್ತಿದ್ರು.",
+     "src": [
+      "31.17",
+      "31.18"
+     ],
+     "p": 0.9387999176979065,
+     "en": "Five or ten people would gather and talk like this."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಬರೆದ ಹಾಳೆಯನ್ನು ಬೇರೆಯವರ ಮುಂದೆ ನೋಡೋಕೆ ಹೆದರುತ್ತಾಳೆ.",
+     "src": [
+      "32.1",
+      "32.2"
+     ],
+     "p": 0.9428024291992188,
+     "en": "She was afraid to show her written paper to others."
+    }
+   ]
+  },
+  {
+   "part": "scene 1",
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಒಂದು ರಾತ್ರಿ ಅವಳು ನಿದ್ದೆಯಲ್ಲಿ ಚೈತನ್ಯ ಭಾಗವತ ಪುಸ್ತಕ ತೆಗಿತಿದ್ದಾಳೆ.",
+     "src": [
+      "41.7"
+     ],
+     "p": 0.9486134648323059,
+     "en": "One night, she took out the Chaitanya Bhagavata book in her sleep."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆ ಪುಸ್ತಕ ಓದ್ತಾ ಇದ್ದಾಳೆ ಅಂತ ಕನಸು ಬೀಳ್ತಾಳೆ.",
+     "src": [
+      "41.7"
+     ],
+     "p": 0.9496023058891296,
+     "en": "She dreamt that she was reading that book."
+    },
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಅವಳು ಎಚ್ಚರ ಆಗುತ್ತಾಳೆ.",
+     "src": [
+      "41.8"
+     ],
+     "p": 0.8749871850013733,
+     "en": "Then she woke up."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ದೇಹ ಮನಸ್ಸು ಒಮ್ಮೆಲೇ ಖುಷಿಯಿಂದ ತುಂಬಿ ಹೋಗುತ್ತೆ.",
+     "src": [
+      "41.9"
+     ],
+     "p": 0.9637432098388672,
+     "en": "Her body and mind were instantly filled with joy."
+    },
+    {
+     "type": "book",
+     "kn": "ಎಚ್ಚರ ಆದ್ಮೇಲೂ ಅವಳು ಕಣ್ಣು ಮುಚ್ಚಿಕೊಂಡೇ ಆ ಕನಸನ್ನ ನೆನಪು ಮಾಡ್ಕೊಳ್ತಾಳೆ.",
+     "src": [
+      "41.10"
+     ],
+     "p": 0.9535305500030518,
+     "en": "Even after waking up, she kept her eyes closed and recalled that dream."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಈ ಚೈತನ್ಯ ಭಾಗವತ ಪುಸ್ತಕನ ನಿಜ ಜೀವನದಲ್ಲಿ ಯಾವತ್ತೂ ನೋಡಿಲ್ಲ.",
+     "src": [
+      "41.13"
+     ],
+     "p": 0.9581356644630432,
+     "en": "She had never seen this Chaitanya Bhagavata book in real life."
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಮನೆಯಲ್ಲಿ ಬೇರೆ ಪುಸ್ತಕಗಳು ಇರ್ಬೋದು ಅಂತ ಅವಳು ಅನ್ಕೊಳ್ತಾಳೆ.",
+     "src": [
+      "41.23"
+     ],
+     "p": 0.9246026277542114,
+     "en": "She thought there might be other books in this house."
+    },
+    {
+     "type": "aside",
+     "kn": "ಕನಸು ಬರೀ ಕನಸು, ಆದ್ರೆ ಅವಳಿಗೆ ಅದು ದೊಡ್ಡ ಖುಷಿ ಕೊಡ್ತು ಅಂತ ನನಗನ್ಸುತ್ತೆ.",
+     "src": [],
+     "tag": "[LAUGH]",
+     "tagWhy": "ಅವಳಿಗೆ ಅದು ದೊಡ್ಡ ಖುಷಿ ಕೊಡ್ತು",
+     "en": "It was just a dream, but I imagine it gave her a lot of happiness."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಓದೋಕೆ ಬರಲ್ಲ, ಅದಕ್ಕೆ ಆ ಪುಸ್ತಕನ ಗುರುತು ಹಿಡಿಯೋಕೆ ಆಗಲ್ಲ ಅಂತ ಅವಳಿಗೆ ಗೊತ್ತು.",
+     "src": [
+      "42.3"
+     ],
+     "p": 0.952089250087738,
+     "en": "She knew she couldn't read, so she couldn't recognize the book."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ತನಗೆ ಓದೋಕೆ ಬರಲ್ಲ, ಅದ್ರಿಂದ ಪುಸ್ತಕ ಗುರುತು ಹಿಡಿಯೋಕೆ ಆಗಲ್ಲ ಅಂತ ಅಂದುಕೊಳ್ತಾಳೆ.",
+     "src": [
+      "42.3",
+      "42.4"
+     ],
+     "p": 0.9398694038391113,
+     "en": "She thought to herself that since she couldn't read, she wouldn't be able to recognize the book."
+    }
+   ]
+  },
+  {
+   "part": "scene 2",
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಡುಗೆ ಮನೆಯಲ್ಲಿ ಅಡುಗೆ ಮಾಡ್ತಾ ಇರ್ತಾಳೆ.",
+     "src": [
+      "42.10",
+      "42.11",
+      "42.12",
+      "42.13"
+     ],
+     "p": 0.9584764838218689,
+     "en": "She was cooking in the kitchen."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಡುಗೆ ಮನೆಯಲ್ಲಿ ಇದ್ದಾಗ ಗಂಡ ಬಂದು ಪುಸ್ತಕ ಅಲ್ಲೇ ಇರ್ಲಿ ಅಂದರು.",
+     "src": [
+      "42.11",
+      "42.12"
+     ],
+     "p": 0.8473352789878845,
+     "en": "When she was in the kitchen, her husband came and said to leave the book right there."
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಮಾತುಗಳನ್ನ ಅವಳು ಅಡುಗೆ ಮನೆಯಲ್ಲಿ ಕೇಳಿಸ್ಕೊಳ್ತಾಳೆ.",
+     "src": [
+      "42.13"
+     ],
+     "p": 0.9596895575523376,
+     "en": "She heard those words in the kitchen."
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಸೌದೆ ಒಲೆ ಉರಿ ಹೊಗೆಯ ವಾಸನೆ ಮಧ್ಯೆ ಆ ಪುಸ್ತಕ ಬಂತು.",
+     "src": [],
+     "en": "I imagine the book arrived amidst the burning firewood, the stove fire, and the smell of smoke."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಖುಷಿಯಿಂದ ಓಡಿ ಹೋಗಿ ಆ ಚೈತನ್ಯ ಭಾಗವತ ಅಲ್ಲೇ ಇರೋದನ್ನ ನೋಡ್ತಾಳೆ.",
+     "src": [
+      "42.15"
+     ],
+     "p": 0.9643901586532593,
+     "en": "She happily ran and saw the Chaitanya Bhagavata right there."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಆಗಿದ್ದ ಅಪಾರ ಸಂತೋಷನ ವರ್ಣಿಸೋಕೆ ಆಗಲ್ಲ.",
+     "src": [
+      "42.14",
+      "42.15"
+     ],
+     "p": 0.9560897350311279,
+     "en": "The immense joy she felt cannot be described."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆ ಪುಸ್ತಕನ ತೆಗೆದು ಅದರ ಪುಟಗಳನ್ನ ಚೆಕ್ ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "42.18"
+     ],
+     "p": 0.9332470893859863,
+     "en": "She took the book and checked its pages."
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಪುಸ್ತಕಗಳಿಗೆ ಮರದ ಕವರ್ ಇರ್ತಿತ್ತು, ಅದರ ಮೇಲೆ ಬಣ್ಣ ಬಣ್ಣದ ಚಿತ್ರಗಳಿರ್ತಿತ್ತು.",
+     "src": [
+      "42.20",
+      "42.21"
+     ],
+     "p": 0.9661225080490112,
+     "en": "Those books had wooden covers with colorful pictures on them."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಅಕ್ಷರ ಓದೋಕೆ ಬರದೇ ಇದ್ದಿದ್ದರಿಂದ ಆ ಚಿತ್ರಗಳನ್ನೇ ನೆನಪಿನಲ್ಲಿ ಇಟ್ಕೊಳ್ತಾಳೆ.",
+     "src": [
+      "42.22",
+      "42.23"
+     ],
+     "p": 0.9735091924667358,
+     "en": "Since she didn't know how to read, she just memorized the pictures."
+    },
+    {
+     "type": "aside",
+     "kn": "ಅಕ್ಷರ ಗೊತ್ತಿಲ್ಲ ಅಂದ್ರೆ ಬರೀ ಚಿತ್ರ ಇಟ್ಕೊಂಡು ನೆನಪು ಮಾಡ್ಕೊಳ್ಳೋದು ಅಂದ್ರೆ ನಿಜಕ್ಕೂ ಸಾಹಸನೇ.",
+     "src": [],
+     "tag": "[SIGH]",
+     "tagWhy": "ಬರೀ ಚಿತ್ರ ಇಟ್ಕೊಂಡು ನೆನಪು ಮಾಡ್ಕೊಳ್ಳೋದು ಸಾಹಸ",
+     "en": "Not knowing the letters and trying to remember things just by looking at pictures—that's truly a feat."
+    }
+   ]
+  },
+  {
+   "part": "scene 3",
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಪುಸ್ತಕನ ಕೋಣೆಯಲ್ಲಿ ಇಟ್ಟಾಗ ಅವಳು ಅದನ್ನ ತೆಗೆದು ಒಂದು ಹಾಳೆ ಅಡಗಿಸಿದಳು.",
+     "src": [
+      "42.24"
+     ],
+     "p": 0.944080650806427,
+     "en": "Later, when the book was kept in the room, she took it out and hid a page."
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಒಲೆಯಲ್ಲಿ ಸೌದೆ ಉರಿ ಉರಿ ಒಂದು ಬೆಚ್ಚಗಿನ ಗಾಳಿ ಮುಖಕ್ಕೆ ಬೀಸ್ತಿದೆ.",
+     "src": [],
+     "en": "I imagine the burning firewood in the stove blowing a warm breeze onto her face."
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಹಾಳೆನ ಎಲ್ಲಿ ಇಡಬೇಕು ಅಂತ ಅವಳಿಗೆ ತುಂಬಾ ಭಯ ಇತ್ತು.",
+     "src": [
+      "42.25",
+      "43.10"
+     ],
+     "p": 0.9630197882652283,
+     "en": "She was very scared about where to keep that page."
+    },
+    {
+     "type": "aside",
+     "kn": "ಭಯ ಅಂದ್ರೆ ಇಷ್ಟೊಂದುನಾ? ಯಾರು ನೋಡ್ತಿದ್ರು ಆ ಕಾಲದಲ್ಲಿ!",
+     "src": [],
+     "tag": "[angry]",
+     "tagWhy": "ಯಾರು ನೋಡ್ತಿದ್ರು ಆ ಕಾಲದಲ್ಲಿ!",
+     "en": "Was it really that scary? Who would be watching in those days!"
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆ ಹಾಳೆನ ಕೈಯಲ್ಲಿ ಹಿಡಿದು ಎಲ್ಲಿ ಇಡಬೇಕು ಅಂತ ಯೋಚನೆ ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "43.12",
+      "43.13"
+     ],
+     "p": 0.8980017304420471,
+     "en": "She held the page in her hand and thought about where to put it."
+    },
+    {
+     "type": "book",
+     "kn": "ಯಾರ ಕಣ್ಣಿಗೂ ಬೀಳದ ಹಾಗೆ ಅದನ್ನ ಕಣ್ಣ ಮುಂದೆ ಇಡಬೇಕು ಅಂತ ನಿರ್ಧಾರ ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "43.13"
+     ],
+     "p": 0.8880325555801392,
+     "en": "She decided to keep it where no one could see it, right in front of her."
+    },
+    {
+     "type": "book",
+     "kn": "ಅಡುಗೆಮನೆಯಲ್ಲಿ ಸೌದೆ ಕೆಳಗೆ ಆ ಹಾಳೆನ ಅವಳು ಅಡಗಿಸ್ತಾಳೆ.",
+     "src": [
+      "43.14"
+     ],
+     "p": 0.9223862886428833,
+     "en": "She hid the page under the firewood in the kitchen."
+    },
+    {
+     "type": "book",
+     "kn": "ಯಾರಾದ್ರೂ ನೋಡಿದ್ರೆ ಖಂಡಿತವಾಗಿ ಕಠಿಣ ಮಾತುಗಳನ್ನ ಹೇಳ್ತಾರೆ ಅಂತ ಅವಳಿಗೆ ಗೊತ್ತು.",
+     "src": [
+      "43.2",
+      "43.3"
+     ],
+     "p": 0.8912569880485535,
+     "en": "She knew for sure that if anyone saw it, they would scold her harshly."
+    },
+    {
+     "type": "aside",
+     "kn": "ಗಂಡಸರು ಮಾಡೋ ಕೆಲಸ ಹೆಣ್ಣುಮಕ್ಕಳು ಮಾಡ್ತಾರೆ ಅಂತಲೇ ಇವ್ರಿಗೆ ಇಷ್ಟೊಂದು ಕೋಪ ಅಲ್ವಾ.",
+     "src": [],
+     "tag": "[angry]",
+     "tagWhy": "ಗಂಡಸರು ಮಾಡೋ ಕೆಲಸ ಹೆಣ್ಣುಮಕ್ಕಳು ಮಾಡ್ತಾರೆ ಅಂತ ಕೋಪ",
+     "en": "They get so angry just because women are doing the work that is meant for men, right?"
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಹಾಳೆನ ಹಿಡಿದುಕೊಂಡು ಅವಳು ಒಂಥರಾ ಗೊಂದಲದಲ್ಲಿ ಇರ್ತಾಳೆ.",
+     "src": [
+      "43.11"
+     ],
+     "p": 0.907534658908844,
+     "en": "Holding that page, she was in a bit of a dilemma."
+    }
+   ]
+  },
+  {
+   "part": "scene 4",
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ದಿನವಿಡೀ ಮನೆಗೆಲಸ ಇರೋದ್ರಿಂದ ಅವಳಿಗೆ ಬಿಡುವುನೇ ಸಿಗ್ತಿರಲಿಲ್ಲ.",
+     "src": [
+      "43.15"
+     ],
+     "p": 0.9108871817588806,
+     "en": "Since she had housework all day, she didn't even get any free time."
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಹಾಳೆನ ನೋಡೋಕೂ ಟೈಮ್ ಇರ್ತಿರಲಿಲ್ಲ.",
+     "src": [
+      "43.16"
+     ],
+     "p": 0.9387630224227905,
+     "en": "She didn't even have time to look at the page."
+    },
+    {
+     "type": "book",
+     "kn": "ಒಬ್ಬೊಬ್ಬ ಮಗು ಬಂದು ಅಮ್ಮ ಅಂತ ಕರೀತಾ ಇತ್ತು, ಅವಳಿಗೆ ಅವರೆಲ್ಲರನ್ನೂ ಸಮಾಧಾನ ಮಾಡ್ಬೇಕಿತ್ತು.",
+     "src": [
+      "43.20",
+      "43.21"
+     ],
+     "p": 0.9591656923294067,
+     "en": "The children would come one by one calling \"Amma,\" and she had to comfort all of them."
+    },
+    {
+     "type": "book",
+     "kn": "ರಾತ್ರಿ ತುಂಬಾ ತಡ ಆದ್ಮೇಲೆ ಮಲಗೋ ಟೈಮ್ ಆಗ್ತಿತ್ತು.",
+     "src": [
+      "43.22"
+     ],
+     "p": 0.9565677046775818,
+     "en": "It would get very late at night before it was time to sleep."
+    },
+    {
+     "type": "aside",
+     "kn": "ಏನ್ ಮಾಡೋದು ಮಗು, ಆ ದೊಡ್ಡ ಮಕ್ಕಳ ಕಾಟನೇ ಇಷ್ಟೇ.",
+     "src": [],
+     "tag": "[SIGH]",
+     "tagWhy": "ಆ ದೊಡ್ಡ ಮಕ್ಕಳ ಕಾಟನೇ ಇಷ್ಟೇ",
+     "en": "What to do, baby, big kids are just like that."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅದನ್ನ ನೋಡ್ಕೊಳ್ಳೋಕೆ ಟೈಮ್ ಸಿಗೋದೇ ಇರಲಿಲ್ಲ.",
+     "src": [
+      "44.9"
+     ],
+     "p": 0.8872023224830627,
+     "en": "She just couldn't find the time to look at it."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಡುಗೆ ಮಾಡ್ಬೇಕಾದ್ರೆ ಆ ಹಾಳೆನ ಎಡಗೈಲಿ ಹಿಡ್ಕೊಂಡು ಸೆರಗಿನ ಒಳಗೆ ನೋಡ್ತಾಳೆ.",
+     "src": [
+      "44.10"
+     ],
+     "p": 0.9620274305343628,
+     "en": "While cooking, she would hold the page in her left hand and peek at it inside her saree pallu."
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಟೈಮ್‌ನಲ್ಲಿ ಅವಳ ದೊಡ್ಡ ಮಗ ತಾಳೆಗರಿ ಮೇಲೆ ಬರೀತಾ ಇದ್ದ.",
+     "src": [
+      "44.12"
+     ],
+     "p": 0.9707068800926208,
+     "en": "At that time, her eldest son was writing on a palm leaf."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅವನ ಒಂದು ತಾಳೆಗರಿನೂ ಅಡಗಿಸಿ ಇಟ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "44.13"
+     ],
+     "p": 0.9304137825965881,
+     "en": "She had also hidden one of his palm leaves."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆ ತಾಳೆಗರಿ ನೋಡಿ, ಪುಸ್ತಕದ ಹಾಳೆ ಅಕ್ಷರಗಳನ್ನ ಮನಸ್ಸಲ್ಲಿ ಸೇರಿಸೋಕೆ ಪ್ರಯತ್ನ ಪಟ್ಟಳು.",
+     "src": [
+      "44.11",
+      "44.14"
+     ],
+     "p": 0.910926878452301,
+     "en": "She looked at that palm leaf and tried to match the letters from the book page in her mind."
+    },
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಯಾರಾದ್ರೂ ನೋಡ್ತಾರೆ ಅಂತ ತಕ್ಷಣ ಸೌದೆ ಕೆಳಗೆ ಅಡಗಿಸ್ತಾಳೆ.",
+     "src": [
+      "44.15"
+     ],
+     "p": 0.9171178340911865,
+     "en": "Then, fearing someone might see, she immediately hid it under the firewood again."
+    }
+   ]
+  },
+  {
+   "part": "closing",
+   "lines": [
+    {
+     "type": "aside",
+     "kn": "ಅವಳು ದಿನವಿಡೀ ಅಡುಗೆ ಮನೆಯಲ್ಲೇ ಇರ್ತಾಳೆ, ಅಲ್ಲಿ ಅವಳ ಪಾಡು ನೋಡೋರು ಯಾರು?",
+     "src": [],
+     "en": "She stays in the kitchen all day; who is there to watch her plight?"
+    },
+    {
+     "type": "aside",
+     "kn": "ನಿನಗೆ ಒಮ್ಮೆ ಹೀಗೆ ಗುಟ್ಟಾಗಿ ಏನಾದ್ರೂ ಮಾಡೋ ಆಸೆ ಇತ್ತಾ ಮಗು?",
+     "src": [],
+     "en": "Did you ever have the desire to do something secretly like this, baby?"
+    }
+   ]
+  },
+  {
+   "part": "teaser",
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆ ಹಾಳೆನ ತನ್ನ ಹತ್ತಿರ ಇಟ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "44.8"
+     ],
+     "p": 0.9617959260940552,
+     "en": "She kept that page close to her."
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಆ ಹಾಳೆ ಮೇಲೆ ಇರೋ ಒಂದ್ ಅಕ್ಷರ ಕೂಡ ಓದೋಕೆ ಬರಲಿಲ್ಲ.",
+     "src": [
+      "44.11"
+     ],
+     "p": 0.9022724032402039,
+     "en": "She couldn't read even a single letter on that page."
+    },
+    {
+     "type": "aside",
+     "kn": "ಅವಳಿಗೆ ಅಕ್ಷರ ಓದೋಕೆ ಬರಲಿಲ್ಲ ಅಂತ ಗೊತ್ತಾದಾಗ ಏನಾಗಿರಬಹುದು ಅಂತ ನೀನೇ ಯೋಚನೆ ಮಾಡು.",
+     "src": [],
+     "en": "You think about what it must have been like for her when she realized she couldn't read."
+    }
+   ]
+  }
+ ]
+}

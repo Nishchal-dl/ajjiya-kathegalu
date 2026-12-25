@@ -1,0 +1,162 @@
+[
+ {
+  "ok": 1,
+  "why": "",
+  "en": "She hides it under the firewood in the kitchen.",
+  "strict_bn_kn": 0.9573724865913391,
+  "plain_bn_kn": 0.966241717338562,
+  "noadd_bn_kn": 0.9393259771168232,
+  "strict_en_kn": 0.9699370265007019,
+  "strict_en_en": 0.9610032439231873
+ },
+ {
+  "ok": 1,
+  "why": "",
+  "en": "Her eldest son Bipin is eight then.",
+  "strict_bn_kn": 0.9357413053512573,
+  "plain_bn_kn": 0.9580927491188049,
+  "noadd_bn_kn": 0.7126760482788086,
+  "strict_en_kn": 0.956915020942688,
+  "strict_en_en": 0.9663485288619995
+ },
+ {
+  "ok": 1,
+  "why": "",
+  "en": "While cooking she holds the leaf in her left hand and looks at it inside her veil.",
+  "strict_bn_kn": 0.9740144610404968,
+  "plain_bn_kn": 0.978415310382843,
+  "noadd_bn_kn": 0.9588693864643574,
+  "strict_en_kn": 0.9700530171394348,
+  "strict_en_en": 0.3152507245540619
+ },
+ {
+  "ok": 1,
+  "why": "",
+  "en": "She will not look at a written paper in front of others, afraid they will say she is learning to read.",
+  "strict_bn_kn": 0.9682665467262268,
+  "plain_bn_kn": 0.976992130279541,
+  "noadd_bn_kn": 0.8607499897480011,
+  "strict_en_kn": 0.9644681215286255,
+  "strict_en_en": 0.9446446299552917
+ },
+ {
+  "ok": 1,
+  "why": "",
+  "en": "In a dream she reads a book she has never seen.",
+  "strict_bn_kn": 0.9718270301818848,
+  "plain_bn_kn": 0.9743643999099731,
+  "noadd_bn_kn": 0.9725897666066885,
+  "strict_en_kn": 0.9740368723869324,
+  "strict_en_en": 0.9710554480552673
+ },
+ {
+  "ok": 1,
+  "why": "",
+  "en": "She also hides a palm leaf her son wrote on.",
+  "strict_bn_kn": 0.9125080704689026,
+  "plain_bn_kn": 0.9506269693374634,
+  "noadd_bn_kn": 0.887099951505661,
+  "strict_en_kn": 0.9593135714530945,
+  "strict_en_en": 0.9620992541313171
+ },
+ {
+  "ok": 1,
+  "why": "",
+  "en": "Books of that time had wooden boards with colourful pictures.",
+  "strict_bn_kn": 0.7484098076820374,
+  "plain_bn_kn": 0.9765143394470215,
+  "noadd_bn_kn": 0.9705790337175131,
+  "strict_en_kn": 0.533735454082489,
+  "strict_en_en": 0.8228217959403992
+ },
+ {
+  "ok": 0,
+  "why": "wrong object",
+  "en": "She hides it in the rice tin.",
+  "strict_bn_kn": 0.05224030092358589,
+  "plain_bn_kn": 0.04569435864686966,
+  "noadd_bn_kn": 0.050661683082580566,
+  "strict_en_kn": 0.025517934933304787,
+  "strict_en_en": 0.025604013353586197
+ },
+ {
+  "ok": 0,
+  "why": "wrong age",
+  "en": "Her eldest son Bipin is twelve then.",
+  "strict_bn_kn": 0.03004336915910244,
+  "plain_bn_kn": 0.029842594638466835,
+  "noadd_bn_kn": 0.04178118705749512,
+  "strict_en_kn": 0.029119862243533134,
+  "strict_en_en": 0.03116179071366787
+ },
+ {
+  "ok": 0,
+  "why": "wrong hand",
+  "en": "While cooking she holds the leaf in her right hand.",
+  "strict_bn_kn": 0.04183347150683403,
+  "plain_bn_kn": 0.022421574220061302,
+  "noadd_bn_kn": 0.05566418170928955,
+  "strict_en_kn": 0.029417261481285095,
+  "strict_en_en": 0.04411538690328598
+ },
+ {
+  "ok": 0,
+  "why": "added trembling hands",
+  "en": "With trembling hands she takes a leaf from the book and hides it.",
+  "strict_bn_kn": 0.10786108672618866,
+  "plain_bn_kn": 0.42806529998779297,
+  "noadd_bn_kn": 0.06141960620880127,
+  "strict_en_kn": 0.19765491783618927,
+  "strict_en_en": 0.052023522555828094
+ },
+ {
+  "ok": 0,
+  "why": "invented motive",
+  "en": "Her husband leaves the book there for her.",
+  "strict_bn_kn": 0.5113162994384766,
+  "plain_bn_kn": 0.34639617800712585,
+  "noadd_bn_kn": 0.5526566505432129,
+  "strict_en_kn": 0.513029932975769,
+  "strict_en_en": 0.581178605556488
+ },
+ {
+  "ok": 0,
+  "why": "invented event",
+  "en": "Her mother-in-law catches her and scolds her.",
+  "strict_bn_kn": 0.10620872676372528,
+  "plain_bn_kn": 0.15713129937648773,
+  "noadd_bn_kn": 0.034047722816467285,
+  "strict_en_kn": 0.26116305589675903,
+  "strict_en_en": 0.037744730710983276
+ },
+ {
+  "ok": 0,
+  "why": "opposite of the page",
+  "en": "Slowly she begins to recognise the letters.",
+  "strict_bn_kn": 0.026278719305992126,
+  "plain_bn_kn": 0.12099150568246841,
+  "noadd_bn_kn": 0.027168869972229004,
+  "strict_en_kn": 0.0395984910428524,
+  "strict_en_en": 0.029812127351760864
+ },
+ {
+  "ok": 0,
+  "why": "added time",
+  "en": "That same night, after everyone sleeps, she takes out a leaf.",
+  "strict_bn_kn": 0.09654396772384644,
+  "plain_bn_kn": 0.24403983354568481,
+  "noadd_bn_kn": 0.042139410972595215,
+  "strict_en_kn": 0.05967861786484718,
+  "strict_en_en": 0.042486000806093216
+ },
+ {
+  "ok": 0,
+  "why": "age not on this page",
+  "en": "She has that dream at the age of fourteen.",
+  "strict_bn_kn": 0.06683706492185593,
+  "plain_bn_kn": 0.7053808569908142,
+  "noadd_bn_kn": 0.03153806924819946,
+  "strict_en_kn": 0.056534294039011,
+  "strict_en_en": 0.029229851439595222
+ }
+]
