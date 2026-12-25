@@ -1,0 +1,2461 @@
+{
+ "spine": {
+  "errors": [
+   "act 4 covers only 15 sentences, needs 45"
+  ],
+  "moment": [
+   "MOMENT",
+   "The desperate wife fleeing abuse and the Zenana agreeing to shelter her as a guest in her name marks the irreversible shift from passive observer to active protector.",
+   "20.0-21.6"
+  ],
+  "before": [
+   "BEFORE",
+   "She is a cautious legal adviser testing the boundaries of an experimental government post, seeking only to prove the viability of a scheme for secluded women.",
+   "1.0-6.9"
+  ],
+  "after": [
+   "AFTER",
+   "She is a trusted mediator who directly rescues abused women and reshapes family dynamics, having earned the right to intervene in the most private domestic crises.",
+   "21.7-25.4"
+  ],
+  "question": [
+   "QUESTION",
+   "She wants to establish a permanent official role that secures the future of her mission for other women, and she could lose everything if the Bengal government rejects her experimental scheme before it takes root."
+  ],
+  "acts": [
+   {
+    "title": "Finding the Post",
+    "from": 0,
+    "to": 59,
+    "turn": "She secures a vague experimental appointment with Bengal but must immediately abandon her plans to finalize arrangements in England and accept the uncertain terms on the spot.",
+    "src": [
+     "6.8",
+     "6.9"
+    ],
+    "scenes": [
+     {
+      "title": "Stocktaking in England",
+      "place": "England",
+      "action": "She rests in England and reflects on her mission, realizing she must find the right type of woman with vernacular and legal training to continue her work after her time",
+      "src": [
+       "1.0",
+       "1.1",
+       "1.2",
+       "1.3",
+       "1.4",
+       "1.5",
+       "1.6",
+       "1.7"
+      ],
+      "link": ""
+     },
+     {
+      "title": "Discovering the Court of Wards Act",
+      "place": "India",
+      "action": "She finds that Provincial Governments have passed the Court of Wards Act, which enables the Government to manage estates of minor heirs, and recognizes this as an opportunity for her professional posterity",
+      "src": [
+       "1.8",
+       "1.9",
+       "2.0",
+       "2.1",
+       "2.2",
+       "2.3",
+       "2.4",
+       "2.5",
+       "2.6",
+       "2.7",
+       "2.8",
+       "2.9"
+      ],
+      "link": ""
+     },
+     {
+      "title": "Drafting the Scheme and Lobbying London",
+      "place": "England",
+      "action": "She drafts a scheme for an Adviser to the Court of Wards attached to every Province, talks it over with friends, and presents it to the Secretary of State and the House of Commons through Arthur Elliot",
+      "src": [
+       "3.0",
+       "3.1",
+       "3.2",
+       "3.3",
+       "3.4",
+       "3.5",
+       "3.6",
+       "3.7",
+       "3.8",
+       "3.9",
+       "4.0",
+       "4.1",
+       "4.2",
+       "4.3",
+       "4.4"
+      ],
+      "link": ""
+     },
+     {
+      "title": "The Offer in Ceylon and Financial Ruin",
+      "place": "Ceylon",
+      "action": "While in Ceylon she receives a communication from the Government of Bengal asking her to work her own scheme, and immediately discovers that the Japanese War has smashed her bank, forcing her to accept the opportunity on the spot rather than return to England",
+      "src": [
+       "4.5",
+       "4.6",
+       "4.7",
+       "4.8",
+       "4.9",
+       "5.0",
+       "5.1",
+       "5.2",
+       "5.3",
+       "5.4",
+       "5.5",
+       "5.6",
+       "5.7",
+       "5.8",
+       "5.9",
+       "6.0",
+       "6.1",
+       "6.2",
+       "6.3",
+       "6.4",
+       "6.5",
+       "6.6",
+       "6.7",
+       "6.8",
+       "6.9"
+      ],
+      "link": "BUT she secures only a vague experimental appointment with Bengal on uncertain terms, and must immediately abandon her plans to finalize arrangements in England and accept the uncertain terms on the spot"
+     }
+    ],
+    "tries": 1,
+    "errors": []
+   },
+   {
+    "title": "Testing the Barriers",
+    "from": 60,
+    "to": 159,
+    "turn": "She arrives in Calcutta to find no instructions and a retaining fee that barely covers rent, forcing her to prove the scheme's worth through relentless self-funded fieldwork in entangled estate affairs.",
+    "src": [
+     "7.0",
+     "16.9"
+    ],
+    "scenes": [
+     {
+      "title": "Accepting the Vague Offer",
+      "place": "Calcutta",
+      "action": "She accepts the Government's vague 124 INDIA CALLING offer and arrives in Calcutta to join her appointment on May 15th, 1904.",
+      "src": [
+       "7.2",
+       "7.3",
+       "7.4",
+       "7.5",
+       "7.6",
+       "7.7",
+       "7.8",
+       "7.9",
+       "8.0",
+       "8.1",
+       "8.2",
+       "8.3",
+       "8.4",
+       "8.5",
+       "8.6",
+       "8.7"
+      ],
+      "link": "BUT she discovers there are no instructions to give her, her retaining fee barely covers rent, and she must provide her own office accommodation, forcing her to prove the scheme's worth through relentless self-funded fieldwork."
+     },
+     {
+      "title": "First Bengal Case and the Kali Cult",
+      "place": "The Raj House and Darjeeling",
+      "action": "She relates her first Bengal case involving a Raj deprived of its head and extricates the Dewan from a forgery charge, while realizing she must understand her Wards' religious attitude towards the Goddess Kali.",
+      "src": [
+       "10.5",
+       "10.6",
+       "10.7",
+       "10.8",
+       "10.9",
+       "11.0",
+       "11.1",
+       "11.2",
+       "11.3",
+       "11.4",
+       "11.5",
+       "11.6",
+       "11.7",
+       "11.8",
+       "11.9",
+       "12.0"
+      ],
+      "link": "BUT the entangled estate affairs grow more complex as she budgets for marriage ceremonies and faces a mysterious death."
+     },
+     {
+      "title": "The Rani's Death and the Saving-of-the-Soul Budget",
+      "place": "The Zenana and the Estate Courtyard",
+      "action": "She comforts the widowed Rani Sahiba, only to be sent for when the Rani falls into a coma after eating a fatal dish, and she must administer the \"saving-of-the-soul\" budget of Rs.20,000 to buy sinlessness through a thousand rebirths.",
+      "src": [
+       "13.0",
+       "13.1",
+       "13.2",
+       "13.3",
+       "13.4",
+       "13.5",
+       "13.6",
+       "13.7",
+       "13.8",
+       "13.9",
+       "14.0",
+       "14.1",
+       "14.2",
+       "14.3",
+       "14.4",
+       "14.5",
+       "14.6",
+       "14.7",
+       "14.8",
+       "14.9",
+       "15.0",
+       "15.1",
+       "15.2",
+       "15.3",
+       "15.4"
+      ],
+      "link": "SO she finally shuts the gates against the clamorous Brahmin disciples after the Prime Minister reveals they must be served till fulfilled, completing her proof of the scheme's worth through relentless self-funded fieldwork in entangled estate affairs."
+     },
+     {
+      "title": "Budgeting for Entangled Affairs",
+      "place": "The Office and the Estate",
+      "action": "She finds the Rani's affairs terribly entangled, announces she will pay only amounts actually due, accepts the amounts, and then confronts a shrivelled-up old Brahmin claiming a sum that would have bought them a second millennium of sinlessness.",
+      "src": [
+       "16.3",
+       "16.4",
+       "16.5",
+       "16.6",
+       "16.7",
+       "16.8",
+       "16.9"
+      ],
+      "link": "SO she is forced to prove the scheme's worth through relentless self-funded fieldwork in entangled estate affairs."
+     }
+    ],
+    "tries": 4,
+    "errors": [
+     "scene 4 has 7 usable ids, needs 10"
+    ]
+   },
+   {
+    "title": "The Refuge",
+    "from": 160,
+    "to": 229,
+    "turn": "She confronts a rogue Brahmin's extortionate dharna and then rescues a battered wife from her husband, ultimately orchestrating a three-month probation that transforms the abuser and reunites the couple under her protection.",
+    "src": [
+     "17.0",
+     "23.9"
+    ],
+    "scenes": [
+     {
+      "title": "The Extortion",
+      "place": "The Raj compound",
+      "action": "A rogue Brahmin demands Rs.20,000 and sits in a dharna before an image of Ganesh, prompting the narrator to arrange daily observation and food while monitoring his fast",
+      "src": [
+       "17.0",
+       "17.1",
+       "17.2",
+       "17.3",
+       "17.4",
+       "17.5",
+       "17.6",
+       "17.7",
+       "17.8",
+       "17.9"
+      ],
+      "link": ""
+     },
+     {
+      "title": "The Zenana's Alarm",
+      "place": "The Zenana",
+      "action": "The women offer their jewels to avert a curse, but the narrator instructs them to leave food and water within reach while keeping her informed of his condition hour by hour",
+      "src": [
+       "18.0",
+       "18.1",
+       "18.2",
+       "18.3",
+       "18.4",
+       "18.5",
+       "18.6",
+       "18.7",
+       "18.8",
+       "18.9"
+      ],
+      "link": ""
+     },
+     {
+      "title": "The Rescue of the Runaway Wife",
+      "place": "Sheraphuli",
+      "action": "The heir asks the narrator to compel a battered wife to return, but she instead travels to Sheraphuli, finds a disused hut, and is rescued by the narrator who brings her back to the Zenana under her protection",
+      "src": [
+       "19.0",
+       "19.1",
+       "19.2",
+       "19.3",
+       "19.4",
+       "19.5",
+       "19.6",
+       "19.7",
+       "19.8",
+       "19.9",
+       "20.0",
+       "20.1",
+       "20.2",
+       "20.3",
+       "20.4",
+       "20.5",
+       "20.6",
+       "20.7",
+       "20.8",
+       "20.9",
+       "21.0",
+       "21.1",
+       "21.2",
+       "21.3",
+       "21.4",
+       "21.5",
+       "21.6",
+       "21.7",
+       "21.8",
+       "21.9",
+       "22.0",
+       "22.1",
+       "22.2",
+       "22.3",
+       "22.4",
+       "22.5",
+       "22.6",
+       "22.7",
+       "22.8",
+       "22.9"
+      ],
+      "link": ""
+     },
+     {
+      "title": "The Reconciliation",
+      "place": "The narrator's house",
+      "action": "The narrator orchestrates a three-month probation during which the husband takes a pledge and tours away, and after successful probation the couple is reunited under her protection in a private room",
+      "src": [
+       "23.0",
+       "23.1",
+       "23.2",
+       "23.3",
+       "23.4",
+       "23.5",
+       "23.6",
+       "23.7",
+       "23.8",
+       "23.9"
+      ],
+      "link": "SO, the husband's transformation and humble reunion with his wife under the narrator's protection concludes the third act of \"The Refuge\""
+     }
+    ],
+    "tries": 1,
+    "errors": []
+   },
+   {
+    "title": "A New Legacy",
+    "from": 230,
+    "to": 244,
+    "turn": "She moves from managing death rituals and debt to celebrating the birth of the heir's children, having replaced pessimism with hope through education and modern influence, though her earlier mistake in accepting Bengal's terms later condemned her to a lower status than officers educated in England.",
+    "src": [
+     "24.0",
+     "25.4"
+    ],
+    "scenes": [
+     {
+      "title": "A Childless Raj",
+      "place": "The Raj house",
+      "action": "She is sad because she is childless, and suggests the Raja take another wife",
+      "src": [
+       "24.1",
+       "24.2",
+       "24.3",
+       "24.4"
+      ],
+      "link": ""
+     },
+     {
+      "title": "English Customs and Forbidden Rules",
+      "place": "The Raj house",
+      "action": "She learns forbidden customs about not closing things and becomes excited by thoughts of English friends",
+      "src": [
+       "24.5",
+       "24.6",
+       "24.7",
+       "24.8",
+       "24.9"
+      ],
+      "link": ""
+     },
+     {
+      "title": "Imperial Influence and Birth",
+      "place": "The Raj house",
+      "action": "She reads books about Akhbar and Napoleon, gives birth to a girl named Peace Queen, and is aghast at her mistake",
+      "src": [
+       "25.0",
+       "25.1",
+       "25.2",
+       "25.3",
+       "25.4"
+      ],
+      "link": ""
+     },
+     {
+      "title": "A New Legacy",
+      "place": "The Raj house",
+      "action": "She rejoices that her earlier pessimism was saved from the drastic measures of ignorance",
+      "src": [
+       "24.3",
+       "24.4",
+       "24.5",
+       "24.6",
+       "24.7",
+       "24.8",
+       "24.9",
+       "25.0",
+       "25.1",
+       "25.2",
+       "25.3",
+       "25.4"
+      ],
+      "link": "SO, this concludes her shift from managing death rituals and debt to celebrating the birth of the heir's children, having replaced pessimism with hope through education and modern influence, though her earlier mistake in accepting Bengal's terms later condemned her to a lower status than officers educated in England."
+     }
+    ],
+    "tries": 4,
+    "errors": [
+     "scene 1 has 4 usable ids, needs 10",
+     "scene 2 has 5 usable ids, needs 10",
+     "scene 3 has 5 usable ids, needs 10",
+     "scene 4 starts before scene 3 ends"
+    ]
+   }
+  ],
+  "tries": 4
+ },
+ "scenes": [
+  {
+   "title": "Stocktaking in England",
+   "place": "England",
+   "action": "She rests in England and reflects on her mission, realizing she must find the right type of woman with vernacular and legal training to continue her work after her time",
+   "src": [
+    "1.0",
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.6",
+    "1.7"
+   ],
+   "link": "",
+   "act": 0,
+   "ok": 0.9707372188568115,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಇಂಗ್ಲೆಂಡ್‌ನಲ್ಲಿ ಅವಳ ಆರೋಗ್ಯ ಸ್ವಲ್ಪ ಸರಿ ಹೋಯ್ತು.",
+     "src": [
+      "1.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಟೈಮಲ್ಲಿ ತನ್ನ ಕೆಲಸದ ಬಗ್ಗೆ ಅವಳು ಲೆಕ್ಕ ಹಾಕೋಕೆ ಶುರು ಮಾಡಿದಳು.",
+     "src": [
+      "1.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಕೆಲವು ವಿಷಯಗಳು ಗೊತ್ತಾಗಿತ್ತು, ಅದು ಅವಳ ಸ್ವಂತ ಅನುಭವದಿಂದಲ್ಲ.",
+     "src": [
+      "1.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದು ಗಂಡಸರ ಎಕ್ಸ್ ಪರ್ಟ್ ಮಾತಿನಿಂದಲೇ ಗೊತ್ತಾಗಿದ್ದು.",
+     "src": [
+      "1.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ತಾನು ಮಾಡ್ತಿರೋ ಕೆಲಸಕ್ಕೆ ಒಂದು ನಿಜವಾದ ಅಗತ್ಯ ಇದೆ ಅಂತ ಅವಳಿಗೆ ಅರ್ಥವಾಯ್ತು.",
+     "src": [
+      "1.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕೆಲಸ ಅವಳ ನಂತರವೂ ಮುಂದುವರಿಯಬೇಕು ಅಂತ ಅವಳಿಗೆ ಅನ್ನಿಸ್ತು.",
+     "src": [
+      "1.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅದಕ್ಕೆ ಸರಿಯಾದ ತರಹದ ಹೆಣ್ಣುಮಗಳು ಬೇಕು ಅಂತ ಅವಳು ತಿಳ್ಕೊಂಡಳು.",
+     "src": [
+      "1.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಸ್ಥಳೀಯ ಭಾಷೆ ಮತ್ತೆ ಕಾನೂನಿನ ತರಬೇತಿ ಇರಲೇಬೇಕು.",
+     "src": [
+      "1.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಕಷ್ಟದ ದಿನಗಳನ್ನು ಎದುರಿಸೋ ಶಕ್ತಿ ಕೂಡ ಆ ಹೆಣ್ಣುಮಕ್ಕಳಿಗೆ ಇರಬೇಕು.",
+     "src": [
+      "1.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಟೈಮಲ್ಲಿ ಆ ತರಹ ಕಷ್ಟಪಡೋಕೆ ಯಾವ ಯುರೋಪಿಯನ್ ಅಥವಾ ಇಂಡಿಯನ್ ಹೆಣ್ಣುಮಗಳು ಸಿಗ್ಲಿಲ್ಲ.",
+     "src": [
+      "1.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರಿಗೆ ಈ ಕೆಲಸದ ಗುರಿ ಏನು ಅಂತ ಗೊತ್ತಿರಲಿಲ್ಲ.",
+     "src": [
+      "1.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕೆ ಸರ್ಕಾರಿ ಕೆಲಸಾನೇ ಇರಬೇಕು, ಆಗಲೇ ಅವರಿಗೆ ಜೀವನ ನಿರ್ವಹಣೆ ಆಗೋದು.",
+     "src": [
+      "1.7"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Discovering the Court of Wards Act",
+   "place": "India",
+   "action": "She finds that Provincial Governments have passed the Court of Wards Act, which enables the Government to manage estates of minor heirs, and recognizes this as an opportunity for her professional posterity",
+   "src": [
+    "1.8",
+    "1.9",
+    "2.0",
+    "2.1",
+    "2.2",
+    "2.3",
+    "2.4",
+    "2.5",
+    "2.6",
+    "2.7",
+    "2.8",
+    "2.9"
+   ],
+   "link": "",
+   "act": 0,
+   "ok": 0.9727569222450256,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಇಂಡಿಯಾದಲ್ಲಿ ಕಂಡೀಷನ್ಸ್ ಬಗ್ಗೆ ಓದೋ ಹೊತ್ತಿಗೆ, ಪ್ರಾಂತ್ಯ ಸರ್ಕಾರಗಳಿಗೆ ಈ ಸಮಸ್ಯೆಗಳು ಗೊತ್ತಾಗಿತ್ತು.",
+     "src": [
+      "1.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಮುದುಡಿದ ವಿಧವೆಯರು ಮತ್ತೆ ಸಣ್ಣ ಮಕ್ಕಳಿಗೆ ಸಹಾಯ ಮಾಡೋಕೆ ದಾರಿ ಹುಡುಕಿದ್ರು.",
+     "src": [
+      "1.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರು ಕೋರ್ಟ್ ಆಫ್ ವಾರ್ಡ್ಸ್ ಆಕ್ಟ್ ಪಾಸ್ ಮಾಡಿದ್ರು, ಇದರಿಂದ ಅಪ್ರಾಪ್ತ ವಾರಸುದಾರರ ಆಸ್ತಿ ಸರ್ಕಾರವೇ ನೋಡ್ಕೊಳ್ತಾತ್ತು.",
+     "src": [
+      "1.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಗು ಇಲ್ಲದ ವಿಧವೆ ಆಸ್ತಿ ನೋಡಿಕೊಳ್ಳೋಕೆ ಅರ್ಜಿ ಹಾಕಬಹುದಿತ್ತು.",
+     "src": [
+      "2.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಆಕ್ಟ್ ಅಡಿಯಲ್ಲಿ ಮಹಿಳೆಯರ ಆರೋಗ್ಯ, ಶಿಕ್ಷಣದ ವ್ಯವಸ್ಥೆ ಇತ್ತು.",
+     "src": [
+      "2.1"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನನಗಂತೂ ಇದು ಒಳ್ಳೆ ಅವಕಾಶ ಅಂತ ಅನ್ನಿಸ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಇದು ಅವಳ ಪ್ರೊಫೆಷನಲ್ ಭವಿಷ್ಯಕ್ಕೆ ಬೇಕಾದ ಸರಿಯಾದ ಅವಕಾಶ ಆಗಿತ್ತು.",
+     "src": [
+      "2.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಆ ಮುದುಡಿದ ಮಹಿಳೆ ಇನ್ನೂ ತನ್ನ ತಡೆಗೋಡೆಗಳ ಹಿಂದೆ ಇದ್ಲು.",
+     "src": [
+      "2.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆರೋಗ್ಯ ಮತ್ತೆ ಶಿಕ್ಷಣದ ನಿಯಮಗಳನ್ನ ಜಾರಿಗೆ ತರಲು ಯಾವ ದಾರಿಯೂ ಕಾಣಿಸ್ತಿರಲಿಲ್ಲ.",
+     "src": [
+      "2.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮನೆಯೊಳಗೆ ಪ್ರವೇಶಿಸೋದು ಆ ಮಹಿಳೆಯರ ಒಪ್ಪಿಗೆಯಿಂದಲೇ ಆಗಬೇಕಿತ್ತು.",
+     "src": [
+      "2.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಪರದೆಯ ಹಿಂದೆ ಇರೋ ಪದ್ಧತಿಗಳನ್ನ ಗಂಡಸರು ಅರ್ಥ ಮಾಡ್ಕೊಳ್ಳೋದು ಅಸಾಧ್ಯ ಅಂತ ಅವಳಿಗೆ ಅನ್ನಿಸ್ತು.",
+     "src": [
+      "2.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಆಕ್ಟ್ ಪಾಸ್ ಮಾಡಿದ್ದೇ ಸರ್ಕಾರಕ್ಕೆ ಇಲ್ಲಿ ಕಷ್ಟ ಇದೆ ಅಂತ ಗೊತ್ತಿತ್ತು ಅಂತ ತೋರಿಸ್ತಾ ಇತ್ತು.",
+     "src": [
+      "2.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಆಡಳಿತದಲ್ಲಿ ಒಬ್ಬ ಮಹಿಳಾ ಅಧಿಕಾರಿ ಬೇಕು ಅಂತ ವಾದ ಮಾಡೋಕೆ ಸಾಧ್ಯ ಇತ್ತಲ್ವಾ?",
+     "src": [
+      "2.8"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drafting the Scheme and Lobbying London",
+   "place": "England",
+   "action": "She drafts a scheme for an Adviser to the Court of Wards attached to every Province, talks it over with friends, and presents it to the Secretary of State and the House of Commons through Arthur Elliot",
+   "src": [
+    "3.0",
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "4.0",
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.4"
+   ],
+   "link": "",
+   "act": 0,
+   "ok": 0.774128794670105,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಲಂಡನ್‌ನಲ್ಲಿ ತನ್ನ ಸ್ನೇಹಿತರ ಜೊತೆ ಈ ವಿಷಯ ಮಾತಾಡ್ತಾಳೆ.",
+     "src": [
+      "3.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಇಂಡಿಯಾ ಆಫೀಸ್‌ಗೆ ಕೊಡೋಕೆ ಒಂದು ಯೋಜನೆ ಬರೆಯೋಕೆ ಶುರು ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "3.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಅಧಿಕಾರಿಯ ಕೆಲಸ ಏನಂದ್ರೆ ಪುರ್ದಾಹ್‌ನಶೀನ್‌ಗಳು ಮತ್ತೆ ಅಪ್ರಾಪ್ತರಿಗೆ ಸಹಾಯ ಮಾಡೋದು ಅಂತ ಅವಳು ಬರೀತಾಳೆ.",
+     "src": [
+      "3.1"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ಕಾಗದದ ಮೇಲೆ ಅವಳು ಪೆನ್ನು ಗೀಚುವ ಶಬ್ದ ಆ ಕೋಣೆಯಲ್ಲಿ ಕೇಳಿಸ್ತಿರಬೇಕು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಪ್ರತಿ ಪ್ರಾಂತ್ಯದಲ್ಲೂ ಒಬ್ಬರು ಅಧಿಕಾರಿ ಇರಬೇಕು ಅಂತ ಅವಳು ಪ್ರಸ್ತಾಪ ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "3.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಅಧಿಕಾರಿಯ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ಆರೋಗ್ಯ, ಶಿಕ್ಷಣ ಮತ್ತೆ ಮಹಿಳೆಯರ ಕಾನೂನು ಸಮಸ್ಯೆಗಳಿಗೆ ಸಹಾಯ ಇರಬೇಕು.",
+     "src": [
+      "3.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಝನಾನಾ ಮತ್ತೆ ಸರ್ಕಾರದ ನಡುವೆ ಸಂಪರ್ಕ ಅಧಿಕಾರಿ ಆಗಿ ಕೆಲಸ ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "3.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಅಧಿಕಾರ ಕೊಡೋದು ತುಂಬಾ ಅಗತ್ಯ ಅಂತ ಅವಳು ವಿವರಿಸ್ತಾಳೆ.",
+     "src": [
+      "3.3"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಯಾಕಂದ್ರೆ ರಾಜರ ಆಸ್ತಿಗಳ ಹಿಂದಿನ ಒಳಸಂಚು ಬಿಡೋದು ಸುಲಭವಲ್ಲ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆಗಿನ ಸೆಕ್ರೆಟರಿ ಆಫ್ ಸ್ಟೇಟ್ ಲಾರ್ಡ್ ಮಿಡಲ್ಟನ್ ಅವರು ಅವಳಿಗೆ ಪರಿಸ್ಥಿತಿ ವಿವರಿಸೋಕೆ ಅವಕಾಶ ಕೊಡ್ತಾರೆ.",
+     "src": [
+      "3.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಹಿಳೆಯರ ಮತ್ತೆ ಮಕ್ಕಳ ಹಿತಾಸಕ್ತಿ ಬಗ್ಗೆ ಅವಳು ಅವರಿಗೆ ವಿವರಿಸ್ತಾಳೆ.",
+     "src": [
+      "3.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಲಾರ್ಡ್ ಮಿಡಲ್ಟನ್ ಅಥವಾ ಲಾರ್ಡ್ ಮೋರ್ಲಿ ಇಬ್ಬರಿಗೂ ಈ ಮಹಿಳೆಯರ ಪರಿಸ್ಥಿತಿ ಅರ್ಥ ಆಗಿರಲಿಲ್ಲ.",
+     "src": [
+      "3.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆರ್ಥರ್ ಎಲಿಯಟ್ ಈ ವಿಷಯವನ್ನು ಹೌಸ್ ಮುಂದೆ ಇಡೋಕೆ ಒಪ್ಪಿಕೊಳ್ಳಬೇಕು ಅಂತ ಅವಳಿಗೆ ಸಲಹೆ ಸಿಕ್ತು.",
+     "src": [
+      "4.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆತ ಒಪ್ಪಿಕೊಂಡ ತಕ್ಷಣ ಅವಳು ತನ್ನ ಕಾಗದಗಳನ್ನು ಆತನಿಗೆ ಒಪ್ಪಿಸ್ತಾಳೆ.",
+     "src": [
+      "4.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆತನ ಪ್ರಶ್ನೆಗಳನ್ನು ಹೌಸ್ ಚೆನ್ನಾಗಿ ಸ್ವೀಕರಿಸ್ತು, ವಿಷಯ ಸೆಕ್ರೆಟರಿ ಆಫ್ ಸ್ಟೇಟ್ ಮುಂದಿದೆ ಅಂತ ಹೇಳಿತು.",
+     "src": [
+      "4.3"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Offer in Ceylon and Financial Ruin",
+   "place": "Ceylon",
+   "action": "While in Ceylon she receives a communication from the Government of Bengal asking her to work her own scheme, and immediately discovers that the Japanese War has smashed her bank, forcing her to accept the opportunity on the spot rather than return to England",
+   "src": [
+    "4.5",
+    "4.6",
+    "4.7",
+    "4.8",
+    "4.9",
+    "5.0",
+    "5.1",
+    "5.2",
+    "5.3",
+    "5.4",
+    "5.5",
+    "5.6",
+    "5.7",
+    "5.8",
+    "5.9",
+    "6.0",
+    "6.1",
+    "6.2",
+    "6.3",
+    "6.4",
+    "6.5",
+    "6.6",
+    "6.7",
+    "6.8",
+    "6.9"
+   ],
+   "link": "BUT she secures only a vague experimental appointment with Bengal on uncertain terms, and must immediately abandon her plans to finalize arrangements in England and accept the uncertain terms on the spot",
+   "act": 0,
+   "ok": 0.9355648756027222,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಸಿಲೋನ್ ಅಲ್ಲಿ ಇದ್ದಾಗ ಬಂಗಾಳ ಸರ್ಕಾರ ಅವಳಿಗೆ ಒಂದು ಪತ್ರ ಕಳಿಸುತ್ತೆ.",
+     "src": [
+      "5.0",
+      "5.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಬಂಗಾಳದಲ್ಲಿ ತನ್ನ ಸ್ವಂತ ಯೋಜನೆಯನ್ನು ಜಾರಿಗೆ ತರಬೇಕು ಅಂತ ಅವರು ಕೇಳ್ತಾರೆ.",
+     "src": [
+      "5.4",
+      "5.6",
+      "5.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಯೋಜನೆಗೆ ಬಂಗಾಳವೇ ಸರಿಯಾದ ಜಾಗ ಅಂತ ಅವಳಿಗೆ ಮೊದಲು ಅನಿಸಿರಲಿಲ್ಲ.",
+     "src": [
+      "5.8",
+      "5.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಪತ್ರ ನೋಡಿದ ತಕ್ಷಣ ಅವಳಿಗೆ ಬಹಳ ಖುಷಿ ಆಗುತ್ತೆ.",
+     "src": [
+      "5.0",
+      "5.9"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ಕೆರೆಯ ದಡದಲ್ಲಿ ಅವಳು ಕುಳಿತಾಗ ಗಾಳಿ ಬೀಸಿದ್ದು ಕಣ್ಮುಂದೆ ಬರುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಬ್ಯಾಂಕ್ ಗೆ ಹೋಗಿ ನೋಡಿದಾಗ ಜಪಾನ್ ಯುದ್ಧದಿಂದ ಆ ಬ್ಯಾಂಕ್ ಮುಳುಗಿ ಹೋಗಿದೆ ಅಂತ ಗೊತ್ತಾಗುತ್ತೆ.",
+     "src": [
+      "6.1",
+      "6.3"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ಬ್ಯಾಂಕುಗಳ ಕಥೆನೇ ಇಷ್ಟು, ಕಷ್ಟ ಬಂದಾಗ ಎಲ್ಲವೂ ಮುಳುಗಿ ಹೋಗುತ್ತೆ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಇಂಗ್ಲೆಂಡಿಗೆ ವಾಪಸ್ ಹೋಗೋಕೆ ಆಗದ ಹಾಗೆ ಪರಿಸ್ಥಿತಿ ಬದಲಾಗಿರುತ್ತೆ.",
+     "src": [
+      "6.7",
+      "6.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಅಡೆತಡೆ ಅವಳಿಗೆ ಒಂದು ರೀತಿಯಲ್ಲಿ ಖುಷಿ ಕೊಟ್ಟಿದೆ ಅಂತ ಅವಳು ಹೇಳ್ತಾಳೆ.",
+     "src": [
+      "6.5",
+      "6.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ತನ್ನ ಮುಂದಿನ ದಾರಿಯನ್ನು ಆ ಹೊಸ ಸಮಸ್ಯೆಯಲ್ಲೇ ಹುಡುಕಬೇಕಾಗಿ ಬರುತ್ತೆ.",
+     "src": [
+      "6.7"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Accepting the Vague Offer",
+   "place": "Calcutta",
+   "action": "She accepts the Government's vague 124 INDIA CALLING offer and arrives in Calcutta to join her appointment on May 15th, 1904.",
+   "src": [
+    "7.2",
+    "7.3",
+    "7.4",
+    "7.5",
+    "7.6",
+    "7.7",
+    "7.8",
+    "7.9",
+    "8.0",
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4",
+    "8.5",
+    "8.6",
+    "8.7"
+   ],
+   "link": "BUT she discovers there are no instructions to give her, her retaining fee barely covers rent, and she must provide her own office accommodation, forcing her to prove the scheme's worth through relentless self-funded fieldwork.",
+   "act": 1,
+   "ok": 0.9746596217155457,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು 1904ರಲ್ಲಿ ಸರ್ಕಾರದ ಆ ಅಸ್ಪಷ್ಟ ಆಫರ್ ಒಪ್ಪಿಕೊಂಡಳು.",
+     "src": [
+      "7.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮೇ 15, 1904ರಂದು ಕಲ್ಕತ್ತಾಗೆ ಬಂದು ತನ್ನ ಕೆಲಸಕ್ಕೆ ಸೇರಿದಳು.",
+     "src": [
+      "7.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಬೋರ್ಡ್ ಆಫ್ ರೆವೆನ್ಯೂಗೆ ಸೇರಬೇಕಿತ್ತು.",
+     "src": [
+      "7.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಬೋರ್ಡ್‌ನ ಇಬ್ಬರು ಸದಸ್ಯರ ಕೆಳಗೆ ಅವಳು ಕೆಲಸ ಮಾಡ್ಬೇಕಿತ್ತು.",
+     "src": [
+      "7.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಅಧಿಕಾರಿಗಳ ಹತ್ರ ಅವಳಿಗೆ ಯಾವುದೇ ಸೂಚನೆಗಳಿರಲಿಲ್ಲ.",
+     "src": [
+      "7.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರು ಕೇವಲ ಕಷ್ಟದ ಕೇಸುಗಳನ್ನ ತಿಳಿಸ್ತಿದ್ರು.",
+     "src": [
+      "7.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಸ್ಥಳೀಯ ಅಧಿಕಾರಿಗಳ ಜೊತೆ ಅವಳನ್ನ ಸೇರಿಸಿಕೊಟ್ಟು ಉಳಿದದ್ದನ್ನ ಅವಳಿಗೆ ಬಿಟ್ಟರು.",
+     "src": [
+      "7.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಬಂಗಾಳ, ಬಿಹಾರ, ಒರಿಸ್ಸಾ, ಅಸ್ಸಾಂ ಪ್ರಾಂತ್ಯಗಳಲ್ಲಿ ಅವಳು ಸೇವೆ ಮಾಡ್ಬೇಕಿತ್ತು.",
+     "src": [
+      "7.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ರಿಟೈನಿಂಗ್ ಫೀ ಕೇವಲ ಖಾಲಿ ಫ್ಲಾಟ್ ಬಾಡಿಗೆಗೆ ಸಮ ಇತ್ತು.",
+     "src": [
+      "7.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳೇ ತನ್ನ ಆಫೀಸ್ ಜಾಗ ನೋಡಿಕೊಳ್ಳಬೇಕಿತ್ತು.",
+     "src": [
+      "7.5"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಅದೆಲ್ಲಾ ನೋಡಿದ್ರೆ ನನಗೇ ತಲೆ ತಿರುಗುತ್ತೆ, ನೀನೇ ಹೇಳು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಹೊಸ ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ ಅವಳ ಹಳೆಯ ಕೆಲಸ ಮುಂದುವರಿಯುವ ಭರವಸೆ ಇರಲಿಲ್ಲ.",
+     "src": [
+      "7.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೂ ಅವಳು ಈ ಪ್ರಯೋಗ ಮಾಡೋಕೆ ಒಂದು ಅವಕಾಶ ಸಿಕ್ತು.",
+     "src": [
+      "7.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಕಷ್ಟಗಳ ನಡುವೆಯೂ ಅದನ್ನ ಯಶಸ್ವಿ ಮಾಡೋದು ಅವಳ ಜವಾಬ್ದಾರಿ ಆಗಿತ್ತು.",
+     "src": [
+      "7.8"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "First Bengal Case and the Kali Cult",
+   "place": "The Raj House and Darjeeling",
+   "action": "She relates her first Bengal case involving a Raj deprived of its head and extricates the Dewan from a forgery charge, while realizing she must understand her Wards' religious attitude towards the Goddess Kali.",
+   "src": [
+    "10.5",
+    "10.6",
+    "10.7",
+    "10.8",
+    "10.9",
+    "11.0",
+    "11.1",
+    "11.2",
+    "11.3",
+    "11.4",
+    "11.5",
+    "11.6",
+    "11.7",
+    "11.8",
+    "11.9",
+    "12.0"
+   ],
+   "link": "BUT the entangled estate affairs grow more complex as she budgets for marriage ceremonies and faces a mysterious death.",
+   "act": 1,
+   "ok": 0.9771033525466919,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಮೊದಲ ಬಂಗಾಳ ಕೇಸು ಒಂದು ರಾಜ ಮನೆತನದ ಬಗ್ಗೆ ಇತ್ತು.",
+     "src": [
+      "10.5",
+      "10.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ರಾಜ ಮನೆತನದ ಮುಖ್ಯಸ್ಥ ತೀರಿಕೊಂಡಿದ್ದ.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಗ ಚಿಕ್ಕವನಾಗಿದ್ದರಿಂದ ಆ ವಿಧವೆ ಕೋರ್ಟ್ ಆಫ್ ವಾರ್ಡ್ಸ್ ಅಡಿಯಲ್ಲಿ ಬರೋದು ಕಡ್ಡಾಯ ಆಗಿತ್ತು.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ದೇವಾನ್ ಮೇಲೆ ಫೋರ್ಜರಿ ಆರೋಪ ಇತ್ತು.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಆರೋಪದಿಂದ ದೇವಾನ್‌ನ ಬಿಡಿಸೋಕೆ ಅವಳು ದಾರ್ಜಿಲಿಂಗ್‌ಗೆ ಹೋದಳು.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ವಿಪರೀತ ಬಿಸಿಲಿನಲ್ಲಿ ಆ ಪ್ರಯಾಣ ಮಾಡಿದ್ಲು.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಫೋರ್ಜರಿ ಮಾಡಿದವನು ಆ ಮನೆತನದ ಹಿಂದಿನ ಸದಸ್ಯ ಅಂತ ಆಕಸ್ಮಿಕವಾಗಿ ಗೊತ್ತಾಯ್ತು.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ರಾಜ ಮನೆತನದ ಮರ್ಯಾದೆ ಉಳಿಸೋಕೆ ದೇವಾನ್ ಆ ತಪ್ಪು ತನ್ನ ತಲೆಗೆ ಹಾಕಿಕೊಂಡಿದ್ದ.",
+     "src": [
+      "10.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ನಿಷ್ಠಾವಂತ ದೇವಾನ್ ತನ್ನ ಕಷ್ಟ ಮುಗೀತು ಅಂತ ಯಾವತ್ತೂ ತಿಳ್ಕೊಳ್ಳಲಿಲ್ಲ.",
+     "src": [
+      "10.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ತಾನು ಬಂದಿದ್ದೇ ಅವನ ಬಿಡುಗಡೆಗೆ ಕಾರಣ ಅಂತ ಅವನು ಅಂದುಕೊಂಡಿದ್ದ.",
+     "src": [
+      "10.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಅವಳಿಗೆ ತುಂಬಾ ಕೃತಜ್ಞತೆಯಿಂದ ಇದ್ನು.",
+     "src": [
+      "10.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಎಸ್ಟೇಟ್ ಬಗ್ಗೆ ಅವಳು ಕೊಟ್ಟ ಎಲ್ಲಾ ಸೂಚನೆಗಳನ್ನೂ ಅವನು ಪಾಲಿಸ್ತಾ ಇದ್ದ.",
+     "src": [
+      "10.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಕಟ್ಟಾ ಹಿಂದೂ ಆಗಿದ್ದ, ಕಪ್ಪು ದೇವತೆ ಕಾಳಿ ಪೂಜೆ ಮಾಡ್ತಿದ್ದ.",
+     "src": [
+      "10.9"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಆ ಕಾಲದಲ್ಲಿ ಜನ ಹೀಗೆನೇ ಇದ್ರು, ಈಗಿನವರ ತರ ಅಲ್ಲ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ತನ್ನ ವಾರ್ಡ್ಸ್‌ನ ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಅಂದ್ರೆ ಧರ್ಮದ ಬಗ್ಗೆ ಅವರ ಮನೋಭಾವ ಅರ್ಥ ಆಗಬೇಕು ಅಂತ ಅವಳಿಗೆ ಅನಿಸ್ತು.",
+     "src": [
+      "11.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕಿಂತ ಮುಂಚೆ ಅವಳು ಆ ಕಾಳಿ ದೇವಿಯನ್ನ ನೋಡಿರಲಿಲ್ಲ.",
+     "src": [
+      "11.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಒಂದು ದಿನ ಅವನು ಕೆಲಸಕ್ಕೆ ಲೇಟ್ ಆಗಿ ಬಂದಾಗ ಅವಳು ಅವನಿಗೆ ಕೇಳಿದ್ಲು.",
+     "src": [
+      "11.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ತಾನು ಅವನ ತಂದೆ ತಾಯಿ ಅಂತ ಕರೆದ್ರೂ, ಕಾಳಿ ದೇವಿಗೆ ಅವಳ ರಕ್ತ ಬೇಕಾದ್ರೆ ಏನು ಮಾಡ್ತೀಯಾ ಅಂತ ಕೇಳ್ತಾಳೆ.",
+     "src": [
+      "11.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಹೆಸರು ಕೇಳಿದ ತಕ್ಷಣ ಅವನು ಬೆವರಿ ಹೋಗಿ ಕೈ ಮುಗಿದುಕೊಂಡ.",
+     "src": [
+      "11.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ದೇವಿಗೆ ರಕ್ತ ಬೇಕಾದ್ರೆ ತಾನು ಅದನ್ನ ಕೊಡಬೇಕಾಗ್ತದೆ ಅಂತ ಅವನು ಉತ್ತರಿಸಿದ.",
+     "src": [
+      "11.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ರಾಜನ ವಾರಸುದಾರ ಇತ್ತೀಚೆಗಷ್ಟೇ ಒಬ್ಬ ಸುಂದರ ಹುಡುಗಿಯನ್ನ ಮದುವೆ ಆಗಿದ್ದ.",
+     "src": [
+      "11.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮದುವೆಯಾದ ಮೊದಲ ವರ್ಷ ಅವಳ ತಲೆ ತಗ್ಗಿಸಿರಬೇಕು, ಹಿರಿಯರ ಮುಂದೆ ಬಾಯಿ ಮುಚ್ಚಿರಬೇಕು.",
+     "src": [
+      "11.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಇದು ಅವಳಿಗೆ ತುಂಬಾ ಕಷ್ಟ ಅನ್ಸಿದ್ದು ಅವಳನ್ನ ನೋಡಿ ಅವಳಿಗೆ ಚುರುಕ್ ಅಂತ ಚುಚ್ಚಿದ್ಲು.",
+     "src": [
+      "11.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಪದ್ಧತಿಯನ್ನ ಮುರಿದಿದ್ದಕ್ಕೆ ಝನಾನಾ ಜನ ನಕ್ಕುಬಿಟ್ರು.",
+     "src": [
+      "11.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಸಣ್ಣ ರಾಣಿನೂ ಓದಬೇಕು ಅಂತ ಅವಳು ಹೇಳಿದಳು.",
+     "src": [
+      "11.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕೆ ಯಾರೂ ವಿರೋಧ ಮಾಡಲಿಲ್ಲ.",
+     "src": [
+      "11.7"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Rani's Death and the Saving-of-the-Soul Budget",
+   "place": "The Zenana and the Estate Courtyard",
+   "action": "She comforts the widowed Rani Sahiba, only to be sent for when the Rani falls into a coma after eating a fatal dish, and she must administer the \"saving-of-the-soul\" budget of Rs.20,000 to buy sinlessness through a thousand rebirths.",
+   "src": [
+    "13.0",
+    "13.1",
+    "13.2",
+    "13.3",
+    "13.4",
+    "13.5",
+    "13.6",
+    "13.7",
+    "13.8",
+    "13.9",
+    "14.0",
+    "14.1",
+    "14.2",
+    "14.3",
+    "14.4",
+    "14.5",
+    "14.6",
+    "14.7",
+    "14.8",
+    "14.9",
+    "15.0",
+    "15.1",
+    "15.2",
+    "15.3",
+    "15.4"
+   ],
+   "link": "SO she finally shuts the gates against the clamorous Brahmin disciples after the Prime Minister reveals they must be served till fulfilled, completing her proof of the scheme's worth through relentless self-funded fieldwork in entangled estate affairs.",
+   "act": 1,
+   "ok": 0.7894506454467773,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಆ Rani ಗೆ ಬಹಳ ದಿನಗಳಿಂದ ಒಂದು ಕಾಯಿಲೆ ಇತ್ತು.",
+     "src": [
+      "13.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಒಬ್ಬ ಮಹಿಳಾ ಡಾಕ್ಟರ್ ಅವಳನ್ನ ನೋಡ್ತಾ ಇದ್ರು.",
+     "src": [
+      "13.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಡಾಕ್ಟರ್ ಒಂದು ಆಹಾರದ ಬಗ್ಗೆ ಎಚ್ಚರಿಕೆ ಕೊಟ್ಟಿದ್ರು.",
+     "src": [
+      "13.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಬೆಳಿಗ್ಗೆ ನಾನು ಆಫೀಸ್‌ಗೆ ಹೋಗುವಾಗ ಆ Rani ನನ್ನನ್ನ ಕಂಡಳು.",
+     "src": [
+      "13.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಗಂಡಸರ ಸಂಬಂಧಿಕನ ಜೊತೆ ಹಣದ ಬಗ್ಗೆ ಜಗಳ ಆಗಿತ್ತು.",
+     "src": [
+      "13.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕೋರ್ಟ್ ಆಫ್ ವಾರ್ಡ್ಸ್ ಹಣವನ್ನ ವಾಪಸ್ ಕೊಡೋದು ಬಹಳ ಮುಖ್ಯ ಆಗಿತ್ತು.",
+     "src": [
+      "13.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅವಳಿಗೆ ಸಾಂತ್ವನ ಹೇಳಿದೆ.",
+     "src": [
+      "13.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಫೀಸ್‌ಗೆ ವಾಪಸ್ ಬರುವಾಗ ಮತ್ತೆ ಬಂದು ನೋಡ್ತೀನಿ ಅಂತ ಹೇಳಿದೆ.",
+     "src": [
+      "13.2"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಆ ಗಂಡಸು ಡಾಕ್ಟರ್ ಮಾತು ಕೇಳದೆ ಮೋಸ ಮಾಡಿದನಲ್ಲ, ಎಂಥಾ ಮನುಷ್ಯ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಗಂಡಸು ಡಾಕ್ಟರ್ ಮಾತು ಗೊತ್ತಾಗಿ ಒಬ್ಬ ಸೇವಕನಿಗೆ ಲಂಚ ಕೊಟ್ಟ.",
+     "src": [
+      "13.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಆ Rani ಹತ್ತಿರ ಬರಲು ಆ ಸೇವಕನ ಸಹಾಯ ತಗೊಂಡ.",
+     "src": [
+      "13.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ತನ್ನ ಕೈಯಾರೆ ಒಂದು ಅಡುಗೆ ತಂದು ಕೊಟ್ಟ.",
+     "src": [
+      "13.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಜಗಳದ ಕ್ಷಮೆ ಕೇಳೋಕೆ ಈ ಅಡುಗೆ ಮಾಡಿದ್ದೀನಿ ಅಂತ ಹೇಳಿದ.",
+     "src": [
+      "13.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ತುಂಬ ದುಃಖದಲ್ಲಿದ್ದ, ಅವಳು ಊಟ ಬಿಟ್ಟು ಇದನ್ನ ತಿಂತಾಳಾ ಅಂತ ಕೇಳಿದ.",
+     "src": [
+      "13.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕ್ಷಮಾಪಣಿಗೋಸ್ಕರ ಆ Rani ಅದನ್ನ ತಿಂದಳು.",
+     "src": [
+      "13.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಧ್ಯಾಹ್ನ ನನಗೆ ತಕ್ಷಣ ಕರೀತಾರೆ.",
+     "src": [
+      "13.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ Rani ಸಾವಿಗೆ ಮುಂಚೆ ಕೋಮಾದಲ್ಲಿ ಇದ್ದಳು.",
+     "src": [
+      "13.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಮತ್ತೆ ಎಚ್ಚರ ಆಗಲಿಲ್ಲ.",
+     "src": [
+      "13.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಪುರೋಹಿತರು ಗಂಟೆ ಬಾರಿಸಿ ಮೂಗಿಗೆ ಬೆಣ್ಣೆ ಉರಿಸಿದ್ರೂ ಪ್ರಯೋಜನ ಆಗಲಿಲ್ಲ.",
+     "src": [
+      "13.8"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಮೂಗಿಗೆ ಬೆಣ್ಣೆ ಸುಟ್ಟರೆ ಎಚ್ಚರ ಆಗುತ್ತಾ ನಿನಗೆ?",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆ \"ಸೋಲ್ ಉಳಿಸುವ\" ಬಜೆಟ್ ಒಂದು ದೊಡ್ಡ ವ್ಯವಹಾರ ಆಗಿತ್ತು.",
+     "src": [
+      "14.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "20,000 ರೂಪಾಯಿ ಖರ್ಚು ಮಾಡಿದರೆ ಸಾವಿರ ಜನ್ಮದ ಪಾಪ ನಾಶ ಆಗುತ್ತೆ ಅಂತ ಗೊತ್ತಿತ್ತು.",
+     "src": [
+      "14.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರು ಮೂರು ಪಟ್ಟು ಜಾಸ್ತಿ ಕೇಳಿದ್ರು.",
+     "src": [
+      "14.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಹಿಂದಿನ ಉದಾಹರಣೆಗಳನ್ನ ನೋಡಿ 20,000 ರೂಪಾಯಿಗೆ ಕೆಲಸ ಆಗುತ್ತೆ ಅಂತ ಕಂಡುಕೊಂಡೆ.",
+     "src": [
+      "14.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಹಣದಲ್ಲಿ ನಾವು ಬ್ರಾಹ್ಮಣರಿಗೆ ಊಟ ಹಾಕಿದೆವು.",
+     "src": [
+      "14.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಪುರೋಹಿತರಿಗೆ ದಾನ ಮಾಡಿದೆವು.",
+     "src": [
+      "14.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಂಗಳದಲ್ಲಿ ಪುರೋಹಿತರನ್ನ ಕೂರಿಸಿ ಪ್ರಾರ್ಥನೆ ಮಾಡಿಸಿದೆವು.",
+     "src": [
+      "14.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "Rani ಆತ್ಮಕ್ಕೆ ಕನ್ನಡಿ ಇಟ್ಟಿದ್ದೆವು.",
+     "src": [
+      "14.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಲೀಗಲ್ ಅಡ್ವೈಸರ್ ಈ ವಿಷಯದಲ್ಲಿ ತುಂಬಾ ಆಸಕ್ತಿ ತೋರಿಸಿದ.",
+     "src": [
+      "15.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ 3000 ಬ್ರಾಹ್ಮಣರಿಗೆ ಊಟ ಅಂತ ಹೇಳಿದ.",
+     "src": [
+      "15.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಗೇಟ್ಸ್ ತುಂಬಾ ಜನ ಬಂದಿದ್ರು.",
+     "src": [
+      "15.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಗೇಟ್ ಮುಚ್ಚಿದ್ರೆ ಅಪಶಕುನ ಅಂತ ಆತ ಹೆದರಿದ.",
+     "src": [
+      "15.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದೃಷ್ಟ ಅನ್ನೋದು ನಂಬುವವನಿಗೆ ಮಾತ್ರ ಅಲ್ವಾ!",
+     "src": [
+      "15.4"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Budgeting for Entangled Affairs",
+   "place": "The Office and the Estate",
+   "action": "She finds the Rani's affairs terribly entangled, announces she will pay only amounts actually due, accepts the amounts, and then confronts a shrivelled-up old Brahmin claiming a sum that would have bought them a second millennium of sinlessness.",
+   "src": [
+    "16.3",
+    "16.4",
+    "16.5",
+    "16.6",
+    "16.7",
+    "16.8",
+    "16.9"
+   ],
+   "link": "SO she is forced to prove the scheme's worth through relentless self-funded fieldwork in entangled estate affairs.",
+   "act": 1,
+   "ok": 0.8584749698638916,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ರಾಣಿಯ ಖಾಸಗಿ ಆಸ್ತಿಯ ಆಡಳಿತ ಬಹಳ ದೊಡ್ಡ ಕೆಲಸವಾಗಿತ್ತು.",
+     "src": [
+      "16.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನನ್ನ ಕಚೇರಿಗೆ ಜನ ಬಾಂಡ್ ತಂದು ಗುಂಪು ಸೇರಿಕೊಂಡರು.",
+     "src": [
+      "16.1",
+      "16.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹಣ ವಸೂಲಿ ಆಗೋದು ಅನುಮಾನ ಅಂತ ಅವರು ಬರೆದಿಟ್ಟಿದ್ದರು.",
+     "src": [
+      "16.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ನಿಜವಾಗಿ ಕೊಡಬೇಕಾದ ಹಣ ಮಾತ್ರ ಕೊಡ್ತೀನಿ ಅಂತ ಹೇಳಿದೆ.",
+     "src": [
+      "16.6"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನಿನಗೇನು ಅರ್ಥ ಆಗುತ್ತೆ ಈ ಲೆಕ್ಕ?",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಜನ ನಿಜವಾದ ಮೊತ್ತನ ಒಪ್ಪಿಕೊಂಡರು.",
+     "src": [
+      "16.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಗ ಒಬ್ಬ ಮುದುಡಿದ ವಯಸ್ಸಾದ ಬ್ರಾಹ್ಮಣ ನನ್ನ ಮುಂದೆ ಬಂದ.",
+     "src": [
+      "16.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನ ಹತ್ರ ಕೇವಲ ಒಂದು ಲಂಗ ಇತ್ತು.",
+     "src": [
+      "16.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಕೇಳಿದ ದುಡ್ಡು ಬಹಳ ದೊಡ್ಡದಾಗಿತ್ತು.",
+     "src": [
+      "16.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ನಿಗದಿತ ಸಮಯ ಮುಗಿದ ಮೇಲೆ ಯಾಕೆ ಬಂದ?",
+     "src": [
+      "16.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನಿಗೆ ನಿಯಮಗಳೆಲ್ಲಾ ಅರ್ಥ ಆಗಲಿಲ್ಲ.",
+     "src": [
+      "16.9"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Extortion",
+   "place": "The Raj compound",
+   "action": "A rogue Brahmin demands Rs.20,000 and sits in a dharna before an image of Ganesh, prompting the narrator to arrange daily observation and food while monitoring his fast",
+   "src": [
+    "17.0",
+    "17.1",
+    "17.2",
+    "17.3",
+    "17.4",
+    "17.5",
+    "17.6",
+    "17.7",
+    "17.8",
+    "17.9"
+   ],
+   "link": "",
+   "act": 2,
+   "ok": 0.19694563746452332,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಆ ಒಣಗಿದ ಬ್ರಾಹ್ಮಣ ಇದ್ದಕ್ಕಿದ್ದಂತೆ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ ಕೇಳ್ತಾನೆ.",
+     "src": [
+      "17.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನ ಹತ್ತಿರ ಯಾವುದೇ ಸಾಲದ ಬಾಂಡ್ ಅಥವಾ ಪ್ರೂಫ್ ಇರಲಿಲ್ಲ.",
+     "src": [
+      "17.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೂ ನನಗೆ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ ಬೇಕು ಅಂತ ಅವನು ಪಟ್ಟು ಹಿಡಿತಾನೆ.",
+     "src": [
+      "17.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ದುಡ್ಡು ಕೊಡಲಿಲ್ಲ ಅಂದ್ರೆ ಅವನು ಧರಣಿ ಮಾಡ್ತೀನಿ ಅಂತ ಬೆದರಿಸ್ತಾನೆ.",
+     "src": [
+      "17.1"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ರಾಜ ಕಾಂಪೌಂಡ್‌ನಲ್ಲಿ ಗಜಾನನನ ಮೂರ್ತಿ ಮುಂದೆ ಅವನು ಕೂತಾಗ ಗಾಳಿ ಕೂಡ ನಿಂತು ಹೋಗಿರಬೇಕು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ಅವನು ರಾಜ ಕಾಂಪೌಂಡ್‌ನಲ್ಲಿ ಗಜಾನನನ ಮೂರ್ತಿ ಕೆಳಗೆ ಪಾಪದ ಮರದಲ್ಲಿ ಕೂತು ಧರಣಿ ಶುರು ಮಾಡ್ತಾನೆ.",
+     "src": [
+      "17.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಗಜಾನನನ ಮೂರ್ತಿ ಹಿಂದೆ ನಿಂತಿದ್ದು ನೋಡಿ ಎಲ್ಲರಿಗೂ ಭಯ ಆಗುತ್ತೆ.",
+     "src": [
+      "17.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಗಜಾನನನೇ ಅವನಿಗೆ ಬೆಂಬಲ ಕೊಡ್ತಿದ್ದಾನೆ ಅಂತ ಅವನು ತೋರಿಸಿಕೊಳ್ಳೋಕೆ ನೋಡ್ತಾನೆ.",
+     "src": [
+      "17.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅವನಿಗೆ ನನ್ನ ದೊಡ್ಡ ತೋಟದಲ್ಲಿ ಊಟ ಕೊಡಿಸಿ ಚೆನ್ನಾಗಿ ನೋಡಿಕೊಳ್ಳೋಣ ಅಂತ ನಿರ್ಧಾರ ಮಾಡ್ತೀನಿ.",
+     "src": [
+      "17.4"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ತರಹದ ನಾಟಕಗಳು ನಮಗೇನು ಹೊಸದಲ್ಲ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನ ಉಪವಾಸ ಪ್ರಾಣಕ್ಕೆ ಕುತ್ತು ಬಂದ ತಕ್ಷಣ ಆಂಬ್ಯುಲೆನ್ಸ್‌ನಲ್ಲಿ ಆಸ್ಪತ್ರೆಗೆ ಸೇರಿಸ್ತೀನಿ ಅಂತ ನಾನು ಅಂದುಕೊಂಡಿದ್ದೆ.",
+     "src": [
+      "17.4"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Zenana's Alarm",
+   "place": "The Zenana",
+   "action": "The women offer their jewels to avert a curse, but the narrator instructs them to leave food and water within reach while keeping her informed of his condition hour by hour",
+   "src": [
+    "18.0",
+    "18.1",
+    "18.2",
+    "18.3",
+    "18.4",
+    "18.5",
+    "18.6",
+    "18.7",
+    "18.8",
+    "18.9"
+   ],
+   "link": "",
+   "act": 2,
+   "ok": 0.9691618084907532,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಆ ಝೆನಾದಲ್ಲಿ ಹೆಂಗಸರು ಕೂತು ಕಾಯ್ತಾ ಇದ್ರು.",
+     "src": [
+      "18.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರ ಒಡವೆಗಳೆಲ್ಲಾ ಟೇಬಲ್ ಮೇಲೆ ಚೆಲ್ಲಿತ್ತು.",
+     "src": [
+      "18.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಒಡವೆ ಮಾರಿಸಿ ಶಾಪ ಕಳೆಯಬಹುದಾ ಅಂತ ಅವಳು ಕೇಳಿದಳು.",
+     "src": [
+      "18.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದ್ಯಾವುದೂ ಬೇಡ, ಅವನನ್ನ ಒಂಟಿಯಾಗಿ ಬಿಡಿ ಅಂತ ಅವಳು ಹೇಳಿದಳು.",
+     "src": [
+      "18.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನ ಕೈಗೆ ಸಿಗುವಂತೆ ದಿನಾ ನೀರು ಮತ್ತೆ ಊಟ ಇಡಿ ಅಂತ ಅವಳು ಸೂಚನೆ ಕೊಟ್ಟಳು.",
+     "src": [
+      "18.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅವನಿಗೆ ಸುಸ್ತು ಕಾಣಿಸಿದ ತಕ್ಷಣ ಗಂಟೆ ಗಂಟೆಗೆ ಮಾಹಿತಿ ಕೊಡಿ ಅಂತ ಅವಳು ಸೇರಿಸಿದಳು.",
+     "src": [
+      "18.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ದಿನಾ ಅವನನ್ನ ಭೇಟಿ ಮಾಡ್ತಾ ಇದ್ಲು.",
+     "src": [
+      "18.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಉಪವಾಸ ಬಿಡಲಿಲ್ಲ.",
+     "src": [
+      "18.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಹೇಳಿದ ಹಾಗೆ ಊಟ ಪಕ್ಕದಲ್ಲೇ ಇಡ್ತಿದ್ರು.",
+     "src": [
+      "18.5"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ ಆ ಕೋಣೆಯಲ್ಲಿ ಊಟ ಬರೀ ವಾಸನೆ ಮಾತ್ರ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಕಷ್ಟಪಟ್ಟು ಪಕ್ಕಕ್ಕೆ ತಿರುಗಿ ವಾಸನೆ ನೋಡಿ ಕಣ್ಣು ಮುಚ್ಚಿಕೊಂಡ.",
+     "src": [
+      "18.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಗ ನಮ್ಮ ಜೊತೆ ಒಬ್ಬ ಡಾಕ್ಟರ್ ಇದ್ರು.",
+     "src": [
+      "18.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಇದ್ದಕ್ಕಿದ್ದಂತೆ ಅವನನ್ನ ಸಾಯೋ ಸ್ಥಿತಿಯಲ್ಲಿದ್ದಾನೆ ಅಂತ ಕರೀತಾರೆ.",
+     "src": [
+      "18.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹೆಂಗಸರು ತಮ್ಮ ಒಡವೆಗಳನ್ನೆಲ್ಲಾ ಅವನ ಕಾಲ ಹತ್ತಿರ ಇಟ್ಟಿದ್ರು.",
+     "src": [
+      "18.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅವನು ಪ್ರಜ್ಞೆ ಇಲ್ಲದೆ ಇದ್ನು.",
+     "src": [
+      "18.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಶಾಪದ ನಂಬಿಕೆಯಿಂದ ಹೆಂಗಸರನ್ನ ಬಿಡಿಸೋದು ಕಷ್ಟ ಆಯ್ತು.",
+     "src": [
+      "18.9"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Rescue of the Runaway Wife",
+   "place": "Sheraphuli",
+   "action": "The heir asks the narrator to compel a battered wife to return, but she instead travels to Sheraphuli, finds a disused hut, and is rescued by the narrator who brings her back to the Zenana under her protection",
+   "src": [
+    "19.0",
+    "19.1",
+    "19.2",
+    "19.3",
+    "19.4",
+    "19.5",
+    "19.6",
+    "19.7",
+    "19.8",
+    "19.9",
+    "20.0",
+    "20.1",
+    "20.2",
+    "20.3",
+    "20.4",
+    "20.5",
+    "20.6",
+    "20.7",
+    "20.8",
+    "20.9",
+    "21.0",
+    "21.1",
+    "21.2",
+    "21.3",
+    "21.4",
+    "21.5",
+    "21.6",
+    "21.7",
+    "21.8",
+    "21.9",
+    "22.0",
+    "22.1",
+    "22.2",
+    "22.3",
+    "22.4",
+    "22.5",
+    "22.6",
+    "22.7",
+    "22.8",
+    "22.9"
+   ],
+   "link": "",
+   "act": 2,
+   "ok": 0.9284670352935791,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ರಾತ್ರಿ ಹನ್ನೊಂದು ಗಂಟೆಗೆ ಆ ಮನೆಯ ವಾರಸುದಾರ ನನ್ನ ಮನೆಗೆ ಬಂದ.",
+     "src": [
+      "20.3",
+      "20.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕುಡುಕನ ಹೆಂಡತಿ ಓಡಿ ಹೋಗಿದ್ಲು, ತನ್ನ ಸಣ್ಣ ಮಗನ ಜೊತೆ.",
+     "src": [
+      "20.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಶೆರಾಫುಲಿಗೆ ಹೋಗಿದ್ಲು ಅಂತ ಒಬ್ಬ ಸೇವಕ ಹೇಳಿದ.",
+     "src": [
+      "20.5",
+      "22.1"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಆ ಊರು ಕಲ್ಕತ್ತಾದಿಂದ ತುಂಬಾ ದೂರ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆಕೆಯನ್ನು ಬಲವಂತವಾಗಿ ಗಂಡನ ಮನೆಗೆ ಕಳಿಸಿ ಅಂತ ಅವನು ಕೇಳಿಕೊಂಡ.",
+     "src": [
+      "21.0",
+      "21.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅವಳನ್ನು ಬಲವಂತ ಮಾಡಲ್ಲ ಅಂತ ಹೇಳಿದೆ, ಅವಳನ್ನು ಜ಼ೆನಾನಾಗೆ ಸೇರಿಸ್ಕೊಳ್ಳಿ ಅಂತ.",
+     "src": [
+      "21.2",
+      "21.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರು ಒಪ್ಪಿಕೊಂಡರು, ಅವಳಿಗೆ ಅಲ್ಲಿ ಒಳ್ಳೆ ಮರ್ಯಾದೆ ಸಿಗುತ್ತೆ ಅಂತ ನನಗೆ ಗೊತ್ತಿತ್ತು.",
+     "src": [
+      "21.6",
+      "21.7"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಬೆಳಗಿನ ಜಾವ ರೈಲು ನಿಲ್ದಾಣದಲ್ಲಿ ಚಳಿ ಗಾಳಿ ಬೀಸ್ತಾ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಶೆರಾಫುಲಿಯಲ್ಲಿ ಒಂದು ಪಾಳು ಬಿದ್ದ ಗುಡಿಸಲಿನ ಹೊರಗೆ ಅವಳು ಚಳಿಗೆ ನಡುಗುತ್ತಾ ಕೂತಿದ್ಲು.",
+     "src": [
+      "21.8",
+      "21.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಆಕೆಯ ಪಕ್ಕದಲ್ಲಿ ಕೂತು, ಅವಳನ್ನು ಜ಼ೆನಾನಾಗೆ ಕರ್ಕೊಂಡು ಬರ್ತೀನಿ ಅಂತ ಹೇಳಿದೆ.",
+     "src": [
+      "22.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಗಂಡನ ಭಯದಿಂದ ನಡುಗ್ತಾ ಇದ್ದಳು, ಆದ್ರೆ ಜ಼ೆನಾನಾಗೆ ಸೇರಿಕೊಂಡಳು.",
+     "src": [
+      "22.5",
+      "22.6"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Reconciliation",
+   "place": "The narrator's house",
+   "action": "The narrator orchestrates a three-month probation during which the husband takes a pledge and tours away, and after successful probation the couple is reunited under her protection in a private room",
+   "src": [
+    "23.0",
+    "23.1",
+    "23.2",
+    "23.3",
+    "23.4",
+    "23.5",
+    "23.6",
+    "23.7",
+    "23.8",
+    "23.9"
+   ],
+   "link": "SO, the husband's transformation and humble reunion with his wife under the narrator's protection concludes the third act of \"The Refuge\"",
+   "act": 2,
+   "ok": 0.9316843152046204,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅವನಿಗೆ ಮೂರು ತಿಂಗಳ ಟೂರ್ ಹೋಗಿ ಅಂತ ಹೇಳ್ದೆ.",
+     "src": [
+      "23.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹೊರಡುವ ಮುಂಚೆ ಮದ್ಯ ಬಿಡಬೇಕು ಅಂತ ಸಲಹೆ ಕೊಟ್ಟೆ.",
+     "src": [
+      "23.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಆ ಮಾತು ಉಳೀತಾನೆ ಅಂತ ನನಗನ್ನಿಸ್ತು.",
+     "src": [
+      "23.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮೂರು ತಿಂಗಳು ಆದ್ಮೇಲೆ ಅವನು ಗುಣ ಆಗಿದ್ರೆ, ಹೆಂಡತಿ ವಾಪಸ್ ಹೋಗ್ತಾಳೆ ಅಂದ್ರೆ ಸಹಾಯ ಮಾಡ್ತೀನಿ ಅಂತ ಹೇಳಿದೆ.",
+     "src": [
+      "23.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಇದಕ್ಕೆ ಒಪ್ಪಿಕೊಂಡ, ಮೂರು ತಿಂಗಳು ಆದ್ಮೇಲೆ ಮತ್ತೆ ಮೂರು ತಿಂಗಳು ಪರೀಕ್ಷೆ ಮಾಡೋಣ ಅಂದ.",
+     "src": [
+      "23.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಆ ತಿಂಗಳುಗಳಲ್ಲಿ ತನ್ನ ಮಾತು ಉಳಿಸಿಕೊಂಡ, ಹೊಸ ಮನುಷ್ಯ ಆಗಿದ್ದ ಅಂತ ಕುಟುಂಬ ಹೇಳಿದೆ.",
+     "src": [
+      "23.4"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಜನ ಬದಲಾಗೋದು ಕಷ್ಟ ಅಂತಾರಲ್ಲ, ಇವನೇನೋ ಹೊಸ ಮನುಷ್ಯ ಆದ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ರಾಜಿ ನನ್ನ ಮನೆಯಲ್ಲೇ ಆಗ್ಬೇಕು ಅಂತ ಫಿಕ್ಸ್ ಆಯ್ತು.",
+     "src": [
+      "23.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಅಣ್ಣನ ಜೊತೆ ಪಲ್ಲಕ್ಕಿಲಿ ಬರ್ತಾಳೆ, ಗಂಡ ಹೆಂಡತಿ ಖಾಸಗಿ ಕೋಣೆಯಲ್ಲಿ ಭೇಟಿಯಾಗ್ತಾರೆ.",
+     "src": [
+      "23.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಣ್ಣನೂ ನಾನೂ ಅಲ್ಲಿ ಇರಲ್ಲ, ಆದ್ರೆ ಅವಳು ನಮ್ಮನ್ನ ಹತ್ತಿರ ಇರಿ ಅಂದಳು.",
+     "src": [
+      "23.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ನನ್ನನ್ನೇ ಕೊಲ್ಲಬಹುದು, ಕಿರುಚಿದ್ರೆ ಬಂದು ಕಾಪಾಡ್ತೀರಾ ಅಂತ ಕೇಳಿದ್ಲು.",
+     "src": [
+      "23.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾವು ಖಂಡಿತ ಬರ್ತೀವಿ ಅಂತ ಭರವಸೆ ಕೊಟ್ಟ್ವಿ.",
+     "src": [
+      "23.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಬಾಗಿಲು ಮುಚ್ಚಿದ್ದು ಒಂದು ಗಂಟೆ ಆದ್ಮೇಲೆ, ಖುಷಿಯಿಂದ ಇರೋ ಗಂಡ ಹೊರಬಂದ್ರು.",
+     "src": [
+      "23.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾವೆಲ್ಲ ಶುಭಾಶಯ ಹೇಳಿದ್ವಿ, ಆಮೇಲೆ ಅವರು ತಮ್ಮ ಮನೆಗೆ ಹೊರಟರು.",
+     "src": [
+      "23.9"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A Childless Raj",
+   "place": "The Raj house",
+   "action": "She is sad because she is childless, and suggests the Raja take another wife",
+   "src": [
+    "24.1",
+    "24.2",
+    "24.3",
+    "24.4"
+   ],
+   "link": "",
+   "act": 3,
+   "ok": 0.961183488368988,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ರಾಜನ ಮನೆಯಲ್ಲಿ ದಿನ ಹೋಗ್ತಾ ಹೋಗ್ತಾ ತುಂಬಾ ಬೇಜಾರು ಬಂತು.",
+     "src": [
+      "24.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಸುಂದರ ಚಿಕ್ಕ ಬೋಹೋ-ರಾಣಿ ಮಗುವಿಗೆ ಜನ್ಮ ಕೊಡಲಿಲ್ಲ.",
+     "src": [
+      "24.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಈಗ ಹದಿನೆಂಟು ವರ್ಷ, ಅವಳು ನನಗಂತಾಳೆ.",
+     "src": [
+      "24.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಬರೀತಾಳೆ: ರಾಜಾ ಸಾಹೇಬರಿಗೆ ಇನ್ನೊಂದು ಮದುವೆ ಮಾಡ್ಬೇಕು.",
+     "src": [
+      "24.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅವರಿಗೆ ದ್ರೋಹ ಮಾಡಿದ್ದೀನಿ ಅಂತ ಅವಳಿಗೆ ಅನಿಸ್ತು.",
+     "src": [
+      "24.2"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಅವಳೇನು ತಪ್ಪು ಮಾಡಿದ್ಲು ಆ ರಾಜನ ಮುಂದೆ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅಬ್ಬು ಅಂತ ಬಾಯ್ಬಿಟ್ಟೆ, ರಾಜನಿಗೆ ಒಪ್ಪಿಸಿದೆ.",
+     "src": [
+      "24.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಒಬ್ಬ ಹೆಣ್ಣು ಡಾಕ್ಟರ್ ಚಿಕಿತ್ಸೆ ಕೊಡೋಕೆ ನಾನು ಒಪ್ಪಿಸಿದೆ.",
+     "src": [
+      "24.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಒಂದು ದಿನ ಅವಳ ಮುಖದಲ್ಲಿ ನಗು ಇತ್ತು.",
+     "src": [
+      "24.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಹತ್ತಿರ ಒಂದು ಗುಟ್ಟಿನ ವಿಷಯ ಇತ್ತು ಕಣ್ಮುಂದೆ ಬರುತ್ತೆ.",
+     "src": [
+      "24.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದನ್ನ ಅವಳು ನನಗಂತಾಳ್.",
+     "src": [
+      "24.4"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "English Customs and Forbidden Rules",
+   "place": "The Raj house",
+   "action": "She learns forbidden customs about not closing things and becomes excited by thoughts of English friends",
+   "src": [
+    "24.5",
+    "24.6",
+    "24.7",
+    "24.8",
+    "24.9"
+   ],
+   "link": "",
+   "act": 3,
+   "ok": 0.8271725177764893,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಒಂದು ದಿನ ಅವಳು ನನ್ನ ಇಂಗ್ಲಿಷ್ ಸ್ನೇಹಿತರು ಏನು ಮಾಡ್ತಾರೆ ಅಂತ ಕೇಳ್ತಾಳೆ.",
+     "src": [
+      "24.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಟೈಮಲ್ಲಿ ಏನೂ ಮುಚ್ಚೋ ಹಾಗಿಲ್ಲ, ಹೊಲಿಯೋ ಹಾಗಿಲ್ಲ ಅಂತ ರೂಲ್ಸ್ ಇತ್ತು.",
+     "src": [
+      "24.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಬಾಗಿಲು ಮುಚ್ಚಬಾರದು, ಪಾತ್ರೆ ಮುಚ್ಚಬಾರದು, ಪೆಟ್ಟಿಗೆ ಮುಚ್ಚಬಾರದು.",
+     "src": [
+      "24.7"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ ಆ ಮನೇಲಿ ಒಂದು ದೊಡ್ಡ ಶಬ್ದ ಕೇಳ್ತಾ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ನನ್ನ ಸ್ನೇಹಿತರು ತಮ್ಮ ಮಕ್ಕಳಿಗೆ ಏನು ಯೋಚನೆ ಮಾಡ್ತಾರೆ ಅಂತ ನಾನು ಹೇಳಿದಾಗ ಅವಳು ತುಂಬ ಖುಷಿ ಪಡ್ತಾಳೆ.",
+     "src": [
+      "24.8"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನಿನಗೇನಾದ್ರೂ ಅರ್ಥ ಆಯ್ತಾ ಮಗು, ಏನೂ ಮುಚ್ಚೋ ಹಾಗಿಲ್ಲ ಅಂತ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ತಾನು ಅದನ್ನ ಮಾಡಬಹುದು ಅಂತ ಅವಳು ಹೇಳ್ತಾಳೆ.",
+     "src": [
+      "24.9"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಇವತ್ತಿನ ಕಾಲದ ಹುಡುಗಿಗಳಿಗೆ ಇಂಥ ರೂಲ್ಸ್ ಇದ್ರೆ ಖಂಡಿತ ತಲೆ ಕೆಟ್ಟು ಹೋಗ್ತಿತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಮಾತೆಯ ಹೃದಯದ ಗೌರವಾನ್ವಿತ ಅತಿಥಿಗಾಗಿ ಅವರು ಹೀಗೆ ಮಾಡ್ತಾರೆ ಅಂತ ಅವಳು ಕೇಳ್ತಾಳೆ.",
+     "src": [
+      "24.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹೊಲಿಯೋದು ಅಂದ್ರೆ ವಸ್ತುಗಳನ್ನ ಒಟ್ಟಿಗೆ ಸೇರಿಸೋದು, ಅಂದ್ರೆ ಮುಚ್ಚೋದು ಅಂತ ಅರ್ಥ.",
+     "src": [
+      "24.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಇದು ಬಿಡಿಸಲಾಗದ ನಿಯಮ, ಗರ್ಭದ ಬಾಗಿಲು ಮುಚ್ಚಿದ ಹಾಗೆ ಆಗುತ್ತೆ ಅನ್ನೋದು ಅವರ ನಂಬಿಕೆ.",
+     "src": [
+      "24.7"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Imperial Influence and Birth",
+   "place": "The Raj house",
+   "action": "She reads books about Akhbar and Napoleon, gives birth to a girl named Peace Queen, and is aghast at her mistake",
+   "src": [
+    "25.0",
+    "25.1",
+    "25.2",
+    "25.3",
+    "25.4"
+   ],
+   "link": "",
+   "act": 3,
+   "ok": 0.654636025428772,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಕ್ಬರ್ ಮತ್ತೆ ನೆಪೋಲಿಯನ್ ಬಗ್ಗೆ ಪುಸ್ತಕಗಳನ್ನ ತರಿಸ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "25.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆ ಪುಸ್ತಕಗಳನ್ನ ಓದ್ತಾ ಇದ್ದಳು.",
+     "src": [
+      "25.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಮಗುವಿಗೆ ಆ ಇಬ್ಬರು ದೊಡ್ಡವರ ಪ್ರಭಾವ ಬೀಳಲಿ ಅಂತ ಆಸೆ ಇತ್ತು.",
+     "src": [
+      "25.0"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಆ ಪುಸ್ತಕಗಳ ವಾಸನೆ ಆ ಕೋಣೆಯಲ್ಲಿ ತುಂಬಿತ್ತು ಅಂತ ನಂಗನ್ಸುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ತಾನು ಏನು ಮಾಡ್ಬಿಟ್ಟೆ ಅಂತ ಅವಳಿಗೆ ತುಂಬಾ ಆಶ್ಚರ್ಯ ಆಯ್ತು.",
+     "src": [
+      "25.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ರಕ್ತ ಮತ್ತೆ ಸಿಡಿಲು ತುಂಬಿರೋ ಸಾಮ್ರಾಜ್ಯಶಾಹಿ ಗುಣ ಏನಾದ್ರೂ ಹುಟ್ಟಬಹುದಾ ಅಂತ ಅವಳು ಯೋಚಿಸ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "25.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಗು ಹುಟ್ಟಿದೆ ಅನ್ನೋ ಸುದ್ದಿ ಸಿಕ್ಕ ತಕ್ಷಣ ಅವಳು ಬೋಹೋ-ರಾಣಿಯ ಹತ್ತಿರ ಓಡಿ ಹೋದಳು.",
+     "src": [
+      "25.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಲ್ಲಿ ಅವಳು ಒಂದು ಮುದ್ದಾದ ಹೆಣ್ಣು ಮಗುವನ್ನ ನೋಡಿದ್ಲು.",
+     "src": [
+      "25.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಮಗು ತುಂಬಾ ಸುಂದರ ಮತ್ತೆ ಶಾಂತವಾಗಿತ್ತು.",
+     "src": [
+      "25.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕೆ ಹೆಸರು ಇಡೋಕೆ \"ಪೀಸ್ ಕ್ವೀನ್\" ಅನ್ನೋದು ಸರಿಯೆನಿಸ್ತು.",
+     "src": [
+      "25.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಪೀಸ್ ಕ್ವೀನ್ ಇವತ್ತಿನವರೆಗೂ ಹಾಗೇ ಇದ್ದಾಳೆ.",
+     "src": [
+      "25.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಗಂಡು ಮಕ್ಕಳು ಹುಟ್ಟಿದ್ರು.",
+     "src": [
+      "25.4"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಆ ಕಾಲದವರ ತಲೆ ಓಡ್ತಿತ್ತಾ ಅಂತ ನೀನೇ ಹೇಳ್ಬೇಕು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಹದಿನೆಂಟನೇ ವರ್ಷದ ನಿರಾಶಾದಾಯಕ ಭಾವನೆ ಆ ಮೂರ್ಖತನದಿಂದ ಪಾರಾಯ್ತು.",
+     "src": [
+      "25.4"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A New Legacy",
+   "place": "The Raj house",
+   "action": "She rejoices that her earlier pessimism was saved from the drastic measures of ignorance",
+   "src": [
+    "24.3",
+    "24.4",
+    "24.5",
+    "24.6",
+    "24.7",
+    "24.8",
+    "24.9",
+    "25.0",
+    "25.1",
+    "25.2",
+    "25.3",
+    "25.4"
+   ],
+   "link": "SO, this concludes her shift from managing death rituals and debt to celebrating the birth of the heir's children, having replaced pessimism with hope through education and modern influence, though her earlier mistake in accepting Bengal's terms later condemned her to a lower status than officers educated in England.",
+   "act": 3,
+   "ok": 0.9048240780830383,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಹೇಳಿದ್ಲು, ಒಬ್ಬ ಮಹಿಳೆ ಡಾಕ್ಟರ್ ಮೂಲಕ ಚಿಕಿತ್ಸೆ ಕೊಡಿಸ್ತೀನಿ ಅಂತ.",
+     "src": [
+      "24.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಅವಳ ಪುಟ್ಟ Boho-Rani ಮುಖದಲ್ಲಿ ನಗು ಇತ್ತು.",
+     "src": [
+      "24.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಇಂಗ್ಲಿಷ್ ಜನ ತಮ್ಮ ಮಕ್ಕಳಿಗೆ ಏನು ಮಾಡ್ತಾರೆ ಅಂತ ಕೇಳಿದ್ಲು.",
+     "src": [
+      "24.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅವಳಿಗೆ ಹೊಲಿಯೋಕೆ ಬರಲಿಲ್ಲ, ಯಾಕಂದ್ರೆ ಆ ಟೈಮಲ್ಲಿ ಹೊಲಿಯೋ ಹಾಗಿಲ್ಲ.",
+     "src": [
+      "24.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ನಿಯಮ ತುಂಬಾ ಕಟ್ಟುನಿಟ್ಟಾಗಿದೆ, ಬಾಗಿಲು ಮುಚ್ಚಬಾರದು, ಪಾತ್ರೆ ಮುಚ್ಚಬಾರದು.",
+     "src": [
+      "24.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ತನ್ನ ಇಂಗ್ಲಿಷ್ ಸ್ನೇಹಿತರ ಮಕ್ಕಳ ಬಗ್ಗೆ ಕೇಳಿ ತುಂಬಾ ಖುಷಿ ಪಟ್ಟಳು.",
+     "src": [
+      "24.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಖ್ಬರ್ ಮತ್ತೆ ನೆಪೋಲಿಯನ್ ಪುಸ್ತಕಗಳನ್ನ ಓದೋಕೆ ತರಿಸ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "25.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಹೀಗೆ ಮಾಡಿದ್ದನ್ನ ನೋಡಿ ನನಗೆ ಶಾಕ್ ಆಯ್ತು.",
+     "src": [
+      "25.1"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ಕೋಣೆಯಲ್ಲಿ ಬರೀ ಹಳೆಯ ಕಾಗದಗಳ ವಾಸನೆ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಮಗು ಹುಟ್ಟಿದಾಗ ನಾನು ಅಲ್ಲಿಗೆ ಹೋದೆ, ಅಲ್ಲಿ ಒಂದು ಸುಂದರವಾದ ಹೆಣ್ಣು ಮಗು ಇತ್ತು.",
+     "src": [
+      "25.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಮಗುವಿನ ಹೆಸರನ್ನ Peace Queen ಅಂತ ಇಟ್ಟರು, ಅವಳ ಹದಿನೆಂಟನೇ ವರ್ಷದ ನಿರಾಸೆ ಉಳೀತು.",
+     "src": [
+      "25.4"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನನ್ನ pessimism ಉಳೀತು ಅಂತ ಅವಳು ಖುಷಿ ಪಟ್ಟಿದ್ದು ಸರಿನೇ.",
+     "src": []
+    }
+   ]
+  }
+ ]
+}

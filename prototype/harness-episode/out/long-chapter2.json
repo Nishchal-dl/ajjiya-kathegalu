@@ -1,0 +1,2030 @@
+{
+ "spine": {
+  "errors": [
+   "act 1 covers only 32 sentences, needs 45",
+   "act 2 covers only 37 sentences, needs 45"
+  ],
+  "moment": [
+   "MOMENT",
+   "The Warden reveals she was secretly tested on the I.C.S. Law course and examination papers as a test, and that it had been successful.",
+   "10.1",
+   "10.3"
+  ],
+  "before": [
+   "BEFORE",
+   "She is an ignorant newcomer at Oxford, too happy to question her mysterious course and too innocent to realize she is being secretly tested.",
+   "9.5",
+   "9.6"
+  ],
+  "after": [
+   "AFTER",
+   "She is a successful candidate who has unknowingly passed a rigorous examination and is now cleared to read for the Honour School of Jurisprudence next Term.",
+   "10.0",
+   "10.3"
+  ],
+  "question": [
+   "QUESTION",
+   "She wants to study Law at Oxford despite being told no woman may read Law, and she could lose her place at the university entirely if the secret test fails."
+  ],
+  "acts": [
+   {
+    "title": "The Path to Poona",
+    "from": 0,
+    "to": 31,
+    "turn": "She wants to continue her education in India after passing her Matriculation, and she could lose the chance to attend any college at all.",
+    "src": [
+     "1.0"
+    ],
+    "scenes": [
+     {
+      "title": "Preparation and Equipment",
+      "place": "India",
+      "action": "The narrator receives her education and considers her options after Matriculation",
+      "src": [
+       "1.0",
+       "1.1",
+       "1.2",
+       "1.3",
+       "1.4",
+       "1.5",
+       "1.6",
+       "1.7"
+      ],
+      "link": "BUT she is too young for a college in England, so she must exhaust possibilities in India, and she could lose the chance to attend any college at all."
+     },
+     {
+      "title": "Deccan College, Poona",
+      "place": "Deccan College, Poona",
+      "action": "The narrator becomes a member of the men's college, tops the final Degree Examination, and automatically obtains the Government of India Scholarship",
+      "src": [
+       "1.8",
+       "1.9"
+      ],
+      "link": "SO she is offered a short term Fellowship in English Literature to help replace her lost scholarship."
+     },
+     {
+      "title": "University Scholarship Denial",
+      "place": "University",
+      "action": "The narrator is not allowed to hold her scholarship despite fulfilling all conditions, and her parents maintain a cheerful attitude",
+      "src": [
+       "2.0",
+       "2.1",
+       "2.2",
+       "2.3",
+       "2.4",
+       "2.5",
+       "2.6",
+       "2.7",
+       "2.8",
+       "2.9"
+      ],
+      "link": "BUT the Authorities deny her the scholarship, leaving her with a lost prize and no clear path forward."
+     },
+     {
+      "title": "Men’s College in Guzerat",
+      "place": "Men’s College in Guzerat",
+      "action": "The narrator settles a dispute between a Parsee and a Hindu student about a mad dog",
+      "src": [
+       "3.0",
+       "3.1",
+       "3.2",
+       "3.3",
+       "3.4",
+       "3.5",
+       "3.6",
+       "3.7",
+       "3.8",
+       "3.9",
+       "4.0",
+       "4.1"
+      ],
+      "link": "SO she decides to take the fellowship, though she risks losing the chance to attend any college at all."
+     }
+    ],
+    "tries": 4,
+    "errors": [
+     "scene 2 has 2 usable ids, needs 10"
+    ]
+   },
+   {
+    "title": "The Scholarship Denied and the Locum",
+    "from": 33,
+    "to": 69,
+    "turn": "She wants to secure funding to study in England after losing her scholarship, and she could lose her only means of financing that English adventure.",
+    "src": [
+     "4.3"
+    ],
+    "scenes": [
+     {
+      "title": "Oxford Arrival",
+      "place": "Oxford, England",
+      "action": "Arriving at Oxford and being welcomed by students and Heads of Houses",
+      "src": [
+       "4.3",
+       "4.4",
+       "4.5",
+       "4.6",
+       "4.7",
+       "4.8",
+       "4.9",
+       "5.0",
+       "5.1",
+       "5.2"
+      ],
+      "link": ""
+     },
+     {
+      "title": "Lodge Dinners and Observations",
+      "place": "The Master of Balliol's Lodge at Balliol College, Oxford",
+      "action": "Attending weekend parties and meeting prominent political and intellectual figures",
+      "src": [
+       "5.3",
+       "5.4",
+       "5.5",
+       "5.6",
+       "5.7",
+       "5.8",
+       "5.9",
+       "6.0",
+       "6.1",
+       "6.2"
+      ],
+      "link": ""
+     },
+     {
+      "title": "Country House Rituals",
+      "place": "The country houses of Justice Wright, the Max Millers, Margot Tennant, and the Grant Duffs",
+      "action": "Maintaining contact with friends in their country houses and observing their rituals and entertainments",
+      "src": [
+       "6.3",
+       "6.4",
+       "6.5",
+       "6.6",
+       "6.7",
+       "6.8",
+       "6.9",
+       "7.0",
+       "7.1",
+       "7.2"
+      ],
+      "link": ""
+     },
+     {
+      "title": "Max Miller's Birthday",
+      "place": "The home of Max Miller",
+      "action": "Staying with the Max Millers and attending his seventieth birthday, where his modesty is displayed",
+      "src": [
+       "7.3",
+       "7.4",
+       "7.5",
+       "7.6",
+       "7.7",
+       "7.8",
+       "7.9"
+      ],
+      "link": "SO, her immersion in English life and her privileged position prevent self-consciousness, yet she now realizes she must secure funding to study in England after losing her scholarship, and she could lose her only means of financing that English adventure"
+     }
+    ],
+    "tries": 4,
+    "errors": [
+     "scene 4 has 7 usable ids, needs 10"
+    ]
+   },
+   {
+    "title": "The Secret Test and the Decree",
+    "from": 81,
+    "to": 127,
+    "turn": "She wants to study Law at Oxford despite being told no woman may read Law, and she could lose her place at the university entirely if the secret test fails.",
+    "src": [
+     "9.1"
+    ],
+    "scenes": [
+     {
+      "title": "Denied and Redirected",
+      "place": "Oxford",
+      "action": "She asks to read Law, is told no woman may, and the Master changes her programme after she explains her wish",
+      "src": [
+       "9.1",
+       "9.2",
+       "9.3",
+       "9.4",
+       "9.5",
+       "9.6",
+       "9.7",
+       "9.8",
+       "9.9",
+       "10.0"
+      ],
+      "link": "BUT the Warden only laughs when she asks about her mysterious course"
+     },
+     {
+      "title": "Secret Collections",
+      "place": "The Warden's Room",
+      "action": "She does term Collections supervised by the Warden with a sealed envelope and Sir William Markby retrieving her Papers",
+      "src": [
+       "10.1",
+       "10.2",
+       "10.3",
+       "10.4",
+       "10.5",
+       "10.6",
+       "10.7",
+       "10.8",
+       "10.9",
+       "11.0"
+      ],
+      "link": "SO she learns the I.C.S. test was successful"
+     },
+     {
+      "title": "B.C.L. Preparation and the Decree",
+      "place": "Oxford",
+      "action": "She attends B.C.L. lectures and tutoring, then the Master secures a University decree allowing her to sit for the B.C.L. examination",
+      "src": [
+       "11.1",
+       "11.2",
+       "11.3",
+       "11.4",
+       "11.5",
+       "11.6",
+       "11.7",
+       "11.8",
+       "11.9"
+      ],
+      "link": "BUT the Master explains the London Examiner refuses to examine a woman"
+     },
+     {
+      "title": "The Decree and the Tutor's Warning",
+      "place": "The West Building",
+      "action": "The Vice-Chancellor grants the decree, her Roman Law Tutor arrives with news she need not sit for that Examination, and she reflects on her bad finals",
+      "src": [
+       "11.1",
+       "12.0",
+       "12.1",
+       "12.2",
+       "12.3",
+       "12.4",
+       "12.5",
+       "12.6",
+       "12.7",
+       "12.8",
+       "12.9",
+       "13.0",
+       "13.1",
+       "13.2",
+       "13.3",
+       "13.4",
+       "13.5",
+       "13.6",
+       "13.7"
+      ],
+      "link": "SO she could lose her place at the university entirely if the secret test fails"
+     }
+    ],
+    "tries": 4,
+    "errors": [
+     "scene 4 starts before scene 3 ends"
+    ]
+   },
+   {
+    "title": "The Degree and the Profession",
+    "from": 130,
+    "to": 190,
+    "turn": "She wants to sit for the B.C.L. examination with the men at Oxford, and she could lose the hard-won decree that finally allows her to take the exam.",
+    "src": [
+     "14.0"
+    ],
+    "scenes": [
+     {
+      "title": "The Codrington and B.C.L.",
+      "place": "Oxford",
+      "action": "She recalls her access to the all-male Codrington Library and her later formal B.C.L. degree",
+      "src": [
+       "14.0",
+       "14.1",
+       "14.2",
+       "14.3",
+       "14.4",
+       "14.5",
+       "14.6",
+       "14.7",
+       "14.8",
+       "14.9"
+      ],
+      "link": "BUT it was not till after the War that women were admitted to degrees, so she must wait until 1922 to formally take her degree"
+     },
+     {
+      "title": "Somerville College Life",
+      "place": "Somerville College",
+      "action": "She describes college life, her brother at Balliol, and memories of Jowett and Florence Nightingale",
+      "src": [
+       "15.0",
+       "15.1",
+       "15.2",
+       "15.3",
+       "15.4",
+       "15.5",
+       "15.6",
+       "15.7",
+       "15.8",
+       "15.9",
+       "16.0",
+       "16.1",
+       "16.2",
+       "16.3",
+       "16.4",
+       "16.5",
+       "16.6",
+       "16.7",
+       "16.8",
+       "16.9",
+       "17.0",
+       "17.1",
+       "17.2",
+       "17.3",
+       "17.4",
+       "17.5",
+       "17.6",
+       "17.7",
+       "17.8",
+       "17.9"
+      ],
+      "link": "SO she recounts river outings with her brother and friends"
+     },
+     {
+      "title": "Legal Training Begins",
+      "place": "Lee & Pemberton’s office",
+      "action": "She begins a legal apprenticeship in draftsmanship and conveyancing, barred from the Solicitors’ examination",
+      "src": [
+       "18.0",
+       "18.1",
+       "18.2",
+       "18.3",
+       "18.4",
+       "18.5",
+       "18.6",
+       "18.7",
+       "18.8",
+       "18.9",
+       "19.0",
+       "19.1",
+       "19.2",
+       "19.3",
+       "19.4",
+       "19.5"
+      ],
+      "link": "BUT she is not allowed to sit for the Solicitors’ examination, and in due course the firm offers to take her on as a pupil"
+     },
+     {
+      "title": "The Degree and the Profession",
+      "place": "Lincoln’s Inn Fields",
+      "action": "She reflects on how her training helps her serve Purdahnashins and turns to her desire to sit for the B.C.L. exam with men at Oxford",
+      "src": [
+       "19.6",
+       "19.7",
+       "19.8",
+       "19.9",
+       "20.0"
+      ],
+      "link": "SO she wants to sit for the B.C.L. examination with the men at Oxford, and she could lose the hard-won decree that finally allows her to take the exam"
+     }
+    ],
+    "tries": 4,
+    "errors": [
+     "scene 4 has 5 usable ids, needs 10"
+    ]
+   }
+  ],
+  "tries": 4
+ },
+ "scenes": [
+  {
+   "title": "Preparation and Equipment",
+   "place": "India",
+   "action": "The narrator receives her education and considers her options after Matriculation",
+   "src": [
+    "1.0",
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.6",
+    "1.7"
+   ],
+   "link": "BUT she is too young for a college in England, so she must exhaust possibilities in India, and she could lose the chance to attend any college at all.",
+   "act": 0,
+   "ok": 0.948894739151001,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಹುಡುಗಿಯಾಗಿದ್ದಾಗ ಸಿಕ್ಕ ಶಿಕ್ಷಣವೆಲ್ಲಾ ಕುಟುಂಬದವರದೇ ಕೊಡುಗೆ.",
+     "src": [
+      "1.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದರಲ್ಲಿ ಅಪ್ಪ, ಅಕ್ಕಂದಿರ ಸಹಾಯ ಜೊತೆಗೆ ಭಾಷೆಗಳಿಗೂ ಮೇಷ್ಟ್ರುಗಳಿದ್ದರು.",
+     "src": [
+      "1.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮೆಟ್ರಿಕ್ ಪಾಸ್ ಆದ್ಮೇಲೂ ಅವಳಿಗೆ ಇಂಗ್ಲೆಂಡ್ ಕಾಲೇಜಿಗೆ ಹೋಗೋಕೆ ತುಂಬಾ ಚಿಕ್ಕ ವಯಸ್ಸು.",
+     "src": [
+      "1.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಇಂಡಿಯಾದಲ್ಲಿ ಏನೇನು ದಾರಿ ಇದೆ ಅಂತ ನೋಡ್ಕೊಳ್ಳೋದೇ ಸರಿಯಾದ ದಾರಿ ಅಂತ ಅನ್ನಿಸ್ತು.",
+     "src": [
+      "1.2"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆಗಿನ ಕಾಲದಲ್ಲಿ ಆ ಐದು ಮೈಲಿ ನಡೆಯೋದು ದೊಡ್ಡ ಸಾಹಸನೇ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಪ್ರೆಸಿಡೆನ್ಸಿಯಲ್ಲಿ ಹುಡುಗಿಯರಿಗೆ ಕಾಲೇಜ್ ಇರಲಿಲ್ಲ.",
+     "src": [
+      "1.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅಪ್ಪ ಅಮ್ಮನವರು ಅವಳನ್ನ ನಮ್ಮ ಊರ ಗಂಡಸರ ಕಾಲೇಜಿಗೆ ಸೇರಿಸಬಹುದು ಅಂತ ತಿಳ್ಕೊಂಡ್ರು.",
+     "src": [
+      "1.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ದಿನಾ ಮನೆಗೆ ಇದ್ದುಕೊಂಡು ಐದು ಮೈಲಿ ಹೋಗಿ ಬರೋಕೆ ಆಗ್ತಿತ್ತು.",
+     "src": [
+      "1.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರು ಈ ವಿಷಯನ ಅವಳ ಮುಂದಿಟ್ರು.",
+     "src": [
+      "1.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಇದಕ್ಕೆ ಇಷ್ಟ ಇದೆಯಾ ಅಂತ ಕೇಳಿದ್ರು.",
+     "src": [
+      "1.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹಾಗಾಗಿ ಅವಳು ಪುಣೆಯ ಡೆಕ್ಕನ್ ಕಾಲೇಜಿಗೆ ಸೇರ್ಕೊಂಡ್ಳು.",
+     "src": [
+      "1.7"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Deccan College, Poona",
+   "place": "Deccan College, Poona",
+   "action": "The narrator becomes a member of the men's college, tops the final Degree Examination, and automatically obtains the Government of India Scholarship",
+   "src": [
+    "1.8",
+    "1.9"
+   ],
+   "link": "SO she is offered a short term Fellowship in English Literature to help replace her lost scholarship.",
+   "act": 0,
+   "ok": 0.38939598202705383,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಪುಣೆಯಲ್ಲಿ ಡೆಕ್ಕನ್ ಕಾಲೇಜಿಗೆ ಸೇರ್ತಾಳೆ.",
+     "src": [
+      "1.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕಾಲೇಜಲ್ಲಿ ಆ ಗಂಡುಮಕ್ಕಳ ಜೊತೆ ಅವಳು ಇರ್ತಾಳೆ.",
+     "src": [
+      "1.9"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ದೊಡ್ಡ ಲೆಕ್ಚರ್ ರೂಮಲ್ಲಿ ಎಷ್ಟೋ ಜನ ಇದ್ರು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ದೊಡ್ಡ ಹಾಲ್ ತುಂಬ ಹಿಂದೂಗಳು ಮತ್ತೆ ಮುಸ್ಲಿಮರು ಇದ್ರು.",
+     "src": [
+      "1.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಅಲ್ಲಿ ಸ್ವಲ್ಪ ಭಯ ಆಗಿರಬಹುದು.",
+     "src": [
+      "1.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೂ ಸಂಜೆ ಪ್ರಾರ್ಥನೆ ಟೈಮಲ್ಲಿ ಮನೆ ನೆನಪಾಗ್ತಿತ್ತು.",
+     "src": [
+      "1.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಫೈನಲ್ ಡಿಗ್ರಿ ಎಕ್ಸಾಮಲ್ಲಿ ಅವಳು ಫಸ್ಟ್ ಬರ್ತಾಳೆ.",
+     "src": [
+      "1.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಆಟೋಮ್ಯಾಟಿಕ್ ಸ್ಕಾಲರ್‌ಶಿಪ್ ಅವಳಿಗೆ ಸಿಕ್ತು.",
+     "src": [
+      "1.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದರಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಯೂನಿವರ್ಸಿಟಿ ಖರ್ಚು ಎಲ್ಲ ಸೇರಿತ್ತು.",
+     "src": [
+      "1.9"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಕಣ್ಮುಂದೆ ಬರುತ್ತೆ, ಆ ಸ್ಕಾಲರ್‌ಶಿಪ್ ದುಡ್ಡು ಎಷ್ಟು ದೊಡ್ಡದು ಅಂತ.",
+     "src": []
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ಸ್ಕಾಲರ್‌ಶಿಪ್ ಬಂದ್ಮೇಲೆ ಅವಳ ತಲೆಗೇ ಬೇರೆ ಏರಿತ್ತು.",
+     "src": []
+    }
+   ]
+  },
+  {
+   "title": "University Scholarship Denial",
+   "place": "University",
+   "action": "The narrator is not allowed to hold her scholarship despite fulfilling all conditions, and her parents maintain a cheerful attitude",
+   "src": [
+    "2.0",
+    "2.1",
+    "2.2",
+    "2.3",
+    "2.4",
+    "2.5",
+    "2.6",
+    "2.7",
+    "2.8",
+    "2.9"
+   ],
+   "link": "BUT the Authorities deny her the scholarship, leaving her with a lost prize and no clear path forward.",
+   "act": 0,
+   "ok": 0.9752991199493408,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಯೂನಿವರ್ಸಿಟಿ ಸಂವಿಧಾನ ಹೆಂಗಸರನ್ನೂ ಗಂಡಸರಷ್ಟೇ ಅಂತ ಹೇಳಿದ್ರೂ, ಅವಳಿಗೆ ಸ್ಕಾಲರ್‌ಶಿಪ್ ಇಟ್ಕೊಳ್ಳೋಕೆ ಅವಕಾಶ ಕೊಡಲಿಲ್ಲ.",
+     "src": [
+      "2.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಪರೀಕ್ಷೆ ಅದೇ ಆಗಿತ್ತು, ಎಲ್ಲಾ ಷರತ್ತುಗಳು ಪೂರೈಸಿದ್ದವು; ಆದ್ರೂ ಅಧಿಕಾರಿಗಳು ಬೇಡ ಅಂದ್ರು.",
+     "src": [
+      "2.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಸ್ಕಾಲರ್‌ಶಿಪ್ ಕೊಡುವಾಗ ಅಧಿಕಾರಿಗಳ ತಲೆಯಲ್ಲಿ ಹೆಣ್ಣಿನ ಸಾಧ್ಯತೆ ಇರಲಿಲ್ಲ, ಅದಕ್ಕೆ ಇದು ಇಂಪಾರ್ಟೆನ್ಸ್ ಅಂತ ಅವರು ಅಂದ್ರು.",
+     "src": [
+      "2.1"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ದೊಡ್ಡ ಯೂನಿವರ್ಸಿಟಿ ಆಫೀಸಲ್ಲಿ ಅವರು ಕೂತು ತಡಕಾಡೋ ಶಬ್ದ ಕಣ್ಮುಂದೆ ಬರುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "aside",
+     "kn": "ನಿನ್ನ ಕಾಲದಲ್ಲಿ ಈ ತರಹ ಆಫೀಸಲ್ಲಿ ತಡಕಾಡೋದು ನೋಡಿದ್ರೆ ನಗು ಬರುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಅಪ್ಪ ಅಮ್ಮನ ಪ್ರತಿಕ್ರಿಯೆ ಮಾತ್ರ ತುಂಬ ಖುಷಿಯಿಂದ ಕೂಡಿತ್ತು.",
+     "src": [
+      "2.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಕಷ್ಟ ಆಯ್ತು, ಆದ್ರೂ ಗುರಿ ಇನ್ನು ಮುಂದಿದೆ ಅಂತ ಅವರು ಅಂದ್ರು.",
+     "src": [
+      "2.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಒಂದು ದಾರಿ ಖಂಡಿತಾ ತೆಗಿಯುತ್ತೆ ಅಂತ ಅವರು ಭರವಸೆ ಕೊಟ್ಟರು.",
+     "src": [
+      "2.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಗುಜರಾತಿನ ಒಂದು ಮೆನ್ಸ್ ಕಾಲೇಜಿನ ಇಂಗ್ಲಿಷ್ ಪ್ರಿನ್ಸಿಪಾಲ್ ಜಾಗ ಖಾಲಿ ಇತ್ತು.",
+     "src": [
+      "2.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಖಾಲಿ ಜಾಗ ತುಂಬೋಕೆ ಇಂಗ್ಲಿಷ್ ಲಿಟರೇಚರ್‌ನಲ್ಲಿ ಒಂದು ಶಾರ್ಟ್ ಟರ್ಮ್ ಫೆಲೋಶಿಪ್ ಅವಳಿಗೆ ಬಂತು.",
+     "src": [
+      "2.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಕಳೆದುಕೊಂಡ ಸ್ಕಾಲರ್‌ಶಿಪ್ ವಾಪಸ್ ತರೋಕೆ ಅವಳು ಆ ಫೆಲೋಶಿಪ್ ಒಪ್ಪಿಕೊಂಡಳು.",
+     "src": [
+      "2.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹದಿನೆಂಟನೇ ವಯಸ್ಸಿನಲ್ಲಿ ಮೆನ್ಸ್ ಕಾಲೇಜಿನಲ್ಲಿ ಪ್ರೊಫೆಸರ್ ಆಗಿರೋದು ಅವಳಿಗೆ ಒಂಟಿತನ ಮತ್ತೆ ಭಯ ತರಿಸ್ತಿತ್ತು.",
+     "src": [
+      "2.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೂ ಅಲ್ಲಿನ ಪಾರ್ಸಿ, ಹಿಂದೂ, ಮುಸ್ಲಿಂ ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತೆ ಪ್ರೊಫೆಸರ್‌ಗಳು ಅವಳಿಗೆ ತುಂಬ ಒಳ್ಳೆಯವರಾಗಿದ್ದರು.",
+     "src": [
+      "2.7"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Men’s College in Guzerat",
+   "place": "Men’s College in Guzerat",
+   "action": "The narrator settles a dispute between a Parsee and a Hindu student about a mad dog",
+   "src": [
+    "3.0",
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "4.0",
+    "4.1"
+   ],
+   "link": "SO she decides to take the fellowship, though she risks losing the chance to attend any college at all.",
+   "act": 0,
+   "ok": 0.5697497725486755,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಇಬ್ಬರು ವಿದ್ಯಾರ್ಥಿಗಳು ನನ್ನನ್ನ ನೋಡೋಕೆ ಬಂದ್ರು, ಒಬ್ಬ ಪಾರ್ಸಿ ಮತ್ತೆ ಒಬ್ಬ ಹಿಂದೂ.",
+     "src": [
+      "3.0",
+      "3.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಪಾರ್ಸಿ ಹುಡುಗ ತನ್ನ ಕಥೆ ಹೇಳಿದ್ನು, ಅವನ ರೂಮಿಗೆ ಹುಚ್ಚು ನಾಯಿ ಬಂದಿತ್ತು.",
+     "src": [
+      "3.2",
+      "3.5"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಆ ನಾಯಿ ಬೊಗಳ್ತಾ ಇರೋ ಸೌಂಡ್ ನಂಗನ್ಸುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಪಕ್ಕದ ರೂಮಿನಲ್ಲಿದ್ದ ಹಿಂದೂ ಹುಡುಗ ಇದಕ್ಕೆ ಆಕ್ಷೇಪ ಮಾಡಿದ್ನು.",
+     "src": [
+      "3.3",
+      "3.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನಾನು ಅವರ ನಂಬಿಕೆಗಳನ್ನ ಗೌರವಿಸಬೇಕು ಅಂತ ಹೇಳಿದ್ನು, ಆದ್ರೆ ಪೂರ್ವಜರ ಆತ್ಮ ಹುಚ್ಚು ನಾಯಿಯೊಳಗೆ ಇರುತ್ತೆ ಅನ್ನೋದು ಆಶ್ಚರ್ಯ.",
+     "src": [
+      "3.6",
+      "3.7"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ಕಾಲದ ಹುಡುಗರ ತಲೆ ಕೆಟ್ಟೋಗಿದೆ, ಏನಂತ ಹೇಳ್ತಾರೆ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ನಂಬಿಕೆಯಲ್ಲಿ ಪಾರಸಿ ಹುಡುಗನಿಗೆ ಕರ್ತವ್ಯ ಇಲ್ಲ, ನಾಯಿ ಮಧ್ಯಾಹ್ನದ ಒಳಗೆ ಹೊರಗೆ ಇರಬೇಕು.",
+     "src": [
+      "3.8",
+      "3.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಈ ಸಮಸ್ಯೆಯನ್ನ ಅವರೇ ಬಗೆಹರಿಸಿಕೊಳ್ಳಬೇಕು ಅಂತ ನಾನು ಹೇಳಿದೆ.",
+     "src": [
+      "4.0"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಹತ್ತು ನಿಮಿಷ ಬಿಟ್ಟು ಕಿಟಕಿಯಿಂದ ನೋಡಿದಾಗ ನನಗೆ ಒಂದು ದೃಶ್ಯ ಕಾಣಿಸ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಕಾಲೇಜ್ ಮೆಸೆಂಜರ್ ಒಂದು ಉದ್ದದ ಹಗ್ಗದಿಂದ ಆ ನಾಯಿಯನ್ನ ಕಾಂಪೌಂಡ್ ಹೊರಗೆ ಕರ್ಕೊಂಡು ಹೋಗ್ತಿತ್ತು!",
+     "src": [
+      "4.1"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Oxford Arrival",
+   "place": "Oxford, England",
+   "action": "Arriving at Oxford and being welcomed by students and Heads of Houses",
+   "src": [
+    "4.3",
+    "4.4",
+    "4.5",
+    "4.6",
+    "4.7",
+    "4.8",
+    "4.9",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "link": "",
+   "act": 1,
+   "ok": 0.9720256924629211,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಮೊದಲ ಬಾರಿ ಆಕ್ಸ್‌ಫರ್ಡ್‌ಗೆ ಅಕ್ಟೋಬರ್ ಟರ್ಮ್‌ನಲ್ಲಿ ಬಂದಳು.",
+     "src": [
+      "4.4"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ಗ್ರೇ ಕಲ್ಲಿನ ಮೇಲೆ ವರ್ಜೀನಿಯನ್ ಕ್ರೀಪರ್ ಕೆಂಪು ಬಣ್ಣದಲ್ಲಿ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅಲ್ಲಿ ಸೊಮರ್‌ವಿಲ್ ವಿದ್ಯಾರ್ಥಿನಿ ಬ್ರೂಸ್ ಅವಳನ್ನು ತನ್ನ ಸ್ಪೆಷಲ್ ಫ್ರೆಶರ್ ಅಂತ ಅಡಾಪ್ಟ್ ಮಾಡ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "4.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಸೊಮರ್‌ವಿಲ್ ವಿದ್ಯಾರ್ಥಿನಿ ಅವಳಿಗೆ ಎಲ್ಲಾನು ಕಲಿಸಿದ್ಲು.",
+     "src": [
+      "4.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹಾಗೇ ಹೆಡ್ಸ್ ಆಫ್ ಹೌಸಸ್ ಕೂಡ ಅವಳಿಗೆ ತುಂಬಾ ದಯೆ ತೋರಿಸಿದ್ರು.",
+     "src": [
+      "4.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹಾಬ್ಹೌಸ್ ಮೂಲಕ ಜೋವೆಟ್ ಬಾಲ್iol ಮಾಸ್ಟರ್ ಆಗಿ ಅವಳನ್ನ ತಕ್ಷಣ ಭೇಟಿಯಾಗೋಕೆ ಬಂದ್ರು.",
+     "src": [
+      "4.6"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಆ ದೊಡ್ಡ ಬಿಲ್ಡಿಂಗ್‌ಗಳ ಮುಂದೆ ನಿಂತಾಗ ಅವಳಿಗೆ ಏನೋ ಹೊಸ ಪ್ರಪಂಚದಲ್ಲಿ ಇದ್ದ ಹಾಗೆ ಅನ್ನಿಸ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆತ ಹೋದಾಗ ವಾರ್ಡನ್ ಅವಳನ್ನ ತನ್ನ ತೋಳುಗಳಲ್ಲಿ ಎತ್ತಿಕೊಂಡು ಮಾತಾಡ್ತಾಳೆ.",
+     "src": [
+      "4.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ವಾರ್ಡನ್ ಅವಳಿಗೆ ಹೇಳಿದ್ದು, ಮೈ ಚೈಲ್ಡ್, ದಿಸ್ ಈಸ್ ಎ ಗ್ರೇಟ್ ಆನರ್ ಅಂತ.",
+     "src": [
+      "4.7"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನಿನಗೇನು ಅನ್ನಿಸುತ್ತೆ, ಆ ಕಾಲದಲ್ಲಿ ವಿದೇಶಿಯರಿಗೆ ಹೀಗೆ ಮಾಡ್ತಿದ್ರಾ?",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಆಗ್ಲೇ ಗೊತ್ತಿರದ ಕಾರಣ ಅವಳು ಇದನ್ನ ಆಕ್ಸ್‌ಫರ್ಡ್ ಸಂಪ್ರದಾಯ ಅಂತ ಅನ್ಕೊಂಡ್ಲು.",
+     "src": [
+      "4.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ವಯಸ್ಸಾದ ಬಿಳಿ ಕೂದಲಿನ ಚೆರುಬ್‌ಗಳು ವಿದೇಶಿಯರಿಗೆ ಮರ್ಯಾದೆ ಕೊಡೋದು ರೂಢಿ ಅಂತ ಅವಳು ಅಂದುಕೊಂಡ್ಲು.",
+     "src": [
+      "4.8"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lodge Dinners and Observations",
+   "place": "The Master of Balliol's Lodge at Balliol College, Oxford",
+   "action": "Attending weekend parties and meeting prominent political and intellectual figures",
+   "src": [
+    "5.3",
+    "5.4",
+    "5.5",
+    "5.6",
+    "5.7",
+    "5.8",
+    "5.9",
+    "6.0",
+    "6.1",
+    "6.2"
+   ],
+   "link": "",
+   "act": 1,
+   "ok": 0.9715942740440369,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ವಾರಾಂತ್ಯದ ಪಾರ್ಟಿಗಳಲ್ಲಿ ಆ ಮಾಸ್ಟರ್ ತನ್ನ ಲಾಡ್ಜ್ ಟೇಬಲ್‌ನಲ್ಲಿ ತನಗೆ ಜಾಗ ಕೊಡ್ತಿದ್ರು.",
+     "src": [
+      "5.3",
+      "5.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಲ್ಲಿ ಅವಳು ಮೊದಲ ಬಾರಿಗೆ ಗ್ಲಾಡ್‌ಸ್ಟೋನ್ ಮತ್ತು ಬಾಲ್ಫೋರ್‌ನ್ನು ಭೇಟಿಯಾದಳು.",
+     "src": [
+      "5.5",
+      "5.6",
+      "5.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಲಿಸ್ಟ್‌ನಲ್ಲಿ ಆಲ್ಫ್ರೆಡ್ ಲಿಟ್ಟಲ್ಟನ್, ಆಸ್ಕ್ವಿತ್, ಮಾರ್ಗೊಟ್ ಟೆನ್ನಂಟ್ ಎಲ್ಲರೂ ಇದ್ರು.",
+     "src": [
+      "5.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಲೇಡಿ ಕಾರ್ಲೈಲ್, ಲೇಡಿ ಸ್ಟಾನ್ಲಿ, ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಸ್ಟಾನ್ಲಿ, ಮತ್ತು ಹರ್ಷೆಲ್ ಕೂಡ ಅಲ್ಲಿ ಬರ್ತಿದ್ರು.",
+     "src": [
+      "5.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಟಾಯ್ನ್‌ಬೀ, ಬಾರ್ನೆಟ್, ರೋಲ್ಯಾಂಡ್ ಹಿಲ್ಸ್, ಮಿಸ್ ಬ್ರಾಡನ್ ಎಲ್ಲರೂ ಆ ಊರಿನ ದೊಡ್ಡವರೇ ಆಗಿದ್ರು.",
+     "src": [
+      "5.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ವಿರೋಧಿಗಳನ್ನ ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ ಕಾಮನ್ ಗ್ರೌಂಡ್ ಹುಡುಕೋ ಕಲೆ ಆ ಮಾಸ್ಟರ್‌ಗೆ ಇತ್ತು.",
+     "src": [
+      "5.8"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ದೊಡ್ಡ ಟೇಬಲ್ ಸುತ್ತ ಜೀವನ್ಮುಖ ಮಾತುಗಳ ಗದ್ದಲ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಎದುರಾದ ಎಲ್ಲರಿಂದಲೂ ಬೆಲೆಬಾಳುವ ವಿಷಯಗಳು ಸಿಕ್ಕವು.",
+     "src": [
+      "5.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಲ್ಲಿಂದ ಇಂಗ್ಲಿಷ್ ರಾಜಕೀಯ ಮತ್ತು ಈಸ್ಟ್ ಎಂಡ್ ಕಡೆಗಿನ ಹೊಸ ಸ್ನೇಹದ ದೃಷ್ಟಿಕೋನ ಅವಳಿಗೆ ಸಿಕ್ತು.",
+     "src": [
+      "6.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಧರ್ಮದ ಬಗ್ಗೆ ಮುಕ್ತ ವಿಚಾರ ಮತ್ತು ಅದರ ನೈತಿಕತೆಯ ನಿಷ್ಠೆ ಅವಳ ಕಣ್ಣಿಗೆ ಬಿತ್ತು.",
+     "src": [
+      "6.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಭಿಪ್ರಾಯ ಭೇದ ಇದ್ದರೂ ಸ್ನೇಹ ಉಳಿಯುತ್ತೆ ಅಂತ ಅವಳು ಕಲಿತುಕೊಂಡಳು.",
+     "src": [
+      "6.1"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನೀನು ಈಗಲೇ ದೊಡ್ಡ ದೊಡ್ಡವರನ್ನ ಭೇಟಿಯಾದ್ರೆ ತಲೆ ಕೆಡಿಸ್ಕೊಬೇಡ.",
+     "src": []
+    }
+   ]
+  },
+  {
+   "title": "Country House Rituals",
+   "place": "The country houses of Justice Wright, the Max Millers, Margot Tennant, and the Grant Duffs",
+   "action": "Maintaining contact with friends in their country houses and observing their rituals and entertainments",
+   "src": [
+    "6.3",
+    "6.4",
+    "6.5",
+    "6.6",
+    "6.7",
+    "6.8",
+    "6.9",
+    "7.0",
+    "7.1",
+    "7.2"
+   ],
+   "link": "",
+   "act": 1,
+   "ok": 0.9557838439941406,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಕೆಲವು ಸ್ನೇಹಿತರು ಸಿಕ್ತು, ಅವರ ಕಂಟ್ರಿ ಹೌಸ್‌ಗಳ ಸಂಪರ್ಕ ಇತ್ತು.",
+     "src": [
+      "6.5",
+      "6.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ರೈಟ್ ಕುಟುಂಬದಲ್ಲಿ ಒಂದು ಆಚರಣೆ ಇತ್ತು.",
+     "src": [
+      "6.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಊಟದ ಮೇಲೆ ಗಂಡಸರು ಕ್ಯಾಂಡಲ್ ಆರಿಸಲು boiled pork ಅಂತ ಹೇಳ್ತಿದ್ರು.",
+     "src": [
+      "6.8"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ರೂಮಲ್ಲಿ ಮಂದ ಬೆಳಕು ಇರುತ್ತೆ, ಆ ಕ್ಯಾಂಡಲ್ ಹೊಗೆ ವಾಸನೆ ಬರ್ತಿರುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಮಾಸ್ಟರ್ ಮೂಗಿನ ತುದಿಗೆ ಕನ್ನಡಕ ಇಟ್ಕೊಂಡು ಕೂರ್ತಾರೆ, ಆ ದೃಶ್ಯ ತುಂಬಾನೇ ತಮಾಷೆ.",
+     "src": [
+      "6.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಜಡ್ಜ್ ಮಾತ್ರ ತನ್ನ boiled proficiency ನಲ್ಲಿ no ಅಂತ ಗದರ್ತಾರೆ.",
+     "src": [
+      "7.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಜೋವಿಟ್ ಮಾತ್ರ ಸೀರಿಯಸ್ ಆಗಿ ಬೆಂಕಿ ಗಾಳಿಗೆ ಪಂಪ್ ಮಾಡ್ತಾನೆ.",
+     "src": [
+      "7.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ನಿಜವಾಗಿಯೂ ನಮಗೆ ಖುಷಿ ಕೊಡೋಕೆ ಇಷ್ಟಪಡ್ತಿದ್ದ ಅಂತ ಅವಳು ನಂಬ್ತಾಳೆ.",
+     "src": [
+      "7.2"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ಇಂಗ್ಲಿಷ್‌ ಜನ ಏನೇನೋ ಮಾಡ್ತಾರೆ, ನನಗಂತೂ ಇದನ್ನೆಲ್ಲಾ ನಂಬೋಕೆ ಆಗಲ್ಲ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಮ್ಯಾಕ್ಸ್ ಮಿಲ್ಲರ್ಸ್, ಮಾರ್ಗೊಟ್ ಟೆನ್ನೆಂಟ್, ಗ್ರಾಂಟ್ ಡಫ್ಸ್ ಕೂಡ ಆ ಗುಂಪಲ್ಲಿ ಇದ್ದರು.",
+     "src": [
+      "6.5",
+      "6.6"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Max Miller's Birthday",
+   "place": "The home of Max Miller",
+   "action": "Staying with the Max Millers and attending his seventieth birthday, where his modesty is displayed",
+   "src": [
+    "7.3",
+    "7.4",
+    "7.5",
+    "7.6",
+    "7.7",
+    "7.8",
+    "7.9"
+   ],
+   "link": "SO, her immersion in English life and her privileged position prevent self-consciousness, yet she now realizes she must secure funding to study in England after losing her scholarship, and she could lose her only means of financing that English adventure",
+   "act": 1,
+   "ok": 0.9710913896560669,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಮ್ಯಾಕ್ ಮಿಲರ್ ಜೊತೆ ನಾನು ಆಗಾಗ ಉಳ್ಕೊಂಡಿದ್ದೆ.",
+     "src": [
+      "7.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನ ಎಪ್ಪತ್ತನೇ ಹುಟ್ಟುಹಬ್ಬಕ್ಕೆ ನಾನು ಕೂಡ ಹೋಗಿದ್ದೆ.",
+     "src": [
+      "7.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದು ಅವನ ಯುವತಿಯ ಕೊನೆಯ ದಿನ ಅಂತ ಅವನು ಹೇಳಿದ.",
+     "src": [
+      "7.8"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ರೂಮಲ್ಲಿ ತುಂಬ ಜನ ಸೇರಿ ನಗ್ತಾ ಇದ್ರು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನಿಗೆ ಎಷ್ಟು ಭಾಷೆ ಗೊತ್ತಿದೆ ಅಂತ ಕೇಳಿದಾಗ ಅವನು ಒಂದು ಕಥೆ ಹೇಳಿದ.",
+     "src": [
+      "7.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ನನಗೆ ನನ್ನ ತಾಯಿ ಭಾಷೆ ಗೊತ್ತಿದೆ, ಬೇರೆ ಕೆಲವು ಗೊತ್ತಿರಬಹುದು ಅಂತ ಅವನು ಉತ್ತರ ಕೊಟ್ಟ.",
+     "src": [
+      "7.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ರೀತಿಯಾಗಿ ಅವನು ತನ್ನ ವಿನಯ ತೋರಿಸಿದ.",
+     "src": [
+      "7.9"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನೋಡೋಕೆ ಆ ಕಥೆ ಏನಿತ್ತು ಅಂತ ನನಗಂತೂ ಗೊತ್ತಿಲ್ಲ.",
+     "src": []
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ದೊಡ್ಡ ದೊಡ್ಡ ಮಂದಿ ಕೂಡ ಹೀಗೆನೇ ಇರ್ತಾರೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನ ಮನೆಗೆ ಬಂದಿದ್ದ ಅತಿಥಿಗಳು ಆಕಾಶದ ನಕ್ಷತ್ರಗಳ ಹಾಗೆ ಇದ್ದರು.",
+     "src": [
+      "7.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವನು ಕೆಂಪು ಬಟ್ಟೆ ಹಾಕೊಂಡು ಆಡಿದ್ದನ್ನ ನೋಡೋದು ಮರೆಯೋಕೆ ಆಗಲ್ಲ.",
+     "src": [
+      "7.4"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Denied and Redirected",
+   "place": "Oxford",
+   "action": "She asks to read Law, is told no woman may, and the Master changes her programme after she explains her wish",
+   "src": [
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.4",
+    "9.5",
+    "9.6",
+    "9.7",
+    "9.8",
+    "9.9",
+    "10.0"
+   ],
+   "link": "BUT the Warden only laughs when she asks about her mysterious course",
+   "act": 2,
+   "ok": 0.9741753935813904,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆಕ್ಸ್‌ಫರ್ಡ್‌ಗೆ ಹೋದಾಗ ಲಾ ಓದ್ಬೇಕು ಅಂತ ಕೇಳಿದ್ಲು.",
+     "src": [
+      "9.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅಲ್ಲಿ ಯಾವ ಹೆಣ್ಣಿಗೂ ಲಾ ಓದೋ ಹಾಗಿಲ್ಲ ಅಂತ ತಿರಸ್ಕಾರ ಮಾಡಿದ್ರು.",
+     "src": [
+      "9.1"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ನೋಡಿದ್ಯಾ, ಹೆಣ್ಣುಮಕ್ಕಳು ಓದಬಾರದು ಅಂತ ಅವರ ರೂಲ್ಸ್!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಆಗ ಅವಳು ತನಗೆ ಏನು ಓದಿದ್ರೂ ಪರವಾಗಿಲ್ಲ ಅಂತ ಆ ವಾರ್ಡನ್‌ಗೆ ಹೇಳ್ತಾಳೆ.",
+     "src": [
+      "9.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಷ್ಟರಲ್ಲಿ ಮಾಸ್ಟರ್ ಬಂದು ಲಾ ಯಾಕೆ ಓದಬೇಕು ಅಂತ ಕೇಳ್ತಾನೆ.",
+     "src": [
+      "9.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅದಕ್ಕೆ ಕಾರಣ ಹೇಳಿದ ತಕ್ಷಣ ಅವಳ ಕೆಲಸ ಬದಲಾಯಿಸ್ತಾರೆ.",
+     "src": [
+      "9.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳನ್ನ ಲಾ ಲೆಕ್ಚರ್‌ಗಳಿಗೆ ಕಳಿಸಿದ್ರು, ಮುಖ್ಯವಾಗಿ ಸರ್ ವಿಲಿಯಂ ಮಾರ್ಕ್ಬಿ ಅವರ ಬಳಿ.",
+     "src": [
+      "9.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಲೆಕ್ಚರ್‌ಗಳಿಗೆ ಜೂನಿಯರ್ ಮತ್ತೆ ಸೀನಿಯರ್ ಇಂಡಿಯನ್ ಸಿವಿಲ್ ಸರ್ವಿಸ್‌ನವರು ಬರ್ತಾ ಇದ್ರು.",
+     "src": [
+      "9.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಜೊತೆಗೆ ಪ್ರೊಫೆಸರ್ ಬ್ರೈಸ್ ಅವರ ಜ್ಯೂರಿಸ್‌ಪ್ರುಡೆನ್ಸ್ ಕ್ಲಾಸ್‌ಗೂ ಅವಳನ್ನ ಕಳಿಸಿದ್ರು.",
+     "src": [
+      "9.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ತನ್ನ ಈ ವಿಚಿತ್ರ ಕೋರ್ಸ್ ಬಗ್ಗೆ ವಾರ್ಡನ್ ಕೇಳಿದಾಗ ಅವಳು ಬರೀ ನಗ್ತಾ ಇದ್ಲು.",
+     "src": [
+      "9.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಷ್ಟು ಖುಷಿಯಾಗಿದ್ದಿದ್ದರಿಂದ ಆ ವಿಷಯದ ಬಗ್ಗೆ ಹೆಚ್ಚು ತಲೆಕೆಡಿಸ್ಕೊಳ್ಳಲಿಲ್ಲ.",
+     "src": [
+      "9.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಟರ್ಮ್‌ನ ಕಲೆಕ್ಷನ್ಸ್ ಅನ್ನ ವಾರ್ಡನ್ ರೂಮ್‌ನಲ್ಲೇ ಮಾಡ್ಬೇಕು ಅಂತ ಹೇಳ್ತಾರೆ.",
+     "src": [
+      "9.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಕಲೆಕ್ಷನ್ಸ್ ಅವಳೇ ಸ್ವತಃ ಸೂಪರ್‌ವೈಸ್ ಮಾಡ್ತಾಳೆ ಅಂತ ತಿಳಿಸಿದ್ರು.",
+     "src": [
+      "9.6"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Secret Collections",
+   "place": "The Warden's Room",
+   "action": "She does term Collections supervised by the Warden with a sealed envelope and Sir William Markby retrieving her Papers",
+   "src": [
+    "10.1",
+    "10.2",
+    "10.3",
+    "10.4",
+    "10.5",
+    "10.6",
+    "10.7",
+    "10.8",
+    "10.9",
+    "11.0"
+   ],
+   "link": "SO she learns the I.C.S. test was successful",
+   "act": 2,
+   "ok": 0.027154715731739998,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಐ.ಸಿ.ಎಸ್. ಲಾ ಕೋರ್ಸ್ ಪರೀಕ್ಷೆ ಮಾಡ್ಸಿದ್ರು.",
+     "src": [
+      "10.1",
+      "10.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದು ಯಶಸ್ವಿಯಾಗಿ ಮುಗೀತು.",
+     "src": [
+      "10.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಅದೊಂದು ಅದ್ಭುತ ಅದೃಷ್ಟ ಅಂತ ಅನಿಸ್ತು.",
+     "src": [
+      "10.4",
+      "10.5"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಇಲ್ಲಿ ಪೇಪರ್ ತಿರುಗಿಸುವಾಗ ಒಂದು ಸೀಲ್ ಹಾಕಿರೋ ಲಕೋಟೆ ಕಾಣಿಸುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಲೆಕ್ಚರ್ ಗಳು ಬಲ್ಲಿಯೋಲ್ ಮತ್ತೆ ಆಲ್ ಸೋಲ್ಸ್ ನಲ್ಲಿ ಇರ್ತಿತ್ತು.",
+     "src": [
+      "10.6",
+      "10.7",
+      "10.8",
+      "10.9",
+      "11.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅಲ್ಲಿ ಅವಳ ಪ್ರೊಫೆಸರ್ ಗಳಲ್ಲಿ ಸರ್ ಫ್ರೆಡೆರಿಕ್ ಪೋಲ್ಕ್ ಮತ್ತೆ ಮಿಸ್ಟರ್ ಡೈಸಿ ಇದ್ದರು.",
+     "src": [
+      "10.6",
+      "10.7",
+      "10.8",
+      "10.9",
+      "11.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಲ್ ಸೋಲ್ಸ್ ನಲ್ಲಿ ಮಿಸ್ಟರ್ ಥಾಮಸ್ ರಲೇ ಇದ್ರು.",
+     "src": [
+      "10.6",
+      "10.7",
+      "10.8",
+      "10.9",
+      "11.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಬಲ್ಲಿಯೋಲ್ ನಲ್ಲಿ ಡಾಕ್ಟರ್ ಗ್ರೂಬರ್ ಮತ್ತೆ ಮಿಸ್ಟರ್ ಮೊಂಟ್ಯಾಗು ಇದ್ದರು.",
+     "src": [
+      "10.6",
+      "10.7",
+      "10.8",
+      "10.9",
+      "11.0"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಈ ದೊಡ್ಡ ದೊಡ್ಡ ಹೆಸರುಗಳನ್ನೆಲ್ಲಾ ಒಟ್ಟಿಗೆ ಹೇಳಿದ್ರೆ ತಲೆ ತಿರುಗುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ವಾರ್ಡನ್ ಈ ಟರ್ಮ್ ಕಲೆಕ್ಷನ್ ಗಳನ್ನ ಅವಳ ಕೈಯಿಂದ ಮಾಡಿಸ್ತಿದ್ರು.",
+     "src": [
+      "10.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕೆ ವಾರ್ಡನ್ ಒಂದು ಸೀಲ್ ಹಾಕಿರೋ ಲಕೋಟೆ ಕೊಡ್ತಾ ಇದ್ರು.",
+     "src": [
+      "10.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಪೇಪರ್ಸ್ ನ ಸರ್ ವಿಲಿಯಂ ಮಾರ್ಕ್ಬಿ ವಾಪಸ್ ತಗೋತಿದ್ರು.",
+     "src": [
+      "10.1"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "B.C.L. Preparation and the Decree",
+   "place": "Oxford",
+   "action": "She attends B.C.L. lectures and tutoring, then the Master secures a University decree allowing her to sit for the B.C.L. examination",
+   "src": [
+    "11.1",
+    "11.2",
+    "11.3",
+    "11.4",
+    "11.5",
+    "11.6",
+    "11.7",
+    "11.8",
+    "11.9"
+   ],
+   "link": "BUT the Master explains the London Examiner refuses to examine a woman",
+   "act": 2,
+   "ok": 0.25621867179870605,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆಕ್ಸ್‌ಫರ್ಡ್‌ನಲ್ಲಿ ಬಿ.ಸಿ.ಎಲ್. ಲೆಕ್ಚರ್‌ಗೆ ಹೋಗ್ತಾಳೆ.",
+     "src": [
+      "11.1",
+      "11.2",
+      "11.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ರಾಲೇ ಅವಳಿಗೆ ರಿಯಲ್ ಪ್ರಾಪರ್ಟಿ ಪಾಠ ಮಾಡ್ತಾರೆ.",
+     "src": [
+      "11.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಗ್ರೂಬರ್ ರೋಮನ್ ಲಾ ಕಲಿಸ್ತಾರೆ.",
+     "src": [
+      "11.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಾಂಟೆಗ್ ಕ್ರಿಮಿನಲ್ ಲಾ ಹೇಳಿಕೊಡ್ತಾರೆ.",
+     "src": [
+      "11.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಡೈಸಿ ಪ್ರೈವೇಟ್ ಇಂಟರ್ನ್ಯಾಷನಲ್ ಲಾ ಹೇಳಿಕೊಡ್ತಾರೆ.",
+     "src": [
+      "11.4"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ದೊಡ್ಡ ಕಾಲೇಜು ಹಾಲ್‌ನಲ್ಲಿ ಅವಳೇ ಒಬ್ಬಳೇ ಹೆಣ್ಣುಮಗಳು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಡೈಸಿ ಅವಳಿಗೆ ಪ್ರೈವೇಟ್ ಇಂಟರ್ನ್ಯಾಷನಲ್ ಲಾ ಸ್ಪೆಷಲ್ ಸಬ್ಜೆಕ್ಟ್ ಆಗಿ ತಗೋಳೋಕೆ ಹೇಳ್ತಾರೆ.",
+     "src": [
+      "11.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಸರ್ ವಿಲಿಯಂ ಮಾರ್ಕ್ಬಿ ಅವ್ಳ ಸಲಹೆ ಕೇಳಿ ಅವಳು ಕೋರ್ಸ್ ಚೇಂಜ್ ಮಾಡ್ತಾಳೆ.",
+     "src": [
+      "11.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಇದು ಆಕ್ಸ್‌ಫರ್ಡ್ ಕೊಡೋ ಬೆಸ್ಟ್ ಕೋರ್ಸ್ ಅಂತ ಅವರು ಹೇಳ್ತಾರೆ.",
+     "src": [
+      "11.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಫೈನಲ್ ಎಕ್ಸಾಮ್ ಗಿಂತ ಮುಂಚೆ ಮಾಸ್ಟರ್ ಅವಳ ಜೊತೆ ಡಿನ್ನರ್ ಮಾಡ್ತಿರ್ತಾರೆ.",
+     "src": [
+      "11.7",
+      "11.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಿಸ್ ಮೇಟ್ಲ್ಯಾಂಡ್ ಅವ್ಳ ಕಾಲೇಜಿನಲ್ಲೇ ಎಕ್ಸಾಮ್ ಬರೆಯಬಹುದು ಅಂತ ಅವರು ಕೇಳ್ತಾರೆ.",
+     "src": [
+      "11.7",
+      "11.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕೆ ಅವಳು ಇಲ್ಲ ಅಂತ ಹೇಳ್ತಾಳೆ, ಏಕಂದ್ರೆ ಅದು ರೆಗ್ಯುಲರ್ ಎಕ್ಸಾಮ್ ತರ ಅನಿಸಲ್ಲ.",
+     "src": [
+      "11.9"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Decree and the Tutor's Warning",
+   "place": "The West Building",
+   "action": "The Vice-Chancellor grants the decree, her Roman Law Tutor arrives with news she need not sit for that Examination, and she reflects on her bad finals",
+   "src": [
+    "11.1",
+    "12.0",
+    "12.1",
+    "12.2",
+    "12.3",
+    "12.4",
+    "12.5",
+    "12.6",
+    "12.7",
+    "12.8",
+    "12.9",
+    "13.0",
+    "13.1",
+    "13.2",
+    "13.3",
+    "13.4",
+    "13.5",
+    "13.6",
+    "13.7"
+   ],
+   "link": "SO she could lose her place at the university entirely if the secret test fails",
+   "act": 2,
+   "ok": 0.9704129695892334,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಲಂಡನ್ ಎಕ್ಸಾಮಿನರ್ ಒಬ್ಬಳು ಹೆಣ್ಣುಮಗಳು ಅಂತ ಪರೀಕ್ಷೆ ತಗೊಳಲ್ಲ ಅಂತ ಹೇಳಿದ್ನಂತೆ.",
+     "src": [
+      "12.0",
+      "12.1"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದಕ್ಕೆ ಯೂನಿವರ್ಸಿಟಿ ಅವ್ಳಿಗೆ ಪರೀಕ್ಷೆ ಬರೆಯೋಕೆ ಅವಕಾಶ ಕೊಡಬೇಕು ಅಂತ ಒಂದು ಡಿಕ್ರಿ ಪಾಸ್ ಮಾಡ್ಬೇಕು ಅಂದ್ರಂತೆ.",
+     "src": [
+      "12.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆತ ವೈಸ್ ಚಾನ್ಸಲರ್ ಆಗಿದ್ದರಿಂದ ಅದಕ್ಕೆ ಬೇಕಾದ ಸ್ಟೆಪ್ಸ್ ತಗೊಂಡ್ನಂತೆ.",
+     "src": [
+      "12.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ತೀರ್ಪು ಬರೋವರೆಗೂ ಕಾಯ್ತಾ ಇರೋದು ತುಂಬಾನೇ ಸುಸ್ತಾಗೋ ಕೆಲಸ ಆಗಿತ್ತು.",
+     "src": [
+      "12.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಎಕ್ಸಾಮ್ ಶುರು ಆಗೋ ಹಿಂದಿನ ದಿನ ಮೀಟಿಂಗ್ ಮುಗಿಸಿ ತಕ್ಷಣ ನ್ಯೂಸ್ ಕಳಿಸ್ತೀನಿ ಅಂತ ವೈಸ್ ಚಾನ್ಸಲರ್ ಹೇಳಿದನಂತೆ.",
+     "src": [
+      "12.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಎಂ.ಎ ಓದಿದವರನ್ನ ಕರೆಸಿ ಕಾರ್ನೇಲಿಯಾಳಿಗೆ ಬಿ.ಸಿ.ಎಲ್ ಪರೀಕ್ಷೆ ಬರೆಯೋಕೆ ಅವಕಾಶ ಕೊಡಿ ಅಂತ ವೋಟ್ ಹಾಕಿಸಿದ್ರಂತೆ.",
+     "src": [
+      "12.6"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಮಾಸ್ಟರ್ ಕಳಿಸಿದ ಲೆಟರ್ ಅಲ್ಲಿ ಕಂಜ਼ಿಗ್ರೇಷನ್ ನಿಮ್ಮ ಡಿಕ್ರಿ ಗ್ರಾಂಟ್ ಮಾಡಿದೆ ಅಂತ ಇತ್ತು.",
+     "src": [
+      "12.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಸಂಜೆ ನಾಲ್ಕು ಗಂಟೆಗೆ ಆ ಲೆಟರ್ ಸಿಕ್ತಂತೆ.",
+     "src": [
+      "12.8"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ವೆಸ್ಟ್ ಬಿಲ್ಡಿಂಗ್ ಕಡೆ ಕೆಂಪು ಗಡ್ಡದ ಟ್ಯೂಟರ್ ಬರೋದು ಅವಳಿಗೆ ಕಣ್ಣಿಗೆ ಕಟ್ಟಿದ ಹಾಗೆ ಕಾಣ್ಸುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಪರೀಕ್ಷೆ ಬರೆಯೋ ಅವಶ್ಯಕತೆನೇ ಇಲ್ಲ, ನಿಮ್ಮ ಡಿಕ್ರಿ ಲೈಫ್‌ಟೈಮ್‌ಗೆ ಸಾಕು ಅಂತ ಅವಳ ರೋಮನ್ ಲಾ ಟ್ಯೂಟರ್ ಹೇಳಿದ್ನಂತೆ.",
+     "src": [
+      "13.3"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಪರೀಕ್ಷೆ ಬಿಟ್ರೆ ಸಾಕಾ, ಅವಳ ಕಷ್ಟ ಅಲ್ಲಿಗೇ ಮುಗಿಯಿತಾ ಅಂತ ನನಗೇ ಆಶ್ಚರ್ಯ ಆಗುತ್ತೆ!",
+     "src": []
+    }
+   ]
+  },
+  {
+   "title": "The Codrington and B.C.L.",
+   "place": "Oxford",
+   "action": "She recalls her access to the all-male Codrington Library and her later formal B.C.L. degree",
+   "src": [
+    "14.0",
+    "14.1",
+    "14.2",
+    "14.3",
+    "14.4",
+    "14.5",
+    "14.6",
+    "14.7",
+    "14.8",
+    "14.9"
+   ],
+   "link": "BUT it was not till after the War that women were admitted to degrees, so she must wait until 1922 to formally take her degree",
+   "act": 3,
+   "ok": 0.8571003079414368,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆಕ್ಸ್ಫರ್ಡ್‌ನ ಕೋಡ್ರಿಂಗ್ಟನ್ ಲೈಬ್ರರಿ ಒಳಗೆ ಹೋದ್ಲು.",
+     "src": [
+      "14.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅದು ಬರೀ ಗಂಡಸರ ಜಾಗ ಆಗಿತ್ತು.",
+     "src": [
+      "14.4",
+      "14.5"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ಸಣ್ಣ ಕೋಣೆಯಲ್ಲಿ ಬೆಂಕಿಯ ಬಿಸಿ ಇತ್ತು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅಲ್ಲಿ ಲೈಬ್ರರಿಯನ್ ಎತ್ಲಿಂಗರ್ ಅವಳಿಗೆ ಬುಕ್ಸ್ ಕೊಡ್ತಿದ್ದ.",
+     "src": [
+      "14.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಚಳೀಲಿ ಇದ್ದಾಳೆ ಅಂತ ಆತ ಅವಳಿಗೆ ರಗ್ ಕೊಡ್ತಿದ್ದ.",
+     "src": [
+      "14.5",
+      "14.6"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಆ ಕಾಲದಲ್ಲಿ ಗಂಡಸರಿಗೆ ಮಾತ್ರ ಲೈಬ್ರರಿ ಅಂತ ಮಾಡಿದ್ರು!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ವಾರ್ಡನ್ ಸರ್ ವಿಲಿಯಂ ಆ್ಯನ್ಸನ್ ಅವಳಿಗೆ ಆ ಜಾಗದಲ್ಲಿ ಓದೋಕೆ ಅವಕಾಶ ಕೊಟ್ಟಿದ್ದ.",
+     "src": [
+      "14.4",
+      "14.7",
+      "14.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಸೊಮರ್‌ವಿಲ್ಲೆ ಹುಡುಗಿಯರು ಬಂದು ಓದೋಕೆ ಕೇಳಿದಾಗ ಆತ ತಮಾಷೆ ಮಾಡಿದ್ದ.",
+     "src": [
+      "14.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಜೂನ್ 1892 ರಲ್ಲಿ ಬಿ.ಸಿ.ಎಲ್ ಡಿಗ್ರಿ ಮುಗಿಸಿದ್ಲು.",
+     "src": [
+      "14.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಮೇಲೆ ಯುದ್ಧದ ನಂತರನೇ ಹೆಣ್ಣುಮಕ್ಕಳಿಗೆ ಡಿಗ್ರಿ ಸಿಗೋದು ಶುರುವಾಯ್ತು.",
+     "src": [
+      "14.9"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Somerville College Life",
+   "place": "Somerville College",
+   "action": "She describes college life, her brother at Balliol, and memories of Jowett and Florence Nightingale",
+   "src": [
+    "15.0",
+    "15.1",
+    "15.2",
+    "15.3",
+    "15.4",
+    "15.5",
+    "15.6",
+    "15.7",
+    "15.8",
+    "15.9",
+    "16.0",
+    "16.1",
+    "16.2",
+    "16.3",
+    "16.4",
+    "16.5",
+    "16.6",
+    "16.7",
+    "16.8",
+    "16.9",
+    "17.0",
+    "17.1",
+    "17.2",
+    "17.3",
+    "17.4",
+    "17.5",
+    "17.6",
+    "17.7",
+    "17.8",
+    "17.9"
+   ],
+   "link": "SO she recounts river outings with her brother and friends",
+   "act": 3,
+   "ok": 0.972580075263977,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "Somerville ಕಾಲೇಜಲ್ಲಿ ಅವಳಿಗೆ ಒಳ್ಳೆಯ ಜೀವನ ಸಿಗುತ್ತೆ.",
+     "src": [
+      "15.1",
+      "15.2"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಕಾಲೇಜ್ ಫ್ರೆಂಡ್ಸ್ ಅವಳಿಗೆ ತುಂಬಾ ಒಳ್ಳೆಯವರು.",
+     "src": [
+      "15.3",
+      "15.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆಕ್ಸ್ಫರ್ಡ್ ನದಿ ಮತ್ತೆ ಟವರ್ಸ್ ಅವಳಿಗೆ ಇಷ್ಟ.",
+     "src": [
+      "15.8",
+      "15.9"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಅವಳಿಗೆ ಆ ಕಾಲದ ಚಾಪೆಲ್ ಸಂಗೀತ ಕೇಳೋಕೆ ಇಷ್ಟ ಅಂತ ನನಗನ್ಸುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಲಂಡನ್ ನಲ್ಲಿ ಜವ್ವೆಟ್ ಅವಳನ್ನ ಬ್ರೇಕ್ ಫಾಸ್ಟ್ ಗೆ ಕರೆಯೋದು.",
+     "src": [
+      "16.2",
+      "16.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ನೈಟಿಂಗ್ೇಲ್ ಅವರನ್ನ ಬೆಡ್ ಮೇಲೆ ನೋಡ್ತಾಳೆ.",
+     "src": [
+      "16.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಜವ್ವೆಟ್ ಒಂದು ಫೋಟೋ ತೋರಿಸಿ ಮದುವೆ ಕೇಳಿದ ಕಥೆ ಹೇಳ್ತಾನೆ.",
+     "src": [
+      "16.5"
+     ]
+    },
+    {
+     "type": "aside",
+     "kn": "ಅವನು ಮದುವೆ ಕೇಳಿದ್ದು ಕೇಳಿ ಅವಳಿಗೆ ತಲೆ ತಿರುಗಿರಬೇಕು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ನೈಟಿಂಗ್ೇಲ್ ಡೈರಿಯಲ್ಲಿ ಈ ವಿಷಯ ಇದೆ.",
+     "src": [
+      "16.8",
+      "16.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಸೋಮರ್ ವಿಲೆ ಲೈಫ್ ಇವತ್ತಿಗೂ ಹಾಗಿಲ್ಲ, ಅವಳು ವೆಸ್ಟ್ ಬಿಲ್ಡಿಂಗ್ ನಲ್ಲಿ ಇರ್ತಾಳೆ.",
+     "src": [
+      "17.0",
+      "17.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ವಾಲ್ಟರ್ ಪೇಟರ್ ಅವಳ ತಂಗಿ ರೂಮ್ ಗೆ ಬಂದು ಸುಮ್ಮನೆ ಕೂರೋದು.",
+     "src": [
+      "17.4",
+      "17.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳ ಅಣ್ಣ ಬಲ್ಲಿಯೋಲ್ ನಲ್ಲಿ ಇರೋದು ಅವಳಿಗೆ ಖುಷಿ ಕೊಡ್ತು.",
+     "src": [
+      "17.8",
+      "17.9"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Legal Training Begins",
+   "place": "Lee & Pemberton’s office",
+   "action": "She begins a legal apprenticeship in draftsmanship and conveyancing, barred from the Solicitors’ examination",
+   "src": [
+    "18.0",
+    "18.1",
+    "18.2",
+    "18.3",
+    "18.4",
+    "18.5",
+    "18.6",
+    "18.7",
+    "18.8",
+    "18.9",
+    "19.0",
+    "19.1",
+    "19.2",
+    "19.3",
+    "19.4",
+    "19.5"
+   ],
+   "link": "BUT she is not allowed to sit for the Solicitors’ examination, and in due course the firm offers to take her on as a pupil",
+   "act": 3,
+   "ok": 0.40944215655326843,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಲಾರ್ಡ್ ಮತ್ತು ಲೇಡಿ ಹಾಬ್‌ಹೌಸ್ ಅವರು ಕಾನೂನು ಅಭ್ಯಾಸದಲ್ಲಿ ತರಬೇತಿ ಪಡೆಯಬೇಕು ಅಂತ ಹೇಳ್ತಾರೆ.",
+     "src": [
+      "19.2",
+      "19.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಲಾರ್ಡ್ ಹಾಬ್‌ಹೌಸ್‌ಗೆ ಲಾಯರ್ ಆಗಿರೋ ಇಬ್ಬರು ಅಳಿಯಂದಿರು ಇದ್ದಾರೆ.",
+     "src": [
+      "19.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಲೀ ಅಂಡ್ ಪೆಂಬರ್ಟನ್ ಸಂಸ್ಥೆಯ ಒಬ್ಬರು ಲಾಯರ್ ಅವಳನ್ನ ಭೇಟಿ ಮಾಡ್ತಾರೆ.",
+     "src": [
+      "19.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಹೆಣ್ಣುಮಕ್ಕಳಿಗೆ ಮುಚ್ಚಿರೋ ಈ ವೃತ್ತಿಯನ್ನ ಅವಳು ಯಾಕೆ ಕಲಿಯಬೇಕು ಅಂತ ಆ ಲಾಯರ್ ಕೇಳ್ತಾರೆ.",
+     "src": [
+      "19.3"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆ ಸಂಸ್ಥೆಯವರು ಅವಳನ್ನ ತಮ್ಮ ಶಿಷ್ಯೆಯಾಗಿ ಸೇರಿಸಿಕೊಳ್ಳೋಕೆ ಮುಂದಾಗುತ್ತಾರೆ.",
+     "src": [
+      "19.4"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಸಾಲಿಸ್‌ಟರ್ ಪರೀಕ್ಷೆ ಬರೆಯೋಕೆ ಅವಕಾಶ ಕೊಡಲಿಲ್ಲ.",
+     "src": [
+      "19.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಅವರಿಗೆ ಸಿಕ್ಕಿದ ಅಪ್ರೆಂಟಿಸ್‌ಶಿಪ್‌ನಿಂದ ಅವಳಿಗೆ ಕೆಲಸಕ್ಕೆ ಬರುತ್ತೆ ಅಂತಾರೆ.",
+     "src": [
+      "19.5"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ತರಬೇತಿ ಮುಗಿದ ಮೇಲೆ ಆ ಸಂಸ್ಥೆ ಅವಳಿಗೆ ಒಂದು ಪ್ರಮಾಣಪತ್ರ ಕೊಡುತ್ತೆ.",
+     "src": [
+      "19.5"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಆ ಕಚೇರಿಯಲ್ಲಿ ಕಾಗದಗಳ ವಾಸನೆ ತುಂಬಿರುತ್ತೆ ಅಂತ ನಂಗನ್ಸುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "aside",
+     "kn": "ಆ ಕಾಲದಲ್ಲಿ ಹೆಣ್ಣುಮಕ್ಕಳಿಗೆ ಕಾನೂನು ಕಲಿಯೋಕೂ ಬಿಡುತ್ತಿರಲಿಲ್ಲ, ನೋಡಿದ್ರೆ!",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳಿಗೆ ಮುಂದೆ ಏನು ಮಾಡಬೇಕು ಅಂತ ತಿಳಿಯಲಿಲ್ಲ.",
+     "src": [
+      "19.0"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Degree and the Profession",
+   "place": "Lincoln’s Inn Fields",
+   "action": "She reflects on how her training helps her serve Purdahnashins and turns to her desire to sit for the B.C.L. exam with men at Oxford",
+   "src": [
+    "19.6",
+    "19.7",
+    "19.8",
+    "19.9",
+    "20.0"
+   ],
+   "link": "SO she wants to sit for the B.C.L. examination with the men at Oxford, and she could lose the hard-won decree that finally allows her to take the exam",
+   "act": 3,
+   "ok": 0.03380737826228142,
+   "lines": [
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಅಲ್ಲಿ ಡ್ರಾಫ್ಟ್‌ಮ್ಯಾನ್‌ಶಿಪ್ ಮತ್ತೆ ಕನ್ವೇಯನ್ಸಿಂಗ್ ಅಭ್ಯಾಸ ಮಾಡಿದ್ಳು.",
+     "src": [
+      "19.7",
+      "19.8"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಕೋರ್ಟ್ಸ್‌ನಲ್ಲಿ ಲಿಟಿಗೇಶನ್ ನೋಡಿಕೊಳ್ಳೋ ಪಾರ್ಟ್ನರ್ ಜೊತೆ ಹೋದ್ಳು.",
+     "src": [
+      "19.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಎಸ್ಟೇಟ್ಸ್ ಹೇಗೆ ಮ್ಯಾನೇಜ್ ಮಾಡ್ತಾರೆ ಮತ್ತೆ ಕ್ಲೈಂಟ್ಸ್ ಹತ್ರ ಹೇಗೆ ಮಾತಾಡ್ಬೇಕು ಅಂತ ಕಲ್ತ್ಳು.",
+     "src": [
+      "19.7"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಕ್ಲೈಂಟ್ಸ್ ಸಾಮಾನ್ಯವಾಗಿ ಅವಳನ್ನ ಏನೂ ಅಂದ್ರು ಇಲ್ವೋ.",
+     "src": [
+      "19.8",
+      "19.9"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಆದ್ರೆ ಇಬ್ಬರು ವಯಸ್ಸಾದ ಹೆಂಗಸರು ಅವಳನ್ನ ಆಶ್ಚರ್ಯದಿಂದ ನೋಡಿದ್ರು.",
+     "src": [
+      "19.9"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ನಂಗನ್ಸುತ್ತೆ, ಆ ಹಳೆಯ ಕುದುರೆ ಗಾಡಿ ಸದ್ದು ಇನ್ನೂ ಅಲ್ಲಿ ಕೇಳಿಸ್ತಿರಬಹುದು.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "ಅವರು ಚೀಫ್ ನೋಡದೇ ಇದ್ದಾಗ ಮುಂದೆ ಬಂದು ಕೇಳ್ತಾರೆ, ನೀನು ನ್ಯೂ ವುಮನ್ ಆ?",
+     "src": [
+      "20.0"
+     ]
+    },
+    {
+     "type": "dramatised",
+     "kn": "ಆ ದೊಡ್ಡ ಬಿಲ್ಡಿಂಗ್ ಕಲ್ಲಿನಲ್ಲಿ ಹೊಳೆಯೋದು ಕಣ್ಮುಂದೆ ಬರುತ್ತೆ.",
+     "src": []
+    },
+    {
+     "type": "aside",
+     "kn": "ನ್ಯೂ ವುಮನ್ ಅಂತ ಕೇಳಿದ್ರೆ ಈಗಿನ ಹುಡುಗೀರು ಹೆದರಿ ಓಡಿ ಹೋಗ್ತಾರೆ.",
+     "src": []
+    },
+    {
+     "type": "book",
+     "kn": "1893ರಲ್ಲಿ ಸಿಕ್ಕ ಸಹಾಯ ಈಗಲೂ ಅವಳಿಗೆ ನೆನಪಿದೆ.",
+     "src": [
+      "20.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಭಾರತದಲ್ಲಿ ಪುರ್ದಾದ್ನಾಶಿನ್‌ಗಳಿಗೆ ಸಹಾಯ ಮಾಡೋಕೆ ಈ ಟ್ರೈನಿಂಗ್ ಇಲ್ಲದೆ ಇದ್ರೆ ಅವಳು ಸೋತು ಹೋಗ್ತಿದ್ಲು.",
+     "src": [
+      "20.0"
+     ]
+    },
+    {
+     "type": "book",
+     "kn": "ಅವಳು ಆಕ್ಸ್‌ಫರ್ಡ್‌ನಲ್ಲಿ ಬಿ.ಸಿ.ಎಲ್ ಎಕ್ಸಾಮ್ ಬರೆಯಬೇಕು ಅಂತ ಆಸೆ ಪಟ್ಟ್ಳು.",
+     "src": []
+    }
+   ]
+  }
+ ]
+}

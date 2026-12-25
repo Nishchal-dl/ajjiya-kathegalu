@@ -1,0 +1,528 @@
+{
+ "ev": [
+  {
+   "from": 0,
+   "place": "India",
+   "what": "I received an education as a girl from my family, masters, and mistresses in languages, mathematics, music, and drawing.",
+   "to": 0
+  },
+  {
+   "from": 1,
+   "place": "India",
+   "what": "After passing my Matriculation, I was too young to enter a College in England, so I exhausted possibilities in India.",
+   "to": 1
+  },
+  {
+   "from": 2,
+   "place": "Poona, India",
+   "what": "My parents ascertained I could be admitted to the Men’s College in our town, where I lived at home and drove five miles daily to attend the Deccan College.",
+   "to": 8
+  },
+  {
+   "from": 9,
+   "place": "Poona, India",
+   "what": "I topped the Presidency in the final Degree Examination and automatically obtained the Government of India Scholarship for a course at an English University.",
+   "to": 9
+  },
+  {
+   "from": 10,
+   "place": "Poona, India / England",
+   "what": "Despite the University Constitution declaring women were as men, the Authorities refused to let me hold my scholarship.",
+   "to": 13
+  },
+  {
+   "from": 14,
+   "place": "Guzerat, India",
+   "what": "I was offered a short term Fellowship in English Literature at a Men’s College to cover the duties of the deprived English Principal.",
+   "to": 14
+  },
+  {
+   "from": 15,
+   "place": "Guzerat, India",
+   "what": "I decided to take the Fellowship to help towards replacement of my lost scholarship.",
+   "to": 18
+  },
+  {
+   "from": 19,
+   "place": "India",
+   "what": "During recess, I was in my room glancing at my notes for an afternoon lecture when two students asked to see me.",
+   "to": 19
+  },
+  {
+   "from": 20,
+   "place": "India",
+   "what": "A Parsee and a Hindu student asked me to settle their dispute over a mad dog that had got into the Parsee’s room.",
+   "to": 24
+  },
+  {
+   "from": 25,
+   "place": "India",
+   "what": "I said that the beliefs of all students must be respected, that the Hindu belief was surprising, that filial obligation was not the Parsee’s, and that the dog must be out of the compound before the afternoon session.",
+   "to": 29
+  },
+  {
+   "from": 30,
+   "place": "outside the compound",
+   "what": "I saw the dog at the end of a long rope being led out by a College messenger.",
+   "to": 31
+  },
+  {
+   "from": 32,
+   "place": "England",
+   "what": "friends in England and Somerville College, Oxford offered me a substituted scholarship which made the English adventure immediately possible.",
+   "to": 35
+  },
+  {
+   "from": 36,
+   "place": "at Balliol",
+   "what": "Jowett, then Master of Balliol, kindly came to call on me immediately.",
+   "to": 36
+  },
+  {
+   "from": 37,
+   "place": "at Balliol",
+   "what": "the Warden took me in her arms and said, “My child, this is a great honour.”",
+   "to": 39
+  },
+  {
+   "from": 40,
+   "place": "at Balliol",
+   "what": "He used to take me walks when my chief difficulty was in matching my steps to his little ones.",
+   "to": 42
+  },
+  {
+   "from": 43,
+   "place": "at the Lodge",
+   "what": "During his week-end parties, the kind Master always found room for me at the Lodge dinner table.",
+   "to": 46
+  },
+  {
+   "from": 47,
+   "place": "at the Lodge",
+   "what": "I met for the first time Gladstone and Balfour, Alfred and Neville Lyttelton, Mr. Asquith, Margot Tennant, Lord Bowen, Lord Coleridge the Chief Justice, Mr. Justice Wright and Sir Henry Cunningham, Sir Mountstuart Grant Duff, Sydney Owen, Max Müller, Froude and Freeman, Mrs. Humphrey Ward and Miss Braddon, old Lady Carlyle, Lady Stanley of Alderley, Stanley the Explorer, the Percy Wyndhams, Sir John Herschell, the Romanes, the Toynbees, Barnetts, Rowland Hills, and many others of importance in the Public Life of the time.",
+   "to": 49
+  },
+  {
+   "from": 50,
+   "place": "England",
+   "what": "They led me to an observation point from which I was enabled to study English politics, the then new comradely attitude towards the East End, the freedom of thought as to Religion, the growing recognition of the rights of women, the definition of Culture and its changing interpretation, and difference of Opinion need not affect friendship or personal appreciation.",
+   "to": 59
+  },
+  {
+   "from": 60,
+   "place": "",
+   "what": "The Judge sternly insists that they cannot help her.",
+   "to": 60
+  },
+  {
+   "from": 61,
+   "place": "",
+   "what": "Jowett goes on seriously pumping at the bellows.",
+   "to": 62
+  },
+  {
+   "from": 63,
+   "place": "Innerleithen",
+   "what": "Margot plays football with the footman in a vivid scarlet costume to assert her allegiance to Mr. Gladstone.",
+   "to": 80
+  },
+  {
+   "from": 81,
+   "place": "",
+   "what": "She asks to read Law when she goes up, and is told that no woman may read Law.",
+   "to": 81
+  },
+  {
+   "from": 82,
+   "place": "",
+   "what": "The Master asks her why she wishes to read Law after the Warden directs her to another school.",
+   "to": 83
+  },
+  {
+   "from": 84,
+   "place": "",
+   "what": "She is sent to lectures in Law chiefly to Sir William Markby's and to Professor Bryce on Jurisprudence.",
+   "to": 87
+  },
+  {
+   "from": 88,
+   "place": "",
+   "what": "She says how jolly it is of them to give her the feeling of a real examination over these pretend terminal tests until she is sent for to the Warden's Room.",
+   "to": 88
+  },
+  {
+   "from": 89,
+   "place": "Warden's Room",
+   "what": "Dear old \"Marker\" says she may read for the Honour School of Jurisprudence next Term.",
+   "to": 89
+  },
+  {
+   "from": 90,
+   "place": "House of Commons",
+   "what": "I knew the Ilberts at the House of Commons, but could not imagine what Sir Courtney had to do with Somerville Collections.",
+   "to": 90
+  },
+  {
+   "from": 91,
+   "place": "Oxford",
+   "what": "The Warden explained that they had made me do the I.C.S. Law course and examination papers as a test.",
+   "to": 105
+  },
+  {
+   "from": 106,
+   "place": "Oxford",
+   "what": "The hazard of this found me looking into the barrel of a pistol at the most crucial of moments.",
+   "to": 106
+  },
+  {
+   "from": 107,
+   "place": "Oxford",
+   "what": "The week before the final Examination I was dining quietly with the Master, and he said to me, ‘‘ Would it make any difference to you if you did the B.C.L. papers sitting at your College, supervised by Miss Maitland' (the Warden)?",
+   "to": 111
+  },
+  {
+   "from": 112,
+   "place": "Oxford",
+   "what": "He said, ‘“‘ Because the London Examiner for the B.C.L. Examination refuses to examine a woman, but if you feel like that, we must get the University to pass a decree that you are allowed to sit for the Examination.",
+   "to": 116
+  },
+  {
+   "from": 117,
+   "place": "Oxford",
+   "what": "‘Congregation grants you your decree,”” was what his letter said, and I received it at about 4 p.m.",
+   "to": 118
+  },
+  {
+   "from": 119,
+   "place": "Oxford",
+   "what": "Soon after, my Roman Law Tutor was to be seen walking up the drive towards the West Building where I lived.",
+   "to": 119
+  },
+  {
+   "from": 120,
+   "place": "<unknown>",
+   "what": "Dr. Grueber appears excited with his red beard shining and his red hair flying in the wind while carrying his hat and a badly-rolled umbrella.",
+   "to": 120
+  },
+  {
+   "from": 121,
+   "place": "in the garden",
+   "what": "I am with my special College friends who are rejoicing with me at the conclusion of a shared anxiety, and I wince at the colour of Dr. Grueber’s hair.",
+   "to": 122
+  },
+  {
+   "from": 123,
+   "place": "<unknown>",
+   "what": "Dr. Grueber tells me that I need not sit for the Examination because I have my decree and need go no further.",
+   "to": 127
+  },
+  {
+   "from": 128,
+   "place": "<unknown>",
+   "what": "I push my disappointment in myself away because I have got my equipment and had my fun pursuing enticing scents at Balliol and All Souls.",
+   "to": 133
+  },
+  {
+   "from": 134,
+   "place": "Balliol and All Souls / the Codrington Library",
+   "what": "I attend lectures at Balliol and All Souls and spend my days between lectures in the little Ante-Room of the Codrington Library where the Librarian supplies me with books.",
+   "to": 137
+  },
+  {
+   "from": 138,
+   "place": "<unknown>",
+   "what": "Sir William Anson allows me free access to the Codrington Library and later solemnly replies to Somerville students that they may read there only if they can prove that they are Miss Sorabji.",
+   "to": 139
+  },
+  {
+   "from": 140,
+   "place": "in the Convocation of 1922",
+   "what": "I take my degree of B.C.L. formally after returning from my work in India.",
+   "to": 149
+  },
+  {
+   "from": 150,
+   "place": "Oxford",
+   "what": "I record one more memory of Jowett before turning to the world outside Oxford.",
+   "to": 151
+  },
+  {
+   "from": 152,
+   "place": "London",
+   "what": "I often went back on visits to Oxford, and the Master would ask me to tête-à-tête breakfasts or lunches at the Lodge.",
+   "to": 153
+  },
+  {
+   "from": 154,
+   "place": "London",
+   "what": "I wrote, no doubt garrulously, of the little old lady with rosy cheeks in a frilled nightcap whom I saw in bed, surrounded with flowers, her birds singing their hearts out in the aviary by the windows.",
+   "to": 154
+  },
+  {
+   "from": 155,
+   "place": "London",
+   "what": "When I lunched with him after this visit, he said suddenly, indicating the only picture of a woman in his study, and asked if I would recognize that for the little old lady in a frilled night-cap whom I saw last week.",
+   "to": 159
+  },
+  {
+   "from": 160,
+   "place": "Somerville",
+   "what": "Life at Somerville was much as it is to-day, with the College about half its present size and only two residential buildings, the Old Hall and West Buildings.",
+   "to": 162
+  },
+  {
+   "from": 163,
+   "place": "West Buildings",
+   "what": "I lived in the latter, over which Miss Clara Pater, Classical Tutor, presided.",
+   "to": 163
+  },
+  {
+   "from": 164,
+   "place": "West Buildings",
+   "what": "Her brother, Walter Pater, often came to see her, rushing through the garden “for fear of the petticoats’, or sneaking in at the Woodstock entrance.",
+   "to": 169
+  },
+  {
+   "from": 170,
+   "place": "Oxford",
+   "what": "I remember one occasion when Richard Burn and my brother, both of Balliol, took some of us from Somerville out on the river, making our chaperones—the Warden and the wife of a Don—tow the boats.",
+   "to": 173
+  },
+  {
+   "from": 174,
+   "place": "Oxford",
+   "what": "Our last Summer Vacation my brother and I, and friends of ours, went down the river together as far as Richmond in one of Salter’s dinghies.",
+   "to": 175
+  },
+  {
+   "from": 176,
+   "place": "Oxford",
+   "what": "We were three days on the river, rowing from after breakfast to 9 p.m. and sleeping at inns, dividing equally the 28 miles per day that we covered.",
+   "to": 179
+  },
+  {
+   "from": 180,
+   "place": "England",
+   "what": "Lord and Lady Hobhouse suggested that I ought to try and get some training in the practice of the Law.",
+   "to": 183
+  },
+  {
+   "from": 184,
+   "place": "England",
+   "what": "I heard from the firm Lee & Pemberton’s offering to take me on as a pupil.",
+   "to": 186
+  },
+  {
+   "from": 187,
+   "place": "England",
+   "what": "I had practice in draftsmanship and conveyancing, attended the Courts with the partner in charge of litigation, and learnt how estates were administered and how clients should be interviewed.",
+   "to": 190
+  },
+  {
+   "from": 191,
+   "place": "England",
+   "what": "When I left Lee & Pemberton’s, my fees were returned.",
+   "to": 192
+  },
+  {
+   "from": 193,
+   "place": "England",
+   "what": "Lord Hobhouse and Lord Mathew obtained for me the privilege of reading at Lincoln’s Inn.",
+   "to": 196
+  },
+  {
+   "from": 197,
+   "place": "England",
+   "what": "I was taken to Art Galleries, Plays and Concerts, to Ranelagh and Hurlingham, to sittings of the Privy Council, to hear debates in the Houses of Parliament, and to tea on the Terrace.",
+   "to": 204
+  },
+  {
+   "from": 205,
+   "place": "England",
+   "what": "I sat in the Speaker’s Gallery listening to speeches, and Gladstone came across to me and whispered, 'Don't admire that! Wait for my husband's speech.'",
+   "to": 208
+  },
+  {
+   "from": 209,
+   "place": "England",
+   "what": "At lunch at the Speaker's, Colonel Sanderson asked me if I had seen a row in the House.",
+   "to": 209
+  },
+  {
+   "from": 210,
+   "place": "House of Commons",
+   "what": "He says those are not rows and she must see a real one.",
+   "to": 213
+  },
+  {
+   "from": 214,
+   "place": "House of Commons",
+   "what": "He calls an Irish Priest a scoundrelly rascal when referring to some Irish incident being discussed in the House.",
+   "to": 215
+  },
+  {
+   "from": 216,
+   "place": "House of Commons",
+   "what": "Instantly there is Bedlam as one side shouts Withdraw!—Draw!—Draw! and the other shouts Hear!—Hear!",
+   "to": 220
+  }
+ ],
+ "moments": [
+  {
+   "e": 31,
+   "what": "‘Congregation grants you your decree,”” was what his letter said, and I received it at about 4 p.m."
+  }
+ ],
+ "acts": [
+  {
+   "i": 0,
+   "p": 0,
+   "q": 16,
+   "scenes": [
+    {
+     "x": 0,
+     "y": 4,
+     "place": "India",
+     "what": "She attended Deccan College, Poona after her parents asked if she would study at the men's college.",
+     "ok": 0.9746983647346497
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "place": "Guzerat",
+     "what": "She took a short term fellowship in English Literature at a men's college to help replace her lost scholarship.",
+     "ok": 0.9703077077865601
+    },
+    {
+     "x": 9,
+     "y": 12,
+     "place": "India",
+     "what": "She settled a dispute between a Parsee and a Hindu student about a mad dog, and then received a substituted scholarship to go to England.",
+     "ok": 0.5110645890235901
+    },
+    {
+     "x": 13,
+     "y": 16,
+     "place": "Oxford",
+     "what": "She met many important people at the Master of Balliol's weekend parties.",
+     "ok": 0.969638466835022
+    }
+   ],
+   "title": "Preparation and Equipment",
+   "turn": "She went from being denied a scholarship in India to receiving a substituted scholarship and arriving at Oxford.",
+   "ok": 0.9710301160812378
+  },
+  {
+   "i": 1,
+   "p": 17,
+   "q": 28,
+   "scenes": [
+    {
+     "x": 17,
+     "y": 19,
+     "place": "England",
+     "what": "She observes English politics, religion, and culture while staying with distinguished friends.",
+     "ok": 0.9070842266082764
+    },
+    {
+     "x": 20,
+     "y": 20,
+     "place": "Oxford and Innerleithen",
+     "what": "She enjoys memorable visits with Margot Tennant, the Max Millers, and Jowett at various country houses and colleges.",
+     "ok": 0.6102084517478943
+    },
+    {
+     "x": 21,
+     "y": 26,
+     "place": "Somerville College, Oxford",
+     "what": "She is secretly tested on law through term collections and learns she may read for the Honour School of Jurisprudence.",
+     "ok": 0.9381957650184631
+    },
+    {
+     "x": 27,
+     "y": 28,
+     "place": "Oxford",
+     "what": "She completes the I.C.S. law course, studies under prominent professors, and faces the hazard of looking into the barrel of a pistol at a crucial moment.",
+     "ok": 0.9596711993217468
+    }
+   ],
+   "title": "England into My Bones",
+   "turn": "She discovers she had unknowingly passed a secret examination for the Indian Civil Service law course.",
+   "ok": 0.9662028551101685
+  },
+  {
+   "i": 2,
+   "p": 29,
+   "q": 45,
+   "scenes": [
+    {
+     "x": 29,
+     "y": 32,
+     "place": "Oxford",
+     "what": "The Master arranges for the university to pass a decree allowing the narrator to sit for the B.C.L. examination despite the London Examiner's refusal to examine a woman.",
+     "ok": 0.9674117565155029
+    },
+    {
+     "x": 33,
+     "y": 36,
+     "place": "The West Building garden",
+     "what": "The Roman Law Tutor informs the narrator that she need not sit for the examination because her decree is sufficient for a lifetime.",
+     "ok": 0.03497835993766785
+    },
+    {
+     "x": 37,
+     "y": 39,
+     "place": "The Codrington Library",
+     "what": "The narrator describes her days reading in the library and taking her B.C.L. degree formally in 1922.",
+     "ok": 0.9742079973220825
+    },
+    {
+     "x": 40,
+     "y": 45,
+     "place": "The Master's Lodge",
+     "what": "The Master shows the narrator a picture of a young Florence Nightingale and reveals that he once proposed marriage to her.",
+     "ok": 0.9714600443840027
+    }
+   ],
+   "title": "The B.C.L. Decree",
+   "turn": "The narrator ultimately decides to abandon the B.C.L. examination despite having secured the special university decree allowing her to sit for it.",
+   "ok": 0.6282488107681274
+  },
+  {
+   "i": 3,
+   "p": 46,
+   "q": 60,
+   "scenes": [
+    {
+     "x": 46,
+     "y": 48,
+     "place": "England",
+     "what": "She and her brother Walter Pater and friends rowed down the Thames during a summer vacation.",
+     "ok": 0.4792999029159546
+    },
+    {
+     "x": 49,
+     "y": 52,
+     "place": "South Wales and London",
+     "what": "She began training as a solicitor's pupil and later read at Lincoln's Inn while enjoying London society.",
+     "ok": 0.30646541714668274
+    },
+    {
+     "x": 53,
+     "y": 55,
+     "place": "Lincoln's Inn and London",
+     "what": "She worked in the library, attended parliamentary debates, and heard advice on understanding the Irish situation.",
+     "ok": 0.9784474968910217
+    },
+    {
+     "x": 56,
+     "y": 60,
+     "place": "The House of Commons",
+     "what": "She witnessed a real parliamentary row after Colonel Sanderson insulted an Irish Priest.",
+     "ok": 0.9583852291107178
+    }
+   ],
+   "ok": 0.11774639040231705
+  }
+ ]
+}
