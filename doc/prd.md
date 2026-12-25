@@ -1,0 +1,207 @@
+# Ajjiya Kathegalu: product requirements
+
+Ajjiya Kathegalu (ಅಜ್ಜಿಯ ಕಥೆಗಳು, "Grandmother's Stories") is a web app where a fictional Kannada-speaking grandmother, Ajji, tells the true life of a remarkable woman, one short episode at a time. The stories come from real autobiographies, and every book fact links to the page it came from.
+
+This document says what to build. Points marked **Open** are not decided yet and must be settled before the build spec is written.
+
+## Problem and audience
+
+Many good life stories stay unread because they are old, long or in a language the reader doesn't know. Summaries are quick but forgettable. Ajji keeps the drama, removes the language barrier and sends the listener back to the real pages.
+
+The app is for Kannada speakers who want to read more but rarely finish a book, or who prefer listening to reading. A second audience, hackathon judges, may not read Kannada and follows along through English captions.
+
+## Scope
+
+### In scope
+
+- A shelf of three books, a listening screen, voice questions, saved progress and answers
+- A pipeline that turns a book into finished, voiced episodes
+- Translated reading pages for every episode
+- Visible harness scores, and a side-by-side view against a plain model
+
+| Book | Author | Source language | Episodes |
+| --- | --- | --- | --- |
+| *Amar Jiban* | Rassundari Devi | Bengali | 7 |
+| *India Calling* | Cornelia Sorabji | English | 3 or more |
+| *Amar Katha* | Binodini Dasi | Bengali | 3 or more |
+
+*Amar Jiban* is the first book. If five test pages of its scan cannot be read reliably, *India Calling* goes first.
+
+### Out of scope
+
+Upload page for new books, phone calls, cloned or custom voices, languages other than Kannada, and full accounts or login.
+
+## Rules that always hold
+
+1. Ajji is the narrator. She never speaks as the woman whose life she tells.
+2. Every claim about the book cites a page that supports it. A claim without support is not published.
+3. Ajji's own story and any dramatised detail are always marked as such.
+4. If the book doesn't say, Ajji says so.
+5. The app states plainly that Ajji is an AI character.
+6. A person approves the episode list and every Kannada script before it is voiced.
+
+## The listener's experience
+
+### 1. Pick
+
+- The shelf shows the three women, each with a one-line hook.
+- Binodini's book is marked as adult content before it opens, because it includes exploitation.
+
+### 2. Listen
+
+- Ajji greets the listener by name and tells a 3–4 minute episode.
+- The Kannada text scrolls with the audio and the current part is highlighted.
+- An English caption sits under the current line.
+
+### 3. Check
+
+- Book facts carry a page tag. Tapping it shows the source passage.
+- Ajji's own words look different from the book's story.
+
+### 4. Interrupt
+
+- The listener taps the mic and asks a question by voice.
+- Ajji finishes her sentence, answers in a few sentences using only the book, and returns to where she stopped with a bridging line.
+
+### 5. Answer
+
+- Each episode ends with one question from Ajji.
+- The listener replies by voice, and she reacts.
+
+### 6. Read
+
+- Each episode hands over two or three real pages from the book, translated into Kannada.
+
+### 7. Return
+
+- Ajji teases the next episode.
+- In a later episode she mentions something the listener said earlier.
+- A private link brings the listener back to their own progress. No email or password is needed.
+- A "forget me" button deletes everything stored about the listener.
+
+## Episodes
+
+An episode is one moment of change, not a chapter. It is built around a single "five-second moment", when something in the woman shifts.
+
+Each episode runs two arcs: the woman's true story, about 80%, and what the book changes in Ajji, about 20%.
+
+### Ajji
+
+- **Character:** warm, stubborn and funny, and she argues back.
+- **Her arc (fiction):** her father stopped her college when she was nineteen. Each book moves her a little closer to forgiving him, and herself.
+
+## The book pipeline
+
+One pipeline loads every book. A second book must work without code changes.
+
+| Step | What it does | Tool |
+| --- | --- | --- |
+| 1. Read | Turns the scan into text, keeping page numbers | Sarvam Vision |
+| 2. Map | Builds a life map: people, places, timeline and candidate moments, with page references | Sarvam 105B |
+| 3. Choose | Proposes the strongest moments as the episode list. **A person approves it** | Sarvam 105B |
+| 4. Draft | Writes the episode in short scenes, directly in Kannada | Sarvam 105B |
+| 5. Score | Runs the checks below | Sarvam Prism |
+| 6. Rewrite | Redoes only the failed parts, at most three times, then hands over for a manual fix | Sarvam 105B |
+| 7. Record | Voices each approved script once and saves the audio | Bulbul |
+
+Steps 4–6 are the **Storyworthy harness**, based on ideas from Matthew Dicks' *Storyworthy*.
+
+| Check | Question | If it fails |
+| --- | --- | --- |
+| One moment | Does the episode build to one clear change? | Redraft |
+| Opposite start | Does the opening contrast with the ending? | Rewrite the opening |
+| Stakes | Does the listener know what could be lost? | Add the risk early |
+| Scene | Does each scene have a place and an action? | Rewrite that scene |
+| Links | Are scenes joined by "but" or "so", not "and then"? | Rewrite the joins |
+| True to the page | Does the cited passage support this claim? | Remove the claim or fix its source |
+| Clear labels | Are Ajji's asides and dramatised details marked? | Add the label |
+
+- The starting pass mark is 0.8, adjusted after a person reads ten results.
+- "True to the page" must always pass.
+- Every draft and score is kept, so the app can show how an episode improved.
+
+## Showing that it works
+
+- The pipeline can also produce a plain-model version of a story: same pages, same voice, no harness.
+- A side-by-side view plays the harness and plain versions of the same story.
+- The share of supported book claims can be counted for both versions.
+
+These support a blind listening test, a next-day recall check and a fact check. People run the tests; the app and scripts supply the material. Only real results are reported.
+
+## Technical shape
+
+- **Stack:** JavaScript on Cloudflare: Workers, D1 and R2.
+- **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls.
+- **Live:** only questions and closing answers call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
+- **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
+- **Protection:** live requests are limited per listener to protect the credits.
+- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced.
+
+### Stored data
+
+| Where | What | Contents |
+| --- | --- | --- |
+| Book file (JSON) | `pages` | Page number, original text, translation where needed |
+| Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
+| Book file (JSON) | `episodes` | Scenes, type (book, Ajji or dramatised), pages, audio link, closing question |
+| R2 | Audio | Episode recordings |
+| D1 | `users` | Random ID, name, date created |
+| D1 | `progress` | User, book, episode, scene reached |
+| D1 | `notes` | User, book, episode, short text of a question or answer |
+
+Listeners' voice recordings are never stored.
+
+### Service limits to confirm
+
+The first draft of this document noted these from Sarvam's documentation. Check them again before relying on them.
+
+- [Speech input](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/overview.md): 30 seconds per request, so recording stops at 25. iPhone recording formats need testing.
+- [Document parsing](https://docs.sarvam.ai/doc-ai/getting-started/overview.md): 20 pages per request.
+- [Translation](https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/overview.md): 2,000 characters per request with Sarvam Translate, 1,000 with Mayura.
+
+## Design
+
+Clean, minimal and traditional: a plain cotton-white page, a saree-border pattern and large Kannada text. The four main screens are in [Ajjiya Kathegalu app screens](https://claude.ai/artifact/RPs757Fee3rH7LF9msJ7Qw) (private to the project owner).
+
+| Element | Choice | Use |
+| --- | --- | --- |
+| Background | Cotton white `#F6F7F4` | Every screen except the closing question |
+| Main accent | Maroon `#7A1F2B` | Buttons, page tags, the closing screen |
+| Text | Dark indigo `#1E2440` | Book story and headings |
+| Ajji's own words | Indigo `#34406F` on `#E4E7EF` | Keeps her fiction separate from the book |
+| Story font | Tiro Kannada | Titles, story text, buttons |
+| Small text font | Noto Sans Kannada | Labels and English captions |
+| Pattern | Diamond border inspired by Kasuti embroidery | At most once per screen |
+| Ajji | Simple flat drawing, two expressions | Greeting and answering |
+
+- One main action per screen, with large touch targets.
+- No gradients, shadows or decorative motion.
+- Phones come first.
+
+## Books and rights
+
+| Book | Author died | Starting point |
+| --- | --- | --- |
+| *Amar Jiban* | [1899](https://en.wikipedia.org/wiki/Rassundari_Devi) | **Open:** a scan of an early Bengali edition is still to be found |
+| *India Calling* | [1954](https://en.wikipedia.org/wiki/Cornelia_Sorabji) | [Full text at Lehigh University](https://scalar.lehigh.edu/literature-of-colonial-south-asia/cornelia-sorabji-1866-1954-author-profile) |
+| *Amar Katha* | [1941](https://en.wikipedia.org/wiki/Binodini_Dasi) | [Scan on Wikimedia](<https://de.wikipedia.org/wiki/Datei:আমার_কথা_(প্রথম_খণ্ড)_-_বিনোদিনী_দাসী.pdf>) |
+
+Indian copyright generally lasts for [the author's life plus 60 years](https://copyright.gov.in/Copyright_Act_1957/chapter_v.html), so the original texts appear free to use in India. Use original texts only: modern translations, introductions and notes may still be protected. Other countries' terms differ, and this is not legal advice.
+
+## Open
+
+- Which Bulbul voice is Ajji
+- Which edition and scan of each book to use, and whether the Bengali scans can be read reliably
+- How finely audio is split, so Ajji can stop at the end of a sentence and the text can follow her
+- How one scene holds both book story and Ajji's asides, when the stored type is per scene
+- How live answers are kept to the book, and what happens when a request fails
+- What the listener sees of the harness scores
+
+## Done when
+
+- All three books are on the shelf with the episode counts above, and every episode has its reading pages.
+- Every published book claim opens a passage that supports it.
+- A listener can finish an episode on a phone without help.
+- A listener can interrupt Ajji, close the page, return by private link, and find that she remembers.
+- The second and third books went through the pipeline without code changes. Any manual fixes are written down.
+- The harness and plain versions of a story can be played side by side.
