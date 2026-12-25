@@ -50,7 +50,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 ### 2. Listen
 
 - Ajji greets the listener by name, if they gave one, and tells a 3–4 minute episode.
-- The Kannada text scrolls with the audio and the current part is highlighted.
+- The Kannada text scrolls with the audio and the current line is highlighted, one whole line at a time.
 - An English caption sits under the current line.
 
 ### 3. Check
@@ -61,7 +61,8 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 ### 4. Interrupt
 
 - The listener taps the mic and asks a question by voice.
-- Ajji finishes her sentence, answers in a few sentences using only the book, and returns to where she stopped with a bridging line.
+- Ajji finishes her line, answers in a few sentences using only the book, says a bridging line and goes on with the next line. If she is between lines, she stops there.
+- Pausing is different: she stops at once and later restarts that line.
 
 ### 5. Reply
 
@@ -76,7 +77,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 - Ajji teases the next episode without giving away its moment. A book's last episode has a farewell instead.
 - In a later episode she mentions something the listener said earlier.
-- A private link brings the listener back to their own progress. No email or password is needed.
+- A private link brings the listener back to the start of the scene they had reached. No email or password is needed.
 - A "forget me" button deletes everything stored about the listener.
 
 ## Episodes
@@ -125,7 +126,7 @@ One pipeline loads every book. A second book must work without code changes.
 | 4. Draft | Writes the episode in short scenes, directly in Kannada | Sarvam 105B |
 | 5. Score | Runs the checks below | Sarvam Prism |
 | 6. Rewrite | Redoes only the failed parts, at most three times, then hands over for a manual fix | Sarvam 105B |
-| 7. Record | Voices each approved script once and saves the audio | Bulbul |
+| 7. Record | Voices each approved script once, line by line, and joins the audio | Bulbul |
 
 Steps 4–6 are the **Storyworthy harness**, based on ideas from Matthew Dicks' *Storyworthy*.
 
@@ -142,6 +143,15 @@ Steps 4–6 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 - The starting pass mark is 0.8, adjusted after a person reads ten results.
 - "True to the page" must always pass.
 - Every draft and score is kept, so the app can show how an episode improved.
+
+### Recording
+
+- Each line is recorded on its own and its clip is kept, so one line can be redone alone.
+- The pipeline trims silence, evens out the volume and adds pauses: about 0.4 seconds between lines and 1 second between scenes, adjustable on any line.
+- It joins the clips into two files per episode: general opening to closing question, and teaser or farewell. Each has a list of line start and end times, which the text, captions and stopping points follow.
+- The personal opening is also recorded line by line, but saved as separate clips played in order.
+
+The full decision is in [How audio is split and followed by the text](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/10).
 
 ## Showing that it works
 
@@ -166,8 +176,8 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | --- | --- | --- |
 | Book file (JSON) | `pages` | Page number, original text, translation where needed |
 | Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
-| Book file (JSON) | `episodes` | Moment, scenes and their lines (type, Kannada, caption, passages), closing question, teaser or farewell, audio links |
-| R2 | Audio | Episode recordings and personal openings |
+| Book file (JSON) | `episodes` | Moment, scenes and their lines (type, Kannada, caption, passages), closing question, teaser or farewell, audio links, line times |
+| R2 | Audio | Two joined files per episode, and personal opening clips |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached |
 | D1 | `notes` | User, book, episode, short text of a question or reply |
@@ -215,7 +225,6 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 
 - Which Bulbul voice is Ajji
 - Which edition and scan of each book to use, and whether the Bengali scans can be read reliably
-- How finely audio is split, so Ajji can stop at the end of a sentence and the text can follow her
 - How live answers are kept to the book, and what happens when a request fails
 - What the listener sees of the harness scores
 
