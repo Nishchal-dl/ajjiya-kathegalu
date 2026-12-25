@@ -70,6 +70,10 @@ _Avoid_: Query, interruption
 What Ajji says back to a **Question**.
 _Avoid_: Response, reply
 
+**Bridging line**:
+The words that lead Ajji from an **Answer** back into the story.
+_Avoid_: Transition, segue
+
 **Ajji's question**:
 What Ajji asks the listener during or at the end of an episode, inviting a **Reply**.
 _Avoid_: Question, prompt, check-in
@@ -77,3 +81,11 @@ _Avoid_: Question, prompt, check-in
 **Reply**:
 What the listener says to one of **Ajji's questions**.
 _Avoid_: Answer, response
+
+**Reaction**:
+What Ajji says back to a **Reply**, made only of **Asides**.
+_Avoid_: Answer, feedback
+
+**Shared recording**:
+Ajji's words recorded once and used in any book, such as a **Bridging line** or "that isn't in the book".
+_Avoid_: Canned response, stock line

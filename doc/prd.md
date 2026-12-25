@@ -68,13 +68,18 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 - The listener taps the mic and asks a question by voice.
 - Ajji finishes her line, answers in a few sentences using only the book, says a bridging line and goes on with the next line. If she is between lines, she stops there.
 - A second tap while she finishes her line cancels the question. While listening, the listener can go back to the story without sending anything.
-- She returns to the story by herself. Another question can be asked while she answers.
+- She returns to the story by herself. Another question can be asked while she answers, and she remembers the one before it until the story resumes.
+- Book facts in an answer carry a page tag, and every line has an English caption.
+- If the book doesn't say, the answer comes later in the story, or the question is off topic, she says so and goes on.
+- If the microphone is refused, the screen says how to allow it. If a request fails, she says she couldn't hear and offers one retry. Either way the story can carry on.
 - Pausing is different: she stops at once and later restarts that line.
 
 ### 5. Reply
 
 - Ajji asks the listener three questions: at the end of the first act, just before the moment, and after the last scene.
-- The listener can reply by voice, and she reacts briefly. If they don't, or the reaction fails, the episode moves on.
+- The listener can reply by voice, and she reacts briefly. If they don't, the episode moves on.
+- A reaction is one or two asides about what the listener said. It holds no book facts and never says whether a guess about the moment is right.
+- If the reply is really a question, she answers it as one. If the reaction fails its check, a recorded general one plays.
 - The screen turns maroon, which always means it is the listener's turn to speak.
 - She waits 10 seconds, or 20 after the closing question, with no visible countdown. A "carry on" button skips the wait.
 
@@ -178,6 +183,11 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 
 The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/12).
 
+### Material for live answers
+
+- Every episode also publishes all of its roughly 220 source sentences, not only the passages its script cites, with machine-made Kannada and English translations. A person has not checked these, and the passage says so.
+- **Shared recordings** are written, approved and voiced once for every book, with three or four versions of each: thinking, not in the book, coming later, off topic, couldn't hear, not sure, "I am an AI character", and general reactions. There are about eight bridging lines, and the same one never plays twice in a row.
+
 ### Recording
 
 - Each line is recorded on its own and its clip is kept, so one line can be redone alone.
@@ -187,6 +197,20 @@ The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/a
 - The personal opening is also recorded line by line, but saved as separate clips played in order.
 
 The full decision is in [How audio is split and followed by the text](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/10).
+
+## Live answers
+
+1. **Hear:** Saaras turns the question into text. A short recorded "wait, child" covers the wait.
+2. **Sort:** Prism decides what the question is about, and whether the book's sentences answer it before or after the listener's place in the story.
+3. **Respond:** if the book doesn't answer it, a shared recording plays. Otherwise Sarvam 105B writes two to four lines.
+4. **Check:** Prism checks that each book line is supported, that asides hold no book fact, and that the lines answer the question. Failed lines are dropped. If none are left, she says she isn't sure enough to say.
+5. **Speak:** Bulbul voices the lines that passed, and a bridging line leads back to the story.
+
+- **What she answers from:** this episode's source sentences and the book's life map, up to the listener's place. The writer is never given anything later, so it can't give it away.
+- **Questions about Ajji** are answered from her profile and checked against it.
+- **Waiting:** after 10 seconds she apologises and goes on.
+
+The full decision is in [How asking Ajji a question works](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/14).
 
 ## Showing that it works
 
@@ -200,9 +224,9 @@ These support a blind listening test, a next-day recall check and a fact check. 
 
 - **Stack:** JavaScript on Cloudflare: Workers, D1 and R2.
 - **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls. The personal opening is voiced beforehand and saved.
-- **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
+- **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
-- **Protection:** live requests are limited per listener to protect the credits.
+- **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
 - **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
 
 ### Stored data
@@ -211,8 +235,8 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | --- | --- | --- |
 | Book file (JSON) | `pages` | Page number, original text, translation where needed |
 | Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
-| Book file (JSON) | `episodes` | Moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
-| R2 | Audio | Two joined files per episode, a backup of every line's clip, and personal opening clips |
+| Book file (JSON) | `episodes` | Source sentences with translations, moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
+| R2 | Audio | Two joined files per episode, a backup of every line's clip, shared recordings, and personal opening clips |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached |
 | D1 | `notes` | User, book, episode, short text of a question or reply |
@@ -264,7 +288,6 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 
 - Which Bulbul voice is Ajji
 - Which edition and scan of each book to use, and whether the Bengali scans can be read reliably
-- How live answers are kept to the book, and what happens when a request fails
 - What the listener sees of the harness scores
 
 ## Done when
