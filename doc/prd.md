@@ -128,14 +128,15 @@ One pipeline loads every book. A second book must work without code changes.
 
 | Step | What it does | Tool |
 | --- | --- | --- |
-| 1. Read | Turns the scan into text, keeping page numbers | Sarvam Vision |
+| 1. Read | Turns the scan into text, or loads text that already exists, keeping printed and image page numbers | Sarvam Vision, program |
 | 2. Map | Builds a life map: people, places, timeline and candidate moments, with page references | Sarvam 105B |
 | 3. Choose | Lists events and suggests moments. **A person chooses the moments and approves the episode list** | Sarvam 105B |
 | 4. Plan | Takes about 220 source sentences around the moment and cuts them into acts and scenes, in the book's order. The model names them. **A person checks the plan** | Program, Sarvam 105B |
 | 5. Draft | Writes six versions of each scene, directly in Kannada, and keeps the best | Sarvam 105B |
 | 6. Score | Runs the checks below | Sarvam Prism, program, a person |
 | 7. Repair | Rewrites only the failed lines, for up to three rounds, then hands over for a manual fix | Sarvam 105B |
-| 8. Record | Voices each approved script once, line by line, and joins the audio | Bulbul |
+| 8. Record | Voices each approved script once, line by line, and joins the audio. **A person listens once** | Bulbul |
+| 9. Publish | Sends approved episodes and their audio to the live app | Program |
 
 Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' *Storyworthy*.
 
@@ -154,6 +155,18 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 - Emotion tags are added after a script passes, on at most one line in five. A person reviews each one.
 - A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada.
 - Every draft and score is kept, so the app can show how an episode improved.
+
+### Running it
+
+- **Commands:** one per step, run on a laptop. Any step can be rerun alone, and none starts if an earlier approval is missing.
+- **Review page:** a person chooses moments, checks plans and approves scripts on a page that runs only on the laptop. Scripts are read one act at a time. Captions, emotion tags and passage checks come in a second pass, and nothing is voiced until both are approved.
+- **Page numbers:** each book's settings list which images match which printed pages, and which pages to skip.
+- **Passages:** Claude compares each cited passage with its page image, and a person confirms any correction.
+- **Edits:** a rerun never overwrites a person's edit or approval unless told to. Changing a line cancels its approval and marks its score, caption, tag and recording out of date.
+- **Failures:** a service error is retried three times, and a rerun continues without paying twice. A line that still fails after repair is rewritten, cut, or passed by a person with a reason.
+- **Publishing:** only approved, up-to-date episodes go live. Audio is uploaded first and the book file replaced last, so text and audio always match.
+
+The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/12).
 
 ### Recording
 
@@ -179,7 +192,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 - **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
 - **Protection:** live requests are limited per listener to protect the credits.
-- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
+- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
 
 ### Stored data
 
@@ -188,10 +201,12 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | Book file (JSON) | `pages` | Page number, original text, translation where needed |
 | Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
 | Book file (JSON) | `episodes` | Moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
-| R2 | Audio | Two joined files per episode, and personal opening clips |
+| R2 | Audio | Two joined files per episode, a backup of every line's clip, and personal opening clips |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached |
 | D1 | `notes` | User, book, episode, short text of a question or reply |
+
+The live book file is kept in R2 and holds only published episodes. The repo is public and keeps the working text: page text, plans, drafts, scores, edits and approvals. Scans, page images and raw Sarvam responses stay on the laptop.
 
 Listeners' voice recordings are never stored.
 

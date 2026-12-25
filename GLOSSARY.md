@@ -12,6 +12,10 @@ _Avoid_: Five-second moment, turning point, chapter
 One of the four stretches of an episode, made of **Scenes**, that ends with something changed.
 _Avoid_: Part, chapter, segment
 
+**Plan**:
+The outline of an episode's **Acts** and **Scenes**, approved by a person before any **Line** is written.
+_Avoid_: Outline, storyboard
+
 **Scene**:
 One place and action within an **Act**.
 _Avoid_: Section, part
@@ -51,6 +55,10 @@ _Avoid_: Quote, source text, citation
 **Caption**:
 The English version of one spoken sentence of Ajji's, written from the approved Kannada.
 _Avoid_: Subtitle, translation
+
+**Life map**:
+The people, places, timeline and possible **Moments** found in one book, each with its pages.
+_Avoid_: Summary, index
 
 ## Conversation
 
