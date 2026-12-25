@@ -1,6 +1,6 @@
 # Ajjiya Kathegalu: product requirements
 
-Ajjiya Kathegalu (ಅಜ್ಜಿಯ ಕಥೆಗಳು, "Grandmother's Stories") is a web app where a fictional Kannada-speaking grandmother, Ajji, tells the true life of a remarkable woman, one short episode at a time. The stories come from real autobiographies, and every book fact links to the page it came from.
+Ajjiya Kathegalu (ಅಜ್ಜಿಯ ಕಥೆಗಳು, "Grandmother's Stories") is a web app where a fictional Kannada-speaking grandmother, Ajji, tells the true life of a remarkable woman, one episode at a time. The stories come from real autobiographies, and every book fact links to the page it came from.
 
 This document says what to build, using the words defined in the [glossary](../GLOSSARY.md). Points marked **Open** are not decided yet and must be settled before the build spec is written.
 
@@ -21,7 +21,7 @@ The app is for Kannada speakers who want to read more but rarely finish a book, 
 
 | Book | Author | Source language | Episodes |
 | --- | --- | --- | --- |
-| *Amar Jiban* | Rassundari Devi | Bengali | 7 |
+| *Amar Jiban* | Rassundari Devi | Bengali | About 4 |
 | *India Calling* | Cornelia Sorabji | English | 3 or more |
 | *Amar Katha* | Binodini Dasi | Bengali | 3 or more |
 
@@ -49,7 +49,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ### 2. Listen
 
-- Ajji greets the listener by name, if they gave one, and tells a 3–4 minute episode.
+- Ajji greets the listener by name, if they gave one, and tells an episode of about 20 minutes.
 - The Kannada text scrolls with the audio and the current line is highlighted, one whole line at a time.
 - An English caption sits under the current line.
 
@@ -66,8 +66,8 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ### 5. Reply
 
-- After the last scene, Ajji asks one closing question.
-- The listener can reply by voice, and she reacts. If they don't, or the reaction fails, the episode moves on.
+- Ajji asks the listener three questions: at the end of the first act, just before the moment, and after the last scene.
+- The listener can reply by voice, and she reacts briefly. If they don't, or the reaction fails, the episode moves on.
 
 ### 6. Read
 
@@ -88,8 +88,16 @@ Every episode is the woman's true story, told from the book. Ajji's own life is 
 
 ### Structure
 
-An episode runs in this order: general opening, scenes, closing question, optional reply and reaction, teaser or farewell, reading pages. It also stores its moment and page, how the woman is before and after, the big question that keeps the listener wondering, and optionally what it touches in Ajji's life.
+An episode runs for about 20 minutes, in this order: general opening, four acts, closing question, optional reply and reaction, teaser or farewell, reading pages. It also stores its moment and page, how the woman is before and after, the big question that keeps the listener wondering, and optionally what it touches in Ajji's life.
 
+| Act | Job | Ends with |
+| --- | --- | --- |
+| 1 | What she wants | A question to the listener |
+| 2 | It gets harder | A hook |
+| 3 | Builds to the moment | A question just before the moment, then the moment |
+| 4 | What is different now | The closing question |
+
+- **Act:** about 5 minutes and four scenes of 10–12 lines. An episode has about 185 lines, or 10,400 Kannada characters.
 - **Scene:** a place and an action supported by the book, told in the present tense. Scenes keep the book's order of events and join with "but" or "so".
 - **Line:** one spoken sentence of exactly one type, with an English caption, its passages and an optional delivery note. Parts outside the scenes follow the same rules.
 - **Passage:** the printed page, the scan page, the exact original words, and their Kannada and English translations.
@@ -97,14 +105,14 @@ An episode runs in this order: general opening, scenes, closing question, option
 | Line type | Needs a passage | Limits | Marking |
 | --- | --- | --- | --- |
 | Book | Always, for the whole line | Quotes are introduced as quotes | Page tag |
-| Dramatised | No, and it adds no book fact | Two per episode; sense or setting only, never events, people, dates, causes, speech, thoughts or feelings | Spoken ("I imagine…") and visual |
+| Dramatised | No, and it adds no book fact | One per act; sense or setting only, never events, people, dates, causes, speech, thoughts or feelings | Spoken ("I imagine…") and visual |
 | Aside | No, and it adds no book fact or history | All asides in the scenes together stay within about 20% | Visual |
 
 If a line's type is unclear, it is a book line. History that isn't in the book is left out.
 
 Everything is recorded once for everyone except the reaction and an optional **personal opening**, which uses the listener's name or an earlier reply and holds no book facts. It is prepared when they give their name or finish an episode, and skipped if it isn't ready.
 
-The full decision is in [How an episode is structured](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/9).
+The full decisions are in [How an episode is structured](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/9) and, for the length, acts and questions, [Does the harness make a good episode?](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/11).
 
 ### Ajji
 
@@ -122,26 +130,29 @@ One pipeline loads every book. A second book must work without code changes.
 | --- | --- | --- |
 | 1. Read | Turns the scan into text, keeping page numbers | Sarvam Vision |
 | 2. Map | Builds a life map: people, places, timeline and candidate moments, with page references | Sarvam 105B |
-| 3. Choose | Proposes the strongest moments as the episode list. **A person approves it** | Sarvam 105B |
-| 4. Draft | Writes the episode in short scenes, directly in Kannada | Sarvam 105B |
-| 5. Score | Runs the checks below | Sarvam Prism |
-| 6. Rewrite | Redoes only the failed parts, at most three times, then hands over for a manual fix | Sarvam 105B |
-| 7. Record | Voices each approved script once, line by line, and joins the audio | Bulbul |
+| 3. Choose | Lists events and suggests moments. **A person chooses the moments and approves the episode list** | Sarvam 105B |
+| 4. Plan | Takes about 220 source sentences around the moment and cuts them into acts and scenes, in the book's order. The model names them. **A person checks the plan** | Program, Sarvam 105B |
+| 5. Draft | Writes six versions of each scene, directly in Kannada, and keeps the best | Sarvam 105B |
+| 6. Score | Runs the checks below | Sarvam Prism, program, a person |
+| 7. Repair | Rewrites only the failed lines, for up to three rounds, then hands over for a manual fix | Sarvam 105B |
+| 8. Record | Voices each approved script once, line by line, and joins the audio | Bulbul |
 
-Steps 4–6 are the **Storyworthy harness**, based on ideas from Matthew Dicks' *Storyworthy*.
+Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' *Storyworthy*.
 
-| Check | Question | If it fails |
-| --- | --- | --- |
-| One moment | Does the episode build to one clear change? | Redraft |
-| Opposite start | Does the opening contrast with the ending? | Rewrite the opening |
-| Stakes | Does the listener know what could be lost? | Add the risk early |
-| Scene | Does each scene have a place and an action? | Rewrite that scene |
-| Links | Are scenes joined by "but" or "so", not "and then"? | Rewrite the joins |
-| True to the page | Does the cited passage support this claim? | Remove the claim or fix its source |
-| Clear labels | Are Ajji's asides and dramatised details marked? | Add the label |
+| Check | Question | Checked by | If it fails |
+| --- | --- | --- | --- |
+| One moment | Does the episode build to one clear change? | Program: the moment's page is cited. A person judges the rest | Redraft |
+| Opposite start | Does the opening contrast with the ending? | Prism | Rewrite the opening |
+| Stakes | Does the listener know what could be lost? | A person | Add the risk early |
+| Scene | Does each scene have a place and an action? | Prism | Rewrite that scene |
+| Links | Are scenes joined by "but" or "so", not "and then"? | A person | Rewrite the joins |
+| True to the page | Does the cited passage support this claim? | Prism | Repair the line. If it still fails, a person decides |
+| Clear labels | Are Ajji's asides and dramatised details marked? | Prism, and a person for every dramatised line | Add the label |
 
-- The starting pass mark is 0.8, adjusted after a person reads ten results.
-- "True to the page" must always pass.
+- The pass mark is 0.8.
+- "True to the page" must always pass. Prism sometimes fails a good line, so a person can pass one after checking it against the page.
+- Emotion tags are added after a script passes, on at most one line in five. A person reviews each one.
+- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada.
 - Every draft and score is kept, so the app can show how an episode improved.
 
 ### Recording
@@ -168,7 +179,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 - **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
 - **Protection:** live requests are limited per listener to protect the credits.
-- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced.
+- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
 
 ### Stored data
 
@@ -176,7 +187,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | --- | --- | --- |
 | Book file (JSON) | `pages` | Page number, original text, translation where needed |
 | Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
-| Book file (JSON) | `episodes` | Moment, scenes and their lines (type, Kannada, caption, passages), closing question, teaser or farewell, audio links, line times |
+| Book file (JSON) | `episodes` | Moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
 | R2 | Audio | Two joined files per episode, and personal opening clips |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached |

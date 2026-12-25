@@ -8,8 +8,12 @@ A fictional Kannada grandmother, Ajji, tells the true lives of remarkable women 
 The single change in the woman's life that an episode is built around.
 _Avoid_: Five-second moment, turning point, chapter
 
+**Act**:
+One of the four stretches of an episode, made of **Scenes**, that ends with something changed.
+_Avoid_: Part, chapter, segment
+
 **Scene**:
-One place and action within an episode.
+One place and action within an **Act**.
 _Avoid_: Section, part
 
 **Line**:
@@ -58,6 +62,10 @@ _Avoid_: Query, interruption
 What Ajji says back to a **Question**.
 _Avoid_: Response, reply
 
+**Ajji's question**:
+What Ajji asks the listener during or at the end of an episode, inviting a **Reply**.
+_Avoid_: Question, prompt, check-in
+
 **Reply**:
-What the listener says to Ajji's closing question at the end of an episode.
+What the listener says to one of **Ajji's questions**.
 _Avoid_: Answer, response
