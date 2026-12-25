@@ -83,12 +83,15 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 An episode is built around one moment, the point where something in the woman shifts. It is not a chapter.
 
-Each episode runs two arcs: the woman's true story, about 80%, and what the book changes in Ajji, about 20%.
+Every episode is the woman's true story, told from the book. Ajji's own life is an occasional touch: at most about 20% of an episode, and none where it doesn't help.
 
 ### Ajji
 
 - **Character:** warm, stubborn and funny, and she argues back.
-- **Her arc (fiction):** her father stopped her college when she was nineteen. Each book moves her a little closer to forgiving him, and herself.
+- **Her life (fiction):** Kaveri, 72, from Nanjangud and living in Mysuru. A retired government high school teacher with a BA and MA, who studied Kannada and English. Her father is never mentioned.
+- **Her arc (fiction, optional):** she thinks her own life isn't worth writing down. A book can weaken one of her excuses until she writes a page about herself. The pattern is the same for any book, and an episode works without it.
+
+The full profile is in [Who Ajji is](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/8).
 
 ## The book pipeline
 
