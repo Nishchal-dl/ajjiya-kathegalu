@@ -2,7 +2,7 @@
 
 Ajjiya Kathegalu (ಅಜ್ಜಿಯ ಕಥೆಗಳು, "Grandmother's Stories") is a web app where a fictional Kannada-speaking grandmother, Ajji, tells the true life of a remarkable woman, one short episode at a time. The stories come from real autobiographies, and every book fact links to the page it came from.
 
-This document says what to build. Points marked **Open** are not decided yet and must be settled before the build spec is written.
+This document says what to build, using the words defined in the [glossary](../GLOSSARY.md). Points marked **Open** are not decided yet and must be settled before the build spec is written.
 
 ## Problem and audience
 
@@ -14,7 +14,7 @@ The app is for Kannada speakers who want to read more but rarely finish a book, 
 
 ### In scope
 
-- A shelf of three books, a listening screen, voice questions, saved progress and answers
+- A shelf of three books, a listening screen, voice questions, saved progress and replies
 - A pipeline that turns a book into finished, voiced episodes
 - Translated reading pages for every episode
 - Visible harness scores, and a side-by-side view against a plain model
@@ -63,7 +63,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 - The listener taps the mic and asks a question by voice.
 - Ajji finishes her sentence, answers in a few sentences using only the book, and returns to where she stopped with a bridging line.
 
-### 5. Answer
+### 5. Reply
 
 - Each episode ends with one question from Ajji.
 - The listener replies by voice, and she reacts.
@@ -81,7 +81,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ## Episodes
 
-An episode is one moment of change, not a chapter. It is built around a single "five-second moment", when something in the woman shifts.
+An episode is built around one moment, the point where something in the woman shifts. It is not a chapter.
 
 Each episode runs two arcs: the woman's true story, about 80%, and what the book changes in Ajji, about 20%.
 
@@ -132,7 +132,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 
 - **Stack:** JavaScript on Cloudflare: Workers, D1 and R2.
 - **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls.
-- **Live:** only questions and closing answers call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
+- **Live:** only questions and replies call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
 - **Protection:** live requests are limited per listener to protect the credits.
 - **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced.
@@ -147,7 +147,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | R2 | Audio | Episode recordings |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached |
-| D1 | `notes` | User, book, episode, short text of a question or answer |
+| D1 | `notes` | User, book, episode, short text of a question or reply |
 
 Listeners' voice recordings are never stored.
 
