@@ -35,7 +35,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 1. Ajji is the narrator. She never speaks as the woman whose life she tells.
 2. Every claim about the book cites a page that supports it. A claim without support is not published.
-3. Ajji's own story and any dramatised detail are always marked as such.
+3. Ajji's asides and any dramatised detail are always marked as such.
 4. If the book doesn't say, Ajji says so.
 5. The app states plainly that Ajji is an AI character.
 6. A person approves the episode list and every Kannada script before it is voiced.
@@ -49,13 +49,13 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ### 2. Listen
 
-- Ajji greets the listener by name and tells a 3–4 minute episode.
+- Ajji greets the listener by name, if they gave one, and tells a 3–4 minute episode.
 - The Kannada text scrolls with the audio and the current part is highlighted.
 - An English caption sits under the current line.
 
 ### 3. Check
 
-- Book facts carry a page tag. Tapping it shows the source passage.
+- Book facts carry a page tag. Tapping it shows the source passage in the original, Kannada and English.
 - Ajji's own words look different from the book's story.
 
 ### 4. Interrupt
@@ -65,16 +65,16 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ### 5. Reply
 
-- Each episode ends with one question from Ajji.
-- The listener replies by voice, and she reacts.
+- After the last scene, Ajji asks one closing question.
+- The listener can reply by voice, and she reacts. If they don't, or the reaction fails, the episode moves on.
 
 ### 6. Read
 
-- Each episode hands over two or three real pages from the book, translated into Kannada.
+- After the teaser, each episode hands over two or three real pages from the book, translated into Kannada.
 
 ### 7. Return
 
-- Ajji teases the next episode.
+- Ajji teases the next episode without giving away its moment. A book's last episode has a farewell instead.
 - In a later episode she mentions something the listener said earlier.
 - A private link brings the listener back to their own progress. No email or password is needed.
 - A "forget me" button deletes everything stored about the listener.
@@ -84,6 +84,26 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 An episode is built around one moment, the point where something in the woman shifts. It is not a chapter.
 
 Every episode is the woman's true story, told from the book. Ajji's own life is an occasional touch: at most about 20% of an episode, and none where it doesn't help.
+
+### Structure
+
+An episode runs in this order: general opening, scenes, closing question, optional reply and reaction, teaser or farewell, reading pages. It also stores its moment and page, how the woman is before and after, the big question that keeps the listener wondering, and optionally what it touches in Ajji's life.
+
+- **Scene:** a place and an action supported by the book, told in the present tense. Scenes keep the book's order of events and join with "but" or "so".
+- **Line:** one spoken sentence of exactly one type, with an English caption, its passages and an optional delivery note. Parts outside the scenes follow the same rules.
+- **Passage:** the printed page, the scan page, the exact original words, and their Kannada and English translations.
+
+| Line type | Needs a passage | Limits | Marking |
+| --- | --- | --- | --- |
+| Book | Always, for the whole line | Quotes are introduced as quotes | Page tag |
+| Dramatised | No, and it adds no book fact | Two per episode; sense or setting only, never events, people, dates, causes, speech, thoughts or feelings | Spoken ("I imagine…") and visual |
+| Aside | No, and it adds no book fact or history | All asides in the scenes together stay within about 20% | Visual |
+
+If a line's type is unclear, it is a book line. History that isn't in the book is left out.
+
+Everything is recorded once for everyone except the reaction and an optional **personal opening**, which uses the listener's name or an earlier reply and holds no book facts. It is prepared when they give their name or finish an episode, and skipped if it isn't ready.
+
+The full decision is in [How an episode is structured](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/9).
 
 ### Ajji
 
@@ -134,8 +154,8 @@ These support a blind listening test, a next-day recall check and a fact check. 
 ## Technical shape
 
 - **Stack:** JavaScript on Cloudflare: Workers, D1 and R2.
-- **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls.
-- **Live:** only questions and replies call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
+- **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls. The personal opening is voiced beforehand and saved.
+- **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
 - **Protection:** live requests are limited per listener to protect the credits.
 - **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced.
@@ -146,8 +166,8 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | --- | --- | --- |
 | Book file (JSON) | `pages` | Page number, original text, translation where needed |
 | Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
-| Book file (JSON) | `episodes` | Scenes, type (book, Ajji or dramatised), pages, audio link, closing question |
-| R2 | Audio | Episode recordings |
+| Book file (JSON) | `episodes` | Moment, scenes and their lines (type, Kannada, caption, passages), closing question, teaser or farewell, audio links |
+| R2 | Audio | Episode recordings and personal openings |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached |
 | D1 | `notes` | User, book, episode, short text of a question or reply |
@@ -196,7 +216,6 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 - Which Bulbul voice is Ajji
 - Which edition and scan of each book to use, and whether the Bengali scans can be read reliably
 - How finely audio is split, so Ajji can stop at the end of a sentence and the text can follow her
-- How one scene holds both book story and Ajji's asides, when the stored type is per scene
 - How live answers are kept to the book, and what happens when a request fails
 - What the listener sees of the harness scores
 
