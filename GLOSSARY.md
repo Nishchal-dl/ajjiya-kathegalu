@@ -12,13 +12,41 @@ _Avoid_: Five-second moment, turning point, chapter
 One place and action within an episode.
 _Avoid_: Section, part
 
+**Line**:
+One spoken sentence within an episode. It is a **Book line**, a **Dramatised line** or an **Aside**, never a mix.
+_Avoid_: Segment, beat
+
+**Book line**:
+A **Line** about the woman, her life or her times, always supported by a page of her book.
+_Avoid_: Fact line, story line
+
+**Dramatised line**:
+A **Line** holding a small invented detail of sense or setting, which Ajji says aloud she is imagining.
+_Avoid_: Fictional line, embellishment
+
 **Aside**:
-Ajji's own fictional words within an episode, never a book fact.
+A **Line** of Ajji's own: her fictional life, her opinions and jokes, or her talk to the listener. It never adds a book fact or a general claim about history.
 _Avoid_: Comment, note
 
+**Personal opening**:
+Ajji's optional words to one listener before an episode, using their name or an earlier **Reply**.
+_Avoid_: Greeting, intro
+
+**Teaser**:
+Ajji's hint of the next episode, which never reveals its **Moment**.
+_Avoid_: Preview, cliffhanger
+
 **Claim**:
-A statement about the book that must cite a page.
+What one **Book line** says, judged as a whole against its **Passages**.
 _Avoid_: Fact, reference
+
+**Passage**:
+The exact original words on a page of the book that support a **Claim**.
+_Avoid_: Quote, source text, citation
+
+**Caption**:
+The English version of one spoken sentence of Ajji's, written from the approved Kannada.
+_Avoid_: Subtitle, translation
 
 ## Conversation
 
