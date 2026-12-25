@@ -50,28 +50,38 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 ### 2. Listen
 
 - Ajji greets the listener by name, if they gave one, and tells an episode of about 20 minutes.
-- The Kannada text scrolls with the audio and the current line is highlighted, one whole line at a time.
-- An English caption sits under the current line.
+- The Kannada text scrolls with the audio, one whole line at a time. The current line stays in the middle; the lines before and after it are faded.
+- The next line is hidden when it is the moment or one of Ajji's questions.
+- An English caption sits under the current line. Captions start on, one tap turns them off, and the choice is remembered.
+- The top of the screen shows the act's name, the minutes left and a bar for each act.
+- Scrolling up makes earlier lines clear without stopping her, and one tap returns to the current line.
+- Tapping a line already heard replays from there. There is no skipping ahead.
+- She keeps talking when the phone is locked. The lock screen offers play, pause and previous line.
 
 ### 3. Check
 
-- Book facts carry a page tag. Tapping it shows the source passage in the original, Kannada and English.
+- Book facts carry a page tag. Tapping it pauses her and shows the source passage in the original, Kannada and English. Closing it restarts that line.
 - Ajji's own words look different from the book's story.
 
 ### 4. Interrupt
 
 - The listener taps the mic and asks a question by voice.
 - Ajji finishes her line, answers in a few sentences using only the book, says a bridging line and goes on with the next line. If she is between lines, she stops there.
+- A second tap while she finishes her line cancels the question. While listening, the listener can go back to the story without sending anything.
+- She returns to the story by herself. Another question can be asked while she answers.
 - Pausing is different: she stops at once and later restarts that line.
 
 ### 5. Reply
 
 - Ajji asks the listener three questions: at the end of the first act, just before the moment, and after the last scene.
 - The listener can reply by voice, and she reacts briefly. If they don't, or the reaction fails, the episode moves on.
+- The screen turns maroon, which always means it is the listener's turn to speak.
+- She waits 10 seconds, or 20 after the closing question, with no visible countdown. A "carry on" button skips the wait.
 
 ### 6. Read
 
 - After the teaser, each episode hands over two or three real pages from the book, translated into Kannada.
+- The last screen has one main button to read these pages, the next episode's name below it, and a small "listen again". After a farewell, the shelf replaces the next episode.
 
 ### 7. Return
 
@@ -172,6 +182,7 @@ The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/a
 
 - Each line is recorded on its own and its clip is kept, so one line can be redone alone.
 - The pipeline trims silence, evens out the volume and adds pauses: about 0.4 seconds between lines and 1 second between scenes, adjustable on any line.
+- After each question inside the episode it adds 10 seconds of silence, so the story can carry on by itself when the phone is locked. **Open:** test this on real phones.
 - It joins the clips into two files per episode: general opening to closing question, and teaser or farewell. Each has a list of line start and end times, which the text, captions and stopping points follow.
 - The personal opening is also recorded line by line, but saved as separate clips played in order.
 
@@ -224,18 +235,20 @@ Clean, minimal and traditional: a plain cotton-white page, a saree-border patter
 
 | Element | Choice | Use |
 | --- | --- | --- |
-| Background | Cotton white `#F6F7F4` | Every screen except the closing question |
-| Main accent | Maroon `#7A1F2B` | Buttons, page tags, the closing screen |
+| Background | Cotton white `#F6F7F4` | Every screen except Ajji's questions and her own words |
+| Main accent | Maroon `#7A1F2B` | Buttons, page tags, and the whole screen for Ajji's questions and the replies |
 | Text | Dark indigo `#1E2440` | Book story and headings |
-| Ajji's own words | Indigo `#34406F` on `#E4E7EF` | Keeps her fiction separate from the book |
+| Ajji's own words | Indigo `#34406F` on `#E4E7EF` | Fills the screen during asides and dramatised lines, to keep them separate from the book |
 | Story font | Tiro Kannada | Titles, story text, buttons |
 | Small text font | Noto Sans Kannada | Labels and English captions |
 | Pattern | Diamond border inspired by Kasuti embroidery | At most once per screen |
-| Ajji | Simple flat drawing, two expressions | Greeting and answering |
+| Ajji | Simple flat drawing, two expressions | Same size and place while she tells the story, listens, thinks and answers |
 
 - One main action per screen, with large touch targets.
 - No gradients, shadows or decorative motion.
 - Phones come first.
+
+The full decision is in [How the listening screen behaves](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/13).
 
 ## Books and rights
 
