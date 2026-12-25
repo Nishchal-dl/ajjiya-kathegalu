@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "listening-screen-prototype", "runtimeExecutable": "node", "runtimeArgs": ["prototype/listening-screen/serve.mjs"], "port": 4313 }
+  ]
+}

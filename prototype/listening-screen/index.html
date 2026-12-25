@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Four versions of the listening screen, switchable with ?variant=A|B|C|D.
+     Question: how should listening feel on a phone? See issue #13. -->
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROTOTYPE: listening screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Kannada&family=Noto+Sans+Kannada:wght@400;500&family=Tiro+Bangla&display=swap">
+<style>
+:root{--paper:#F6F7F4;--maroon:#7A1F2B;--ink:#1E2440;--ajji:#34406F;--ajjibg:#E4E7EF;--grey:#555B70;--rule:#C5C9D1;--pink:#EBD3D3}
+*{box-sizing:border-box}
+body{margin:0;background:#D5D7DC;font-family:'Tiro Kannada',serif;color:var(--ink);height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #3B62C4;outline-offset:2px}
+p{margin:0}
+.en,.lab{font-family:'Noto Sans Kannada',sans-serif;color:var(--grey);font-size:15px;line-height:1.5}
+.lab{font-size:13px;font-weight:500}
+#wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;height:calc(100dvh - 52px);padding:10px}
+#phone{width:390px;height:min(844px,100%);background:var(--paper);position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:20px}
+#side{width:300px;font:14px/1.5 system-ui,sans-serif;padding-top:6px;max-height:100%;overflow:auto}
+#side h2{font-size:15px;margin:14px 0 6px}#side button,#side select{display:block;width:100%;text-align:left;background:#fff;border:1px solid #aaa;border-radius:6px;padding:7px 10px;margin:4px 0;font:inherit}
+#side pre{white-space:pre-wrap;background:#1E2440;color:#fff;padding:10px;border-radius:6px;font-size:12px;margin:0}
+#bar{position:fixed;left:0;right:0;bottom:0;height:52px;background:#111;color:#fff;font:14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;z-index:9}
+#bar button{min-width:44px;height:44px;font-size:20px;color:#fff}#bar span{min-width:190px;text-align:center}
+@media(max-width:760px){#wrap{padding:0}#phone{width:100%;height:100%;border-radius:0}#side{display:none}}
+
+/* shared bits */
+.head{display:flex;align-items:center;padding:10px 12px 4px;flex-shrink:0}
+.head .t{flex:1;text-align:center;font-size:16px;color:var(--grey);line-height:1.4}
+.ic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cc{font:500 13px 'Noto Sans Kannada',sans-serif;color:var(--grey);border:1.5px solid var(--rule);border-radius:6px;padding:3px 6px}
+.cc.on{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.segs{display:flex;gap:5px;flex-shrink:0}.segs i{flex:1;height:4px;background:var(--rule);display:block}.segs b{display:block;height:4px;background:var(--maroon);width:0}
+.tag{min-height:44px;border-bottom:1.5px dashed var(--maroon);font-size:17px;color:var(--maroon)}
+.round{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill{min-height:60px;border-radius:30px;background:var(--maroon);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;flex:1;padding:0 18px}
+.pill.line{background:none;color:var(--maroon);border:1.5px solid var(--maroon)}
+.pill.wait{background:var(--pink);color:var(--maroon)}
+.txt{min-height:48px;color:var(--maroon);font-size:18px;padding:0 12px}
+.ctl{display:flex;gap:14px;align-items:center;padding:14px 24px 26px;flex-shrink:0}
+.ring{width:104px;height:104px;border-radius:50%;background:var(--maroon);color:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:8px solid var(--pink)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:3px solid var(--maroon);padding:18px 24px 26px;display:flex;flex-direction:column;gap:12px;max-height:80%;overflow:auto;z-index:4}
+.veil{position:absolute;inset:0;background:rgba(30,36,64,.45);z-index:3;width:100%;height:100%}
+.src{padding:14px 0;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.src .bn{font-family:'Tiro Bangla',serif;font-size:19px;line-height:1.6}
+.count{height:3px;background:var(--rule)}.count b{display:block;height:3px;background:var(--maroon);width:100%}
+.back{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;background:var(--ink);color:var(--paper);border-radius:22px;min-height:44px;padding:0 18px;font-size:16px;z-index:2;white-space:nowrap}
+
+/* A: scrolling script */
+.A .list{flex:1;overflow:auto;padding:26vh 24px 40vh;display:flex;flex-direction:column;gap:20px}
+.A .l{display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--grey);font-size:20px;line-height:1.6;text-align:left}
+.A .l>button{text-align:left}
+.A .l.now{color:var(--ink)}.A .l.now .kn{font-size:27px}
+.A .l.aside{background:var(--ajjibg);padding:12px 18px 14px;color:var(--ajji);align-self:stretch}
+.A .l.aside .lab,.A .l.dramatised .lab{color:var(--ajji)}.A .l.dramatised{color:var(--ajji);border-top:1.5px dotted var(--ajji);border-bottom:1.5px dotted var(--ajji);padding:8px 0;align-self:stretch}
+.A .l.next{opacity:.55}
+.A .pg{font-size:15px;color:var(--maroon);min-height:32px}
+.A .actn{text-align:center;color:var(--maroon);font-size:17px;padding-top:12px}
+
+/* B: one line on stage */
+.B .stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 26px;gap:16px;min-height:0}
+.B .kn{font-size:30px;line-height:1.55}#phone.B.aside,#phone.B.dramatised{background:var(--ajjibg)}
+.B.aside .kn,.B.dramatised .kn{color:var(--ajji)}
+.B .slot{height:52px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#phone.B.ask{background:var(--maroon);color:var(--paper)}.B.ask .en,.B.ask .lab,.B.ask .head .t{color:var(--pink)}
+.B.ask .kn{color:var(--paper)}
+.B.ask .ring{background:var(--paper);color:var(--maroon)}.B.ask .txt{color:var(--paper)}.B.ask .pill{background:var(--paper);color:var(--maroon)}
+
+/* D: B with scrolling lines */
+#phone.D{transition:background-color .4s}
+.D .face{display:flex;justify-content:center;padding-top:10px;flex-shrink:0}
+.D .list{flex:1;min-height:0;overflow:auto;padding:0 26px;display:flex;flex-direction:column;gap:26px;-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+.D .list::before,.D .list::after{content:'';flex:0 0 12vh}.D .list::after{flex-basis:40vh}
+.D .l{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;opacity:.38}
+.D .l.now,.D .free .l{opacity:1}.D .kn{font-size:27px;text-align:center}.D .l .kn{color:var(--ink)}
+.D .l.aside .kn,.D .l.dramatised .kn{color:var(--ajji)}
+.D .pg{font-size:15px;color:var(--maroon);min-height:44px}
+.D .back{bottom:172px}
+
+/* C: a page of the book, one scene at a time */
+.C .page{flex:1;overflow:auto;padding:14px 24px 20px;font-size:22px;line-height:1.85}
+.C .page h2{font-weight:400;font-size:24px;color:var(--maroon);margin:0 0 10px}
+.C .s{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}.C .s.now{background:var(--pink);box-shadow:0 0 0 4px var(--pink)}
+.C .s.aside{color:var(--ajji);font-size:20px;display:block;background:var(--ajjibg);padding:8px 14px;margin:10px 0}.C .s.aside.now{background:var(--pink)}
+.C .s.dramatised{color:var(--ajji);text-decoration:underline dotted 1.5px;text-underline-offset:7px}
+.C .num{font:500 12px 'Noto Sans Kannada',sans-serif;color:var(--maroon);vertical-align:super;padding:8px 6px}
+.C .note{border:1.5px solid var(--ajji);padding:12px 16px;margin:12px 0;font-size:20px;line-height:1.6;color:var(--ajji)}
+.C .dock{border-top:1px solid var(--rule);padding:12px 24px 0;min-height:86px;flex-shrink:0}
+.C .map button{display:flex;gap:12px;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--rule);font-size:19px}
+.C .map .cur{color:var(--maroon)}
+</style>
+</head>
+<body>
+<div id="wrap"><main id="phone"></main>
+<aside id="side" lang="en">
+<b>PROTOTYPE</b>, not the real app. Real voiced lines from the test episode. The mic is pretend: nothing is recorded, and answers appear as text without a voice.
+<h2>Jump to</h2><div id="jumps"></div>
+<h2>Try both ways</h2>
+<select id="optWait"><option value="10">Ajji's question: carries on after 10 seconds</option><option value="0">Ajji's question: waits until tapped</option></select>
+<select id="optSrc"><option value="1">Opening a page tag pauses her</option><option value="0">Opening a page tag: she keeps talking</option></select>
+<h2>State</h2><pre id="state"></pre></aside></div>
+<nav id="bar" lang="en"><button id="prev" aria-label="Previous version">←</button><span id="vname"></span><button id="next" aria-label="Next version">→</button><button id="jumpm" aria-label="Jump to the next interesting place" style="font-size:14px">Jump</button></nav>
+<script src="data.js"></script><script src="app.js"></script>
+</body>
+</html>
