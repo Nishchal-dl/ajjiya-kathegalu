@@ -48,6 +48,7 @@ The first time a listener picks a book, one screen comes before the story:
 - The listener taps the mic and says their name. This is when the phone first asks to allow the microphone.
 - She shows the name in Kannada and says it back. They confirm it or say it again. After two wrong tries she settles for "ಮಗು" (child) and the story can start.
 - "No name, start the story" is always there. She then calls them "ಮಗು", and the phone asks for the microphone at their first question or reply. The story, or the wait after Ajji's question, pauses while it asks.
+- If the name request fails, she says she couldn't hear and offers one retry. If that fails too, she settles for "ಮಗು" and the story can start.
 - If the microphone is refused, a short message says how to allow it, with a button to start the story.
 - A new listener who opens an episode's address directly gets this screen first, then that episode. The adult-content mark is shown here too, because they didn't see the shelf.
 - The name is asked for once and can't be added or changed later. It belongs to the listener's private code, so only a new listener is asked.
@@ -62,6 +63,7 @@ The first time a listener picks a book, one screen comes before the story:
 - Scrolling up makes earlier lines clear without stopping her, and one tap returns to the current line.
 - Tapping a line already heard replays from there. There is no skipping ahead.
 - She keeps talking when the phone is locked. The lock screen offers play, pause and previous line.
+- If the connection drops and the shelf, an episode or its audio won't load, one screen says "The connection dropped", with a "try again" button that reloads the page. The listener returns to the start of the last saved scene. Nothing more is done for weak connections in v1: see [What happens on a weak connection](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/32).
 
 ### 3. Check
 
