@@ -86,6 +86,10 @@ _Avoid_: Answer, response
 What Ajji says back to a **Reply**, made only of **Asides**.
 _Avoid_: Answer, feedback
 
+**Private link**:
+The web address that brings one listener back to their place and their **Replies**. Whoever opens it is treated as that listener.
+_Avoid_: Account, login, share link
+
 **Shared recording**:
 Ajji's words recorded once and used in any book, such as a **Bridging line** or "that isn't in the book".
 _Avoid_: Canned response, stock line

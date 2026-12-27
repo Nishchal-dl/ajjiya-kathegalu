@@ -91,9 +91,11 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 ### 7. Return
 
 - Ajji teases the next episode without giving away its moment. A book's last episode has a farewell instead.
-- In a later episode she mentions something the listener said earlier.
-- A private link brings the listener back to the start of the scene they had reached. No email or password is needed.
-- A "forget me" button deletes everything stored about the listener.
+- Before a later episode she may mention one thing the listener said in reply to her.
+- The same browser remembers the listener once they give a name or start an episode.
+- A private link does the same on any device. It opens the last book they listened to, at the start of the scene they had reached, with a play button. No email or password is needed.
+- The shelf has a copy icon for the link, with a label only for screen readers. The private code stays in the page address.
+- Whoever opens the link is treated as that listener, and the latest place reached counts. A link that matches nobody opens the shelf, with no message.
 
 ## Episodes
 
@@ -125,7 +127,16 @@ An episode runs for about 20 minutes, in this order: general opening, four acts,
 
 If a line's type is unclear, it is a book line. History that isn't in the book is left out.
 
-Everything is recorded once for everyone except the reaction and an optional **personal opening**, which uses the listener's name or an earlier reply and holds no book facts. It is prepared when they give their name or finish an episode, and skipped if it isn't ready.
+Everything is recorded once for everyone except the reaction and an optional **personal opening**, which uses the listener's name or an earlier reply and holds no book facts. It is prepared when they give their name or finish an episode, and skipped if it isn't ready. It plays only the first time an episode is started.
+
+The earlier reply is chosen like this:
+
+- It comes from the last episode they finished in the same book: the reply to the closing question first, then the one at the end of act 1. A guess about the moment is never used.
+- Prism skips a reply that is empty, painful or private. Each reply is mentioned at most once.
+- Ajji mentions it in one or two asides, in her own words. Prism checks that they add nothing the listener didn't say and hold no book facts.
+- If no reply is suitable, or the check fails, she uses only the name.
+
+The full decision is in [What Ajji remembers about a listener](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/15).
 
 The full decisions are in [How an episode is structured](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/9) and, for the length, acts and questions, [Does the harness make a good episode?](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/11).
 
@@ -238,12 +249,14 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | Book file (JSON) | `episodes` | Source sentences with translations, moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
 | R2 | Audio | Two joined files per episode, a backup of every line's clip, shared recordings, and personal opening clips |
 | D1 | `users` | Random ID, name, date created |
-| D1 | `progress` | User, book, episode, scene reached |
-| D1 | `notes` | User, book, episode, short text of a question or reply |
+| D1 | `progress` | User, book, episode, scene reached, when last heard |
+| D1 | `replies` | User, book, episode, which of Ajji's questions, the exact transcribed words, whether already mentioned |
 
 The live book file is kept in R2 and holds only published episodes. The repo is public and keeps the working text: page text, plans, drafts, scores, edits and approvals. Scans, page images and raw Sarvam responses stay on the laptop.
 
-Listeners' voice recordings are never stored.
+Listeners' voice recordings and questions are never stored. Sarvam must stay set to no retention, because by default it keeps data indefinitely.
+
+A new reply to the same question replaces the old one. Otherwise, listener data is kept with no expiry and no way for a listener to delete it.
 
 ### Service limits to confirm
 
