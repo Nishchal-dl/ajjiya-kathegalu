@@ -49,7 +49,7 @@ What one spoken sentence says about the woman, her life or her times, judged as 
 _Avoid_: Fact, reference
 
 **Passage**:
-The exact original words on a page of the book that support a **Claim**.
+The exact words on a page of the book that support a **Claim**.
 _Avoid_: Quote, source text, citation
 
 **Reading pages**:
