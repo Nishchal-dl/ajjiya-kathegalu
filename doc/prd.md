@@ -6,7 +6,7 @@ This document says what to build, using the words defined in the [glossary](../G
 
 ## Problem and audience
 
-Many good life stories stay unread because they are old, long or in a language the reader doesn't know. Summaries are quick but forgettable. Ajji keeps the drama, removes the language barrier and sends the listener back to the real pages.
+Many good life stories stay unread because they are old, long or written in literary Kannada. Summaries are quick but forgettable. Ajji keeps the drama, tells it the way people speak at home and sends the listener back to the real pages.
 
 The app is for Kannada speakers who want to read more but rarely finish a book, or who prefer listening to reading. A second audience, hackathon judges, may not read Kannada and follows along through English captions.
 
@@ -14,18 +14,12 @@ The app is for Kannada speakers who want to read more but rarely finish a book, 
 
 ### In scope
 
-- A shelf of three books, a listening screen, voice questions, saved progress and replies
+- A shelf of three books, each supplied in Kannada, a listening screen, voice questions, saved progress and replies
 - A pipeline that turns a book into finished, voiced episodes
 - Reading pages in Kannada and English for every episode
 - A results document that compares the harness with a plain model, outside the app
 
-| Book | Author | Source language | Episodes |
-| --- | --- | --- | --- |
-| *Amar Jiban* | Rassundari Devi | Bengali | About 4 |
-| *India Calling* | Cornelia Sorabji | English | 3 or more |
-| *Amar Katha* | Binodini Dasi | Bengali | 3 or more |
-
-*Amar Jiban* is the first book. If five test pages of its scan cannot be read reliably, *India Calling* goes first.
+No titles are fixed. The project owner chooses each book and supplies it in Kannada, either written in Kannada or as a Kannada edition. Books named in tickets and prototypes are examples only. Each book has three or more episodes.
 
 ### Out of scope
 
@@ -45,7 +39,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 ### 1. Pick
 
 - The shelf shows the three women, each with a one-line hook.
-- Binodini's book is marked as adult content before it opens, because it includes exploitation.
+- A book with adult content is marked before it opens.
 
 ### 2. Listen
 
@@ -60,7 +54,7 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ### 3. Check
 
-- Book facts carry a page tag. Tapping it pauses her and shows the source passage in the original, Kannada and English. Closing it restarts that line.
+- Book facts carry a page tag. Tapping it pauses her and shows the source passage in the book's Kannada and in English. Closing it restarts that line.
 - Ajji's own words look different from the book's story.
 
 ### 4. Interrupt
@@ -86,8 +80,8 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 ### 6. Read
 
 - After the teaser, each episode hands over its reading pages: two or three real pages from the book, in one unbroken stretch that includes the moment's page.
-- They open in Kannada. The EN button switches to English, and one tap shows a photo of the printed page, or the original as typed text if there is no photo.
-- A label on each page says whether the words are the woman's own or a translation, beside the book's name, edition and printed page number. Ajji's drawing and her indigo colour stay off these pages.
+- They open in Kannada. The EN button switches to English, and one tap shows a photo of the printed page, if there is one.
+- A label on each page says whether the words are the woman's own or a translation, and whose, beside the book's name, edition and printed page number. Ajji's drawing and her indigo colour stay off these pages.
 - Sentences the episode used as passages have a light underline, with no tap action.
 - The pages open only after the episode is finished. After that they stay available from the episode on the shelf.
 - The last screen has one main button to read these pages, the next episode's name below it, and a small "listen again". After a farewell, the shelf replaces the next episode.
@@ -109,19 +103,22 @@ Every episode is the woman's true story, told from the book. Ajji's own life is 
 
 ### Structure
 
-An episode runs for about 20 minutes, in this order: general opening, four acts, closing question, optional reply and reaction, teaser or farewell, reading pages. It also stores its moment and page, how the woman is before and after, the big question that keeps the listener wondering, and optionally what it touches in Ajji's life.
+An episode aims for about 20 minutes, in this order: general opening, four acts, closing question, optional reply and reaction, teaser or farewell, reading pages. It also stores its moment and page, how the woman is before and after, the big question that keeps the listener wondering, and optionally what it touches in Ajji's life.
 
 | Act | Job | Ends with |
 | --- | --- | --- |
 | 1 | What she wants | A question to the listener |
 | 2 | It gets harder | A hook |
 | 3 | Builds to the moment | A question just before the moment, then the moment |
-| 4 | What is different now | The closing question |
+| 4 | What the moment changed | The closing question |
 
-- **Act:** about 5 minutes and four scenes of 10–12 lines. An episode has about 185 lines, or 10,400 Kannada characters.
-- **Scene:** a place and an action supported by the book, told in the present tense. Scenes keep the book's order of events and join with "but" or "so".
+- **Act:** about 5 minutes and four scenes of 10–12 lines. An episode has about 185 lines, or 10,400 Kannada characters. These are targets, not quotas: act 4 can have as few as two scenes. If the book hasn't enough for two, the review page suggests another moment.
+- **Scene:** a place and an action supported by the book, told in the present tense. Scenes join with "but" or "so".
+- **What gets in:** every scene bears on the episode's big question, or sets up one that does. Act 4 uses only events that show what the moment changed. They can come from much later in the book.
+- **Order:** the story opens with the opposite of its ending, as late as it can while still making sense. Events are told in the order they happened, even where the book mentions them in another order, and are never moved in time. The general opening may hint at what is ahead.
+- **Wording:** Ajji says everything the way someone would at home, however literary the book's Kannada is.
 - **Line:** one spoken sentence of exactly one type, with an English caption, its passages and an optional delivery note. Parts outside the scenes follow the same rules.
-- **Passage:** the printed page, the scan page, the exact original words, and their Kannada and English versions, translated where needed.
+- **Passage:** the printed page, the scan page, the book's exact Kannada words, and an English translation.
 
 | Line type | Needs a passage | Limits | Marking |
 | --- | --- | --- | --- |
@@ -142,7 +139,7 @@ The earlier reply is chosen like this:
 
 The full decision is in [What Ajji remembers about a listener](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/15).
 
-The full decisions are in [How an episode is structured](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/9) and, for the length, acts and questions, [Does the harness make a good episode?](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/11).
+The full decisions are in [How an episode is structured](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/9), [Does the harness make a good episode?](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/11) and, for what gets in and its order, [Does a full 20-minute episode hold a listener?](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/30).
 
 ### Ajji
 
@@ -161,7 +158,7 @@ One pipeline loads every book. A second book must work without code changes.
 | 1. Read | Turns the scan into text, or loads text that already exists, keeping printed and image page numbers | Sarvam Vision, program |
 | 2. Map | Builds a life map: people, places, timeline and candidate moments, with page references | Sarvam 105B |
 | 3. Choose | Lists events and suggests moments. **A person chooses the moments and approves the episode list** | Sarvam 105B |
-| 4. Plan | Takes about 220 source sentences around the moment and cuts them into acts and scenes, in the book's order. The model names them. **A person checks the plan** | Program, Sarvam 105B |
+| 4. Plan | Scores every event in the book for how much it bears on the big question, and cuts the ones that do into acts and scenes, in the order they happened. It points out where the book jumps in time. **A person adds, removes and orders scenes, then approves the plan** | Program, Sarvam 105B |
 | 5. Draft | Writes six versions of each scene, directly in Kannada, and keeps the best | Sarvam 105B |
 | 6. Score | Runs the checks below | Sarvam Prism, program, a person |
 | 7. Repair | Rewrites only the failed lines, for up to three rounds, then hands over for a manual fix | Sarvam 105B |
@@ -176,22 +173,25 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 | Opposite start | Does the opening contrast with the ending? | Prism | Rewrite the opening |
 | Stakes | Does the listener know what could be lost? | A person | Add the risk early |
 | Scene | Does each scene have a place and an action? | Prism | Rewrite that scene |
+| Order | Are events told in the order they happened? | A person, when approving the plan | Reorder the scenes |
 | Links | Are scenes joined by "but" or "so", not "and then"? | A person | Rewrite the joins |
 | True to the page | Does the cited passage support this claim? | Prism | Repair the line. If it still fails, a person decides |
 | Clear labels | Are Ajji's asides and dramatised details marked? | Prism, and a person for every dramatised line | Add the label |
 
 - The pass mark is 0.8.
-- "True to the page" must always pass. Prism sometimes fails a good line, so a person can pass one after checking it against the page.
+- "True to the page" gives Prism the lines just before the claim, and never assumes the claim is about the woman herself. Otherwise it fails many true lines.
+- "True to the page" must always pass. Prism sometimes fails a good line, so a person can pass one after checking it against the page. It can also pass a false line when one key word is wrong, so a person reads every book line.
 - Emotion tags are added after a script passes, on at most one line in five. A person reviews each one.
-- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada.
+- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada. They reword anything that sounds translated or bookish, asking "would someone at home say this?"
+- **Open:** in the one full-length test, the drafts and three repair rounds were not good enough to voice, and the script was rewritten by hand. How a script gets good enough is still to be decided.
 - Every draft and score is kept, so the results document can show how an episode improved. The app shows no scores.
 
 ### Running it
 
 - **Commands:** one per step, run on a laptop. Any step can be rerun alone, and none starts if an earlier approval is missing.
 - **Review page:** a person chooses moments, checks plans and approves scripts on a page that runs only on the laptop. Scripts are read one act at a time. Captions, emotion tags and passage checks come in a second pass, and nothing is voiced until both are approved.
-- **Books:** the project owner supplies each book's file. Its settings name its language, which can be Kannada, and whether it is a scan or text. No step assumes a particular book or fetches text from the web.
-- **Rights:** the owner confirms once per book that its text and page photos may be published. Until then publishing is refused and its text stays out of the public repo.
+- **Books:** the project owner supplies each book's file. It is always in Kannada. Its settings say whether it was written in Kannada or translated, by whom, and whether it is a scan or text. No step assumes a particular book or fetches text from the web.
+- **Rights:** the owner confirms once per book that its text and page photos may be published. A translated edition needs this for the translation as well as the original. Until then publishing is refused and its text stays out of the public repo.
 - **Page numbers:** each book's settings list which images match which printed pages, and which pages to skip.
 - **Passages:** Claude compares each cited passage with its page image, and a person confirms any correction.
 - **Edits:** a rerun never overwrites a person's edit or approval unless told to. Changing a line cancels its approval and marks its score, caption, tag and recording out of date.
@@ -202,26 +202,18 @@ The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/a
 
 ### Reading pages
 
-The book's language decides what is translated:
-
-| Book is in | Kannada view | English view |
-| --- | --- | --- |
-| Kannada | The book's own words | Translated |
-| English | Translated | The book's own words |
-| Any other language | Translated | Translated |
+The Kannada view is the book's own text. The English view is a machine translation.
 
 - **Choosing:** the program suggests a stretch that starts and ends on a full sentence. A person accepts or moves it when checking the plan.
-- **Kannada:** Sarvam Translate, in its formal style and in the woman's own "I". A person can soften the wording.
 - **English:** the machine translation already made for the episode's source sentences.
-- **Checking:** Prism compares each Kannada sentence with the original. The review page shows the doubtful ones first, with an English meaning, beside the page photo.
-- **Approval:** a person approves the Kannada in the second review, and an episode can't be published without it. Nobody checks the English.
-- **Labels:** "Her own words", "Translated from Bengali by machine, checked by a person" for the Kannada, or "Translated from Bengali by machine" for the English. The language named is the book's.
+- **Approval:** a person checks the typed Kannada against the page photo in the second review, and an episode can't be published without it. Nobody checks the English.
+- **Labels:** "Her own words" for a book written in Kannada, or "Kannada translation by" and the translator's name. The English says "Translated from Kannada by machine".
 
 The full decision is in [How reading pages work](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/16).
 
 ### Material for live answers
 
-- Every episode also publishes all of its roughly 220 source sentences, not only the passages its script cites, with machine-made Kannada and English translations. A person has not checked these, and the passage says so.
+- Every episode also publishes all the source sentences its plan uses, not only the passages its script cites, with machine-made English translations. A person has not checked these, and the passage says so.
 - **Shared recordings** are written, approved and voiced once for every book, with three or four versions of each: thinking, not in the book, coming later, off topic, couldn't hear, not sure, "I am an AI character", and general reactions. There are about eight bridging lines, and the same one never plays twice in a row.
 
 ### Recording
@@ -287,7 +279,7 @@ The full decision is in [How harness scores and the side-by-side appear](https:/
 - **Audio:** mono MP3 at a constant 64 kbps, about 10 MB per episode, sent from R2 through the Worker. Line clips stay as WAV until they are joined.
 - **API key:** a Worker secret when deployed and a git-ignored `.env` file locally. It never reaches the browser or the repo.
 - **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
-- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages. Translating reading pages into Kannada adds about ₹9 (₹2 per 1,000 characters), making ₹44–59.
+- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹11 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
 
 ### Repo layout
 
@@ -374,7 +366,7 @@ A new reply to the same question replaces the old one. Otherwise, listener data 
 ### Testing
 
 - Automatic tests never call Sarvam. A stand-in returns saved responses and can fake failures such as empty credits and timeouts. Local development uses it too unless it is switched off.
-- **Automatic:** playback logic, line timing, scene cutting, approvals, spending limits, the Worker with a local D1 and R2, and one full listen-and-ask run in a browser. They use two tiny invented books, one in English and one in Kannada.
+- **Automatic:** playback logic, line timing, scene cutting, approvals, spending limits, the Worker with a local D1 and R2, and one full listen-and-ask run in a browser. They use two tiny invented Kannada books, one written in Kannada and one marked as a translation.
 - **By hand:** a small paid check of the real services, and a phone checklist covering the locked screen, silent gaps, the switch to the teaser and iPhone recording.
 
 ### Logs and spending
@@ -416,22 +408,19 @@ The full decision is in [How the listening screen behaves](https://github.com/Ni
 
 ## Books and rights
 
-| Book | Author died | Starting point |
-| --- | --- | --- |
-| *Amar Jiban* | [1899](https://en.wikipedia.org/wiki/Rassundari_Devi) | **Open:** a scan of an early Bengali edition is still to be found |
-| *India Calling* | [1954](https://en.wikipedia.org/wiki/Cornelia_Sorabji) | [Full text at Lehigh University](https://scalar.lehigh.edu/literature-of-colonial-south-asia/cornelia-sorabji-1866-1954-author-profile) |
-| *Amar Katha* | [1941](https://en.wikipedia.org/wiki/Binodini_Dasi) | [Scan on Wikimedia](<https://de.wikipedia.org/wiki/Datei:আমার_কথা_(প্রথম_খণ্ড)_-_বিনোদিনী_দাসী.pdf>) |
+The project owner confirms the rights for each book before anything from it is published.
 
-Indian copyright generally lasts for [the author's life plus 60 years](https://copyright.gov.in/Copyright_Act_1957/chapter_v.html), so the original texts appear free to use in India. Use original texts unless the owner confirms the right to publish a translation: modern translations, introductions and notes may still be protected. Other countries' terms differ, and this is not legal advice.
+Indian copyright generally lasts for [the author's life plus 60 years](https://copyright.gov.in/Copyright_Act_1957/chapter_v.html), so older original texts are generally free to use in India. A Kannada translation has its own term, counted from its translator's death: modern translations, introductions and notes may still be protected. Other countries' terms differ, and this is not legal advice.
 
 ## Open
 
 - Which Bulbul voice is Ajji
-- Which edition and scan of each book to use, and whether the Bengali scans can be read reliably
+- Which Kannada books go on the shelf, and in what order
+- How a script gets good enough to voice without being rewritten by hand
 
 ## Done when
 
-- All three books are on the shelf with the episode counts above, and every episode has its reading pages.
+- All three books are on the shelf with at least three episodes each, and every episode has its reading pages.
 - Every published book claim opens a passage that supports it.
 - A listener can finish an episode on a phone without help.
 - A listener can interrupt Ajji, close the page, return by private link, and find that she remembers.
