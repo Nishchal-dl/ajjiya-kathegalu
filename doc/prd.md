@@ -40,6 +40,17 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 - The shelf shows the three women, each with a one-line hook.
 - A book with adult content is marked before it opens.
+- One written sentence says that Ajji is an AI character and that the stories are true and come from real books.
+
+The first time a listener picks a book, one screen comes before the story:
+
+- Ajji says aloud who she is, that she is an AI character, and asks what to call them. The same written sentence as on the shelf is there too.
+- The listener taps the mic and says their name. This is when the phone first asks to allow the microphone.
+- She shows the name in Kannada and says it back. They confirm it or say it again. After two wrong tries she settles for "ಮಗು" (child) and the story can start.
+- "No name, start the story" is always there. She then calls them "ಮಗು", and the phone asks for the microphone at their first question or reply. The story, or the wait after Ajji's question, pauses while it asks.
+- If the microphone is refused, a short message says how to allow it, with a button to start the story.
+- A new listener who opens an episode's address directly gets this screen first, then that episode. The adult-content mark is shown here too, because they didn't see the shelf.
+- The name is asked for once and can't be added or changed later. It belongs to the listener's private code, so only a new listener is asked.
 
 ### 2. Listen
 
@@ -128,7 +139,7 @@ An episode aims for about 20 minutes, in this order: general opening, four acts,
 
 If a line's type is unclear, it is a book line. History that isn't in the book is left out.
 
-Everything is recorded once for everyone except the reaction and an optional **personal opening**, which uses the listener's name or an earlier reply and holds no book facts. It is prepared when they give their name or finish an episode, and skipped if it isn't ready. It plays only the first time an episode is started.
+Everything is recorded once for everyone except the reaction and an optional **personal opening**, which uses the listener's name or an earlier reply and holds no book facts. It is prepared as soon as she hears their name, while they confirm it, or when they finish an episode. It is skipped if it isn't ready. It plays only the first time an episode is started.
 
 The earlier reply is chosen like this:
 
@@ -214,7 +225,7 @@ The full decision is in [How reading pages work](https://github.com/Nishchal-dl/
 ### Material for live answers
 
 - Every episode also publishes all the source sentences its plan uses, not only the passages its script cites, with machine-made English translations. A person has not checked these, and the passage says so.
-- **Shared recordings** are written, approved and voiced once for every book, with three or four versions of each: thinking, not in the book, coming later, off topic, couldn't hear, not sure, "I am an AI character", and general reactions. There are about eight bridging lines, and the same one never plays twice in a row.
+- **Shared recordings** are written, approved and voiced once for every book, with three or four versions of each: thinking, not in the book, coming later, off topic, couldn't hear, not sure, "I am an AI character", and general reactions. The words of the name screen are shared recordings too, in one version each: her introduction and "ಮಗು it is". There are about eight bridging lines, and the same one never plays twice in a row.
 
 ### Recording
 
@@ -275,7 +286,7 @@ The full decision is in [How harness scores and the side-by-side appear](https:/
 - **Stack:** JavaScript on Cloudflare: Workers, D1 and R2. The app is one page built with Preact and Vite, with types written in comments and checked automatically. The review page uses the same tools.
 - **Playback logic:** what happens next (finish the line, listen, answer, carry on) lives in its own module with no screen code, so it can be tested alone.
 - **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls. The personal opening is voiced beforehand and saved.
-- **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
+- **Live:** only the listener's name, questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **Audio:** mono MP3 at a constant 64 kbps, about 10 MB per episode, sent from R2 through the Worker. Line clips stay as WAV until they are joined.
 - **API key:** a Worker secret when deployed and a git-ignored `.env` file locally. It never reaches the browser or the repo.
 - **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
@@ -312,7 +323,8 @@ The repo is public. Until a book's rights are confirmed, everything except its s
 | --- | --- |
 | `GET /api/books`, `GET /api/books/<book>` | Shelf and book file |
 | `GET /files/...` | Episode files, audio and page photos, including jumps within audio. It can't reach answer files, clip backups or personal openings |
-| `GET /api/me`, `PUT /api/me` | Name, places and private link; saves a name |
+| `POST /api/name` | Takes the recording; returns only the name, in Kannada, and Ajji's voice saying it back. Saves nothing |
+| `GET /api/me`, `PUT /api/me` | Name, places and private link; saves a confirmed name, once |
 | `PUT /api/progress` | Saves the place, or that the episode is finished |
 | `GET /api/opening/<book>/<episode>` | Personal opening, if ready |
 | `POST /api/question` | Takes the recording, the place and the previous exchange; returns the lines, captions, passages and voice together |
@@ -321,7 +333,7 @@ The repo is public. Until a book's rights are confirmed, everything except its s
 - **Listener:** one long random code is both the listener's ID and the private link. The Worker keeps it in a cookie, because Safari deletes data saved by page scripts after 7 days without a visit. The code is never logged or passed to other sites.
 - **Another question:** the browser holds the previous question and answer; the server stores neither.
 - **Place:** saved at each new scene, on pause and when the page is hidden. Scenes and lines have permanent random IDs. If a saved scene no longer exists, the listener restarts at the beginning of that act, or of the episode if the act is gone too.
-- **Personal opening:** prepared in the background after a name is saved or an episode is finished. Cloudflare allows 30 seconds for this.
+- **Personal opening:** prepared in the background once a name is heard or an episode is finished. If the listener says the name was wrong, it is thrown away. Cloudflare allows 30 seconds for this.
 
 ### Stored data
 
@@ -391,8 +403,8 @@ Clean, minimal and traditional: a plain cotton-white page, a saree-border patter
 
 | Element | Choice | Use |
 | --- | --- | --- |
-| Background | Cotton white `#F6F7F4` | Every screen except Ajji's questions and her own words |
-| Main accent | Maroon `#7A1F2B` | Buttons, page tags, and the whole screen for Ajji's questions and the replies |
+| Background | Cotton white `#F6F7F4` | Every screen except Ajji's questions, the name screen and her own words |
+| Main accent | Maroon `#7A1F2B` | Buttons, page tags, and the whole screen for Ajji's questions, the replies and the name screen |
 | Text | Dark indigo `#1E2440` | Book story and headings |
 | Ajji's own words | Indigo `#34406F` on `#E4E7EF` | Fills the screen during asides and dramatised lines, to keep them separate from the book |
 | Story font | Tiro Kannada | Titles, story text, buttons |
@@ -404,7 +416,7 @@ Clean, minimal and traditional: a plain cotton-white page, a saree-border patter
 - No gradients, shadows or decorative motion.
 - Phones come first.
 
-The full decision is in [How the listening screen behaves](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/13).
+The full decisions are in [How the listening screen behaves](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/13) and, for the name screen, [How a first-time listener arrives](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/31).
 
 ## Books and rights
 
