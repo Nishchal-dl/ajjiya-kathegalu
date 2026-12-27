@@ -17,7 +17,7 @@ The app is for Kannada speakers who want to read more but rarely finish a book, 
 - A shelf of three books, a listening screen, voice questions, saved progress and replies
 - A pipeline that turns a book into finished, voiced episodes
 - Reading pages in Kannada and English for every episode
-- Visible harness scores, and a side-by-side view against a plain model
+- A results document that compares the harness with a plain model, outside the app
 
 | Book | Author | Source language | Episodes |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 - "True to the page" must always pass. Prism sometimes fails a good line, so a person can pass one after checking it against the page.
 - Emotion tags are added after a script passes, on at most one line in five. A person reviews each one.
 - A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada.
-- Every draft and score is kept, so the app can show how an episode improved.
+- Every draft and score is kept, so the results document can show how an episode improved. The app shows no scores.
 
 ### Running it
 
@@ -250,11 +250,33 @@ The full decision is in [How asking Ajji a question works](https://github.com/Ni
 
 ## Showing that it works
 
-- The pipeline can also produce a plain-model version of a story: same pages, same voice, no harness.
-- A side-by-side view plays the harness and plain versions of the same story.
-- The share of supported book claims can be counted for both versions.
+One English document in the repo, `doc/harness-results.md`, compares the harness version of an episode with a plain version. It is also the source for presentations. Nothing about it appears in the app.
 
-These support a blind listening test, a next-day recall check and a fact check. People run the tests; the app and scripts supply the material. Only real results are reported.
+- **Episode:** the project owner picks any approved episode of any book before its plain version is made, and keeps that choice whatever the result. If more than one comparison is run, the document lists them all.
+- **Plain version:** the same model, source sentences, voice, pace and requested length, but one simple prompt and one attempt. It has no plan, checks, repairs, emotion tags or human edits, and is used at whatever length it comes out. It may contain unsupported claims, so it is always labelled as the plain version and never appears in the app. In the blind test, the label comes afterwards.
+- **Command:** `pipeline compare <book> <episode>` makes the plain version, does the counts and writes the numbers and tables. A person writes the explanation, and a rerun never overwrites it.
+- **Recordings:** the document links to both full versions, and to a matching pair of clips of about a minute each, which the owner picks. Their Kannada text and English captions are printed in the document.
+
+Supported claims are counted again for both finished scripts, in the same way and apart from the pipeline's own scores:
+
+1. Prism marks every line that says something about the woman, her life or her times. Each is a claim, whatever its line type.
+2. Prism checks each claim against all of the episode's source sentences, with the pass mark of 0.8.
+3. A person checks every claim that failed, without being told which version it came from.
+4. The document gives both counts: by Prism, and after a person checked.
+
+It also shows:
+
+- How many lines failed after the first draft and after each repair round.
+- Three real lines before and after repair, each with its passage and what was wrong.
+- Every check, and whether Prism, the program or a person judged it.
+- Each version's length, and that a person edited the harness version but not the plain one.
+- That one episode is an example, not proof. If the plain version does as well or better on a count, the document says so.
+
+It gives no overall quality score and no raw decimals. It links to the drafts and scores in the repo.
+
+The same two full recordings, exported as "A" and "B", are used for a blind listening test. Listeners don't see the document until afterwards. A next-day recall check and a fact check are also planned. People run the tests, and only real results are added.
+
+The full decision is in [How harness scores and the side-by-side appear](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/17).
 
 ## Technical shape
 
@@ -274,7 +296,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | Book file (JSON) | `episodes` | Source sentences with translations, moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
 | Book file (JSON) | Reading pages | For each episode: its pages, their Kannada and English text, and links to the page photos |
 | R2 | Page photos | Only the pages used as reading pages |
-| R2 | Audio | Two joined files per episode, a backup of every line's clip, shared recordings, and personal opening clips |
+| R2 | Audio | Two joined files per episode, a backup of every line's clip, shared recordings, and personal opening clips, and the recordings linked from the results document |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached, when last heard |
 | D1 | `replies` | User, book, episode, which of Ajji's questions, the exact transcribed words, whether already mentioned |
@@ -328,7 +350,6 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 
 - Which Bulbul voice is Ajji
 - Which edition and scan of each book to use, and whether the Bengali scans can be read reliably
-- What the listener sees of the harness scores
 
 ## Done when
 
@@ -337,4 +358,4 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 - A listener can finish an episode on a phone without help.
 - A listener can interrupt Ajji, close the page, return by private link, and find that she remembers.
 - The second and third books went through the pipeline without code changes. Any manual fixes are written down.
-- The harness and plain versions of a story can be played side by side.
+- The results document compares the harness and plain versions of one episode, and both can be played from it.
