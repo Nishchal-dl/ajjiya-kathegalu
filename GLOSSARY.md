@@ -52,6 +52,10 @@ _Avoid_: Fact, reference
 The exact original words on a page of the book that support a **Claim**.
 _Avoid_: Quote, source text, citation
 
+**Reading pages**:
+The two or three printed pages around an episode's **Moment**, in the woman's own words or a translation of them, given to the listener after the episode.
+_Avoid_: Excerpt, extract, chapter
+
 **Caption**:
 The English version of one spoken sentence of Ajji's, written from the approved Kannada.
 _Avoid_: Subtitle, translation

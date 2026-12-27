@@ -16,7 +16,7 @@ The app is for Kannada speakers who want to read more but rarely finish a book, 
 
 - A shelf of three books, a listening screen, voice questions, saved progress and replies
 - A pipeline that turns a book into finished, voiced episodes
-- Translated reading pages for every episode
+- Reading pages in Kannada and English for every episode
 - Visible harness scores, and a side-by-side view against a plain model
 
 | Book | Author | Source language | Episodes |
@@ -85,7 +85,11 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 
 ### 6. Read
 
-- After the teaser, each episode hands over two or three real pages from the book, translated into Kannada.
+- After the teaser, each episode hands over its reading pages: two or three real pages from the book, in one unbroken stretch that includes the moment's page.
+- They open in Kannada. The EN button switches to English, and one tap shows a photo of the printed page, or the original as typed text if there is no photo.
+- A label on each page says whether the words are the woman's own or a translation, beside the book's name, edition and printed page number. Ajji's drawing and her indigo colour stay off these pages.
+- Sentences the episode used as passages have a light underline, with no tap action.
+- The pages open only after the episode is finished. After that they stay available from the episode on the shelf.
 - The last screen has one main button to read these pages, the next episode's name below it, and a small "listen again". After a farewell, the shelf replaces the next episode.
 
 ### 7. Return
@@ -117,7 +121,7 @@ An episode runs for about 20 minutes, in this order: general opening, four acts,
 - **Act:** about 5 minutes and four scenes of 10–12 lines. An episode has about 185 lines, or 10,400 Kannada characters.
 - **Scene:** a place and an action supported by the book, told in the present tense. Scenes keep the book's order of events and join with "but" or "so".
 - **Line:** one spoken sentence of exactly one type, with an English caption, its passages and an optional delivery note. Parts outside the scenes follow the same rules.
-- **Passage:** the printed page, the scan page, the exact original words, and their Kannada and English translations.
+- **Passage:** the printed page, the scan page, the exact original words, and their Kannada and English versions, translated where needed.
 
 | Line type | Needs a passage | Limits | Marking |
 | --- | --- | --- | --- |
@@ -186,6 +190,8 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 
 - **Commands:** one per step, run on a laptop. Any step can be rerun alone, and none starts if an earlier approval is missing.
 - **Review page:** a person chooses moments, checks plans and approves scripts on a page that runs only on the laptop. Scripts are read one act at a time. Captions, emotion tags and passage checks come in a second pass, and nothing is voiced until both are approved.
+- **Books:** the project owner supplies each book's file. Its settings name its language, which can be Kannada, and whether it is a scan or text. No step assumes a particular book or fetches text from the web.
+- **Rights:** the owner confirms once per book that its text and page photos may be published. Until then publishing is refused and its text stays out of the public repo.
 - **Page numbers:** each book's settings list which images match which printed pages, and which pages to skip.
 - **Passages:** Claude compares each cited passage with its page image, and a person confirms any correction.
 - **Edits:** a rerun never overwrites a person's edit or approval unless told to. Changing a line cancels its approval and marks its score, caption, tag and recording out of date.
@@ -193,6 +199,25 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 - **Publishing:** only approved, up-to-date episodes go live. Audio is uploaded first and the book file replaced last, so text and audio always match.
 
 The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/12).
+
+### Reading pages
+
+The book's language decides what is translated:
+
+| Book is in | Kannada view | English view |
+| --- | --- | --- |
+| Kannada | The book's own words | Translated |
+| English | Translated | The book's own words |
+| Any other language | Translated | Translated |
+
+- **Choosing:** the program suggests a stretch that starts and ends on a full sentence. A person accepts or moves it when checking the plan.
+- **Kannada:** Sarvam Translate, in its formal style and in the woman's own "I". A person can soften the wording.
+- **English:** the machine translation already made for the episode's source sentences.
+- **Checking:** Prism compares each Kannada sentence with the original. The review page shows the doubtful ones first, with an English meaning, beside the page photo.
+- **Approval:** a person approves the Kannada in the second review, and an episode can't be published without it. Nobody checks the English.
+- **Labels:** "Her own words", "Translated from Bengali by machine, checked by a person" for the Kannada, or "Translated from Bengali by machine" for the English. The language named is the book's.
+
+The full decision is in [How reading pages work](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/16).
 
 ### Material for live answers
 
@@ -238,7 +263,7 @@ These support a blind listening test, a next-day recall check and a fact check. 
 - **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
 - **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
-- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
+- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages. Translating reading pages into Kannada adds about ₹9 (₹2 per 1,000 characters), making ₹44–59.
 
 ### Stored data
 
@@ -247,12 +272,14 @@ These support a blind listening test, a next-day recall check and a fact check. 
 | Book file (JSON) | `pages` | Page number, original text, translation where needed |
 | Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
 | Book file (JSON) | `episodes` | Source sentences with translations, moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
+| Book file (JSON) | Reading pages | For each episode: its pages, their Kannada and English text, and links to the page photos |
+| R2 | Page photos | Only the pages used as reading pages |
 | R2 | Audio | Two joined files per episode, a backup of every line's clip, shared recordings, and personal opening clips |
 | D1 | `users` | Random ID, name, date created |
 | D1 | `progress` | User, book, episode, scene reached, when last heard |
 | D1 | `replies` | User, book, episode, which of Ajji's questions, the exact transcribed words, whether already mentioned |
 
-The live book file is kept in R2 and holds only published episodes. The repo is public and keeps the working text: page text, plans, drafts, scores, edits and approvals. Scans, page images and raw Sarvam responses stay on the laptop.
+The live book file is kept in R2 and holds only published episodes. The repo is public and, for books whose rights are confirmed, keeps the working text: page text, plans, drafts, scores, edits and approvals. Scans, page images and raw Sarvam responses stay on the laptop, except the photos of reading pages, which go to R2.
 
 Listeners' voice recordings and questions are never stored. Sarvam must stay set to no retention, because by default it keeps data indefinitely.
 
@@ -295,7 +322,7 @@ The full decision is in [How the listening screen behaves](https://github.com/Ni
 | *India Calling* | [1954](https://en.wikipedia.org/wiki/Cornelia_Sorabji) | [Full text at Lehigh University](https://scalar.lehigh.edu/literature-of-colonial-south-asia/cornelia-sorabji-1866-1954-author-profile) |
 | *Amar Katha* | [1941](https://en.wikipedia.org/wiki/Binodini_Dasi) | [Scan on Wikimedia](<https://de.wikipedia.org/wiki/Datei:আমার_কথা_(প্রথম_খণ্ড)_-_বিনোদিনী_দাসী.pdf>) |
 
-Indian copyright generally lasts for [the author's life plus 60 years](https://copyright.gov.in/Copyright_Act_1957/chapter_v.html), so the original texts appear free to use in India. Use original texts only: modern translations, introductions and notes may still be protected. Other countries' terms differ, and this is not legal advice.
+Indian copyright generally lasts for [the author's life plus 60 years](https://copyright.gov.in/Copyright_Act_1957/chapter_v.html), so the original texts appear free to use in India. Use original texts unless the owner confirms the right to publish a translation: modern translations, introductions and notes may still be protected. Other countries' terms differ, and this is not legal advice.
 
 ## Open
 
