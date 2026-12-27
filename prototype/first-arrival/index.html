@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Three ways a first-time listener arrives, switchable with ?variant=A|B|C.
+     Question: when do we ask the name, say Ajji is an AI, and ask for the mic? See issue #31. -->
+<html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROTOTYPE: first arrival</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Kannada&family=Noto+Sans+Kannada:wght@400;500&display=swap">
+<style>
+:root{--paper:#F6F7F4;--maroon:#7A1F2B;--ink:#1E2440;--ajji:#34406F;--ajjibg:#E4E7EF;--grey:#555B70;--rule:#C5C9D1;--pink:#EBD3D3}
+*{box-sizing:border-box}body{margin:0;background:#D5D7DC;font-family:'Tiro Kannada',serif;color:var(--ink);height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #3B62C4;outline-offset:2px}p,h1{margin:0;font-weight:400}
+.en{font:15px/1.5 'Noto Sans Kannada',sans-serif;color:var(--grey)}
+#wrap{display:flex;gap:28px;justify-content:center;height:calc(100dvh - 52px);padding:10px}
+#phone{width:390px;height:min(844px,100%);background:var(--paper);position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:20px}
+#side{width:290px;font:14px/1.5 system-ui,sans-serif;overflow:auto}#side h2{font-size:15px;margin:14px 0 6px}
+#side button,#side select{display:block;width:100%;background:#fff;border:1px solid #aaa;border-radius:6px;padding:7px 10px;margin:4px 0;font:inherit}
+#side pre{white-space:pre-wrap;background:var(--ink);color:#fff;padding:10px;border-radius:6px;font-size:12px}
+#bar{position:fixed;inset:auto 0 0;height:52px;background:#111;color:#fff;font:14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;z-index:9}
+#bar button{min-width:44px;height:44px;text-align:center;font-size:20px}#bar span{min-width:200px;text-align:center}
+@media(max-width:760px){#wrap{padding:0}#phone{width:100%;height:100%;border-radius:0}#side{display:none}}
+.scr{flex:1;display:flex;flex-direction:column;padding:20px 24px 26px;gap:14px;overflow:auto;min-height:0}
+.mid{align-items:center;text-align:center}.sp{flex:1}
+.big{font-size:27px;line-height:1.5}.h{font-size:24px;line-height:1.45}
+.pill{min-height:60px;border-radius:30px;background:var(--maroon);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;padding:0 24px;width:100%;flex-shrink:0}
+.txt{min-height:48px;color:var(--maroon);font-size:18px;text-align:center;flex-shrink:0}
+.book{display:block;width:100%;border-top:1px solid var(--rule);padding:14px 0}.book b{font-weight:400;font-size:22px;color:var(--maroon);display:block}.book span{font-size:17px;line-height:1.5;display:block}
+.ai{font:500 14px/1.5 'Noto Sans Kannada',sans-serif;color:var(--ajji);background:var(--ajjibg);padding:8px 12px}
+.book .en{font-size:14px}
+.age{font:500 13px 'Noto Sans Kannada',sans-serif!important;color:var(--grey)}
+input{width:100%;min-height:56px;border:1.5px solid var(--ink);background:#fff;font-size:20px;padding:0 14px;border-radius:0}
+.ask{background:var(--maroon);color:var(--paper)}.ask .en{color:var(--pink)}.ask .txt{color:var(--paper)}.ask .pill{background:var(--paper);color:var(--maroon)}
+.own{background:var(--ajjibg)}.own .big{color:var(--ajji)}
+.ring{width:104px;height:104px;border-radius:50%;background:var(--paper);color:var(--maroon);border:8px solid var(--pink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:5}
+.dlg div{background:#fff;color:#111;width:290px;border-radius:14px;padding:18px;font:16px/1.4 system-ui,sans-serif;text-align:center}
+.dlg nav{display:flex;margin-top:14px;gap:8px}.dlg nav button{flex:1;min-height:44px;color:#0A5FD8;text-align:center;border-top:1px solid #ddd}
+</style></head><body>
+<div id="wrap"><main id="phone"></main><aside id="side" lang="en"><b>PROTOTYPE</b>, not the real app. Silent: Ajji's words are only shown. The mic and the phone's permission box are pretend. The three women are examples.
+<h2>How they arrive</h2><select id="entry"><option value="shelf">Opens the app: shelf</option><option value="link">A friend sent an episode's address</option></select>
+<button data-do="reset">Start again</button>
+<h2>State</h2><pre id="state"></pre></aside></div>
+<nav id="bar" lang="en"><button data-do="prev" aria-label="Previous version">←</button><span id="vname"></span><button data-do="next" aria-label="Next version">→</button><button data-do="reset" style="font-size:14px">Restart</button></nav>
+<script src="app.js"></script></body></html>
