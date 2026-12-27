@@ -45,7 +45,7 @@ Ajji's hint of the next episode, which never reveals its **Moment**.
 _Avoid_: Preview, cliffhanger
 
 **Claim**:
-What one **Book line** says, judged as a whole against its **Passages**.
+What one spoken sentence says about the woman, her life or her times, judged as a whole against her book. Every **Book line** makes one, backed by its **Passages**.
 _Avoid_: Fact, reference
 
 **Passage**:
@@ -59,6 +59,14 @@ _Avoid_: Excerpt, extract, chapter
 **Caption**:
 The English version of one spoken sentence of Ajji's, written from the approved Kannada.
 _Avoid_: Subtitle, translation
+
+**Harness version**:
+An episode as published, made with the full process of planning, checking, repair and a person's edits.
+_Avoid_: Good version, final version
+
+**Plain version**:
+The same story written by the same model from one simple prompt in one attempt, with no checks or edits, made only for comparison.
+_Avoid_: Baseline, control, bad version
 
 **Life map**:
 The people, places, timeline and possible **Moments** found in one book, each with its pages.
