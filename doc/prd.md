@@ -98,8 +98,8 @@ Upload page for new books, phone calls, cloned or custom voices, languages other
 - Before a later episode she may mention one thing the listener said in reply to her.
 - The same browser remembers the listener once they give a name or start an episode.
 - A private link does the same on any device. It opens the last book they listened to, at the start of the scene they had reached, with a play button. No email or password is needed.
-- The shelf has a copy icon for the link, with a label only for screen readers. The private code stays in the page address.
-- Whoever opens the link is treated as that listener, and the latest place reached counts. A link that matches nobody opens the shelf, with no message.
+- The shelf has a copy icon for the link, with a label only for screen readers. The private code stays in the page address until they move to another screen.
+- Whoever opens the link is treated as that listener, even if the browser remembered someone else, and the latest place reached counts. A link that matches nobody opens the shelf, with no message.
 
 ## Episodes
 
@@ -280,32 +280,110 @@ The full decision is in [How harness scores and the side-by-side appear](https:/
 
 ## Technical shape
 
-- **Stack:** JavaScript on Cloudflare: Workers, D1 and R2.
+- **Stack:** JavaScript on Cloudflare: Workers, D1 and R2. The app is one page built with Preact and Vite, with types written in comments and checked automatically. The review page uses the same tools.
+- **Playback logic:** what happens next (finish the line, listen, answer, carry on) lives in its own module with no screen code, so it can be tested alone.
 - **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls. The personal opening is voiced beforehand and saved.
 - **Live:** only questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
-- **API key:** a Worker secret when deployed and a git-ignored file locally. It never reaches the browser or the repo.
+- **Audio:** mono MP3 at a constant 64 kbps, about 10 MB per episode, sent from R2 through the Worker. Line clips stay as WAV until they are joined.
+- **API key:** a Worker secret when deployed and a git-ignored `.env` file locally. It never reaches the browser or the repo.
 - **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
 - **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹10 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages. Translating reading pages into Kannada adds about ₹9 (₹2 per 1,000 characters), making ₹44–59.
 
+### Repo layout
+
+One package. The pipeline and the live answers share the same Prism checks and prices.
+
+| Folder | Holds |
+| --- | --- |
+| `app/` | Screens and playback |
+| `worker/` | Live requests |
+| `pipeline/` | Commands and the review page |
+| `shared/` | Book file format, Sarvam client, Prism checks, prices |
+| `books/<book>/` | `settings.json`, `pages/`, `life-map.json`, `episodes.json` (chosen moments) |
+| `books/<book>/episodes/<n>/` | `plan.json`, `script.json`, `reading-pages.json`, `approvals.json`, `drafts/`, `scores/` |
+| `books/spending.jsonl` | Every paid pipeline call |
+| `recordings/` | Scripts of the shared recordings |
+| `work/<book>/` (ignored by git) | Scan, page images, raw Sarvam responses, WAV clips |
+
+The repo is public. Until a book's rights are confirmed, everything except its settings stays in `work/`. `pipeline confirm-rights <book>` then moves it to `books/`.
+
+### Addresses and requests
+
+| Address | Shows |
+| --- | --- |
+| `/` | Shelf |
+| `/<book>/<episode>` | Listening screen |
+| `/<book>/<episode>/pages` | Reading pages, once the episode is finished |
+| `/l/<code>` | Private link: the last book, at the scene reached, with a play button |
+
+| Request | Does |
+| --- | --- |
+| `GET /api/books`, `GET /api/books/<book>` | Shelf and book file |
+| `GET /files/...` | Episode files, audio and page photos, including jumps within audio. It can't reach answer files, clip backups or personal openings |
+| `GET /api/me`, `PUT /api/me` | Name, places and private link; saves a name |
+| `PUT /api/progress` | Saves the place, or that the episode is finished |
+| `GET /api/opening/<book>/<episode>` | Personal opening, if ready |
+| `POST /api/question` | Takes the recording, the place and the previous exchange; returns the lines, captions, passages and voice together |
+| `POST /api/reply` | The same, but saves the words and returns a reaction |
+
+- **Listener:** one long random code is both the listener's ID and the private link. The Worker keeps it in a cookie, because Safari deletes data saved by page scripts after 7 days without a visit. The code is never logged or passed to other sites.
+- **Another question:** the browser holds the previous question and answer; the server stores neither.
+- **Place:** saved at each new scene, on pause and when the page is hidden. Scenes and lines have permanent random IDs. If a saved scene no longer exists, the listener restarts at the beginning of that act, or of the episode if the act is gone too.
+- **Personal opening:** prepared in the background after a name is saved or an episode is finished. Cloudflare allows 30 seconds for this.
+
 ### Stored data
 
-| Where | What | Contents |
-| --- | --- | --- |
-| Book file (JSON) | `pages` | Page number, original text, translation where needed |
-| Book file (JSON) | `life_map` | People, places, timeline, moments with page references |
-| Book file (JSON) | `episodes` | Source sentences with translations, moment, acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times |
-| Book file (JSON) | Reading pages | For each episode: its pages, their Kannada and English text, and links to the page photos |
-| R2 | Page photos | Only the pages used as reading pages |
-| R2 | Audio | Two joined files per episode, a backup of every line's clip, shared recordings, and personal opening clips, and the recordings linked from the results document |
-| D1 | `users` | Random ID, name, date created |
-| D1 | `progress` | User, book, episode, scene reached, when last heard |
-| D1 | `replies` | User, book, episode, which of Ajji's questions, the exact transcribed words, whether already mentioned |
+A published book is a small book file plus two files per episode, so a phone never downloads later episodes and the Worker reads only what a question needs.
 
-The live book file is kept in R2 and holds only published episodes. The repo is public and, for books whose rights are confirmed, keeps the working text: page text, plans, drafts, scores, edits and approvals. Scans, page images and raw Sarvam responses stay on the laptop, except the photos of reading pages, which go to R2.
+| File | Read by | Contents |
+| --- | --- | --- |
+| Book file | App, Worker | Book details and edition, episode names, links to the current episode files |
+| Episode file | App | Acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, teaser or farewell, audio links, line times, reading pages with their Kannada and English text and photo links |
+| Answer file | Worker only | The episode's source sentences with translations, and the life map |
+
+| R2 path | Holds |
+| --- | --- |
+| `live/` | List of books, each book file, list of shared recordings. Replaced last |
+| `public/<book>/<episode>/` | Episode file, two joined MP3s, photos of the reading pages |
+| `public/recordings/`, `public/compare/` | Shared recordings, and the recordings linked from the results document |
+| `private/<book>/<episode>/` | Answer file |
+| `openings/<random id>/` | Personal opening clips |
+| `backup/<book>/<episode>/` | One archive of all line clips per recording run |
+
+Only files in `live/` are ever replaced. Everything else gets a new name each time and old versions are kept, so republishing doesn't cut off someone listening. Uploads use the owner's Cloudflare login, and a listener's code never appears in a file name.
+
+| D1 table | One row per | Contents |
+| --- | --- | --- |
+| `listeners` | Listener | Code, name, date created |
+| `progress` | Listener, book, episode | Current scene, furthest line heard, finished, opening played, last heard |
+| `replies` | Listener, book, episode, Ajji's question | The exact transcribed words, date, whether already mentioned |
+| `openings` | Listener, book, episode | Ready or failed, lines, captions, clip names |
+| `spending` | Day, service | Calls, failures, amount used, estimated rupees |
 
 Listeners' voice recordings and questions are never stored. Sarvam must stay set to no retention, because by default it keeps data indefinitely.
 
 A new reply to the same question replaces the old one. Otherwise, listener data is kept with no expiry and no way for a listener to delete it.
+
+### Deploying
+
+- One live version and one shared preview, each with its own D1 database and R2 bucket, deployed by a command from the laptop.
+- Phones are tested on the preview, because the microphone needs a secure address. The preview is public and its questions spend real credits.
+- `pipeline publish` goes to the preview unless given `--live`.
+- GitHub runs the automatic tests on each pull request and holds no Cloudflare or Sarvam keys.
+
+### Testing
+
+- Automatic tests never call Sarvam. A stand-in returns saved responses and can fake failures such as empty credits and timeouts. Local development uses it too unless it is switched off.
+- **Automatic:** playback logic, line timing, scene cutting, approvals, spending limits, the Worker with a local D1 and R2, and one full listen-and-ask run in a browser. They use two tiny invented books, one in English and one in Kannada.
+- **By hand:** a small paid check of the real services, and a phone checklist covering the locked screen, silent gaps, the switch to the teaser and iPhone recording.
+
+### Logs and spending
+
+- For each Sarvam call the Worker logs the service, time taken, result, amount used and estimated rupees, and adds them to the `spending` table. It never logs names, questions, replies or private codes, and Cloudflare's automatic request logs, which include addresses, are turned off.
+- `pipeline spend` shows pipeline, live and preview spending together against ₹1,000, to compare with Sarvam's usage page.
+- Sarvam answers with code 402 when credits are empty. Only that dims the mic.
+
+The full decision is in [How the app is put together](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/18).
 
 ### Service limits to confirm
 
