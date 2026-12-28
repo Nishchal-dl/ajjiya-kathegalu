@@ -10,12 +10,12 @@
 // A score only flags. Nothing here changes a line.
 //
 // What a check depends on: the word check and the checks of asides and dramatised lines depend on the
-// line and its passages, and the whole-line check also on the lines just before it. So after an edit the
-// next few lines are asked about again too. A person's pass is about the line and its passages alone,
+// line and its passages, and the whole-line check also on the woman's name and on the lines just before
+// it. So after an edit the next few lines are asked about again too. A person's pass is about the line and its passages alone,
 // like an approval, and so is not lost when only the line before it changes.
 import { join } from 'node:path';
 import * as v from 'valibot';
-import { PASS } from '../shared/checks.js';
+import { claimOf, PASS } from '../shared/checks.js';
 import { printOf } from './approvals.js';
 import { readJson, writeJson } from './files.js';
 import { madeFor } from './made-for-lines.js';
@@ -28,8 +28,8 @@ import { actApproval, readChanges } from './script.js';
 /** @typedef {OpenScript['parts'][number]} Part */
 /**
  * `whole` and `words` are for a book line, and `own` for any other: whether it holds no fact of the book.
- * @typedef {{ whole: number | null, words: [word: string, score: number][] | null, own: number | null, before: string | null }} Scores
- *   `before` is a fingerprint of the lines that the whole-line check saw before it.
+ * @typedef {{ whole: number | null, words: [word: string, score: number][] | null, own: number | null, around: string | null }} Scores
+ *   `around` is a fingerprint of what else the whole-line check saw: the lines before it, and whose book it is.
  */
 /** @typedef {'whole' | 'word' | 'own'} Failure */
 /** @typedef {{ place: number, action: number }} SceneScores */
@@ -123,6 +123,9 @@ const doubtfulIn = (words) => {
   return (failed.length ? failed : weakest.slice(0, 1)).map(([word]) => word);
 };
 
+/** @param {{ before: string[], narrator: string }} asked */
+export const aroundOf = ({ before, narrator }) => printOf([before, narrator]);
+
 /** What the check of a scene sees. @param {Part} part */
 export const sceneState = ({ lines }) => ({ scene: lines.map((l) => l.kn) });
 /** What the check of the opening against the ending sees. @param {Part[]} parts */
@@ -151,13 +154,20 @@ export async function checksOf(book, episode, view) {
     readRuns(book, episode),
   ]);
   const verdicts = rechecks.flatMap((r) => r.lines);
+  const narrator = book.settings.woman.kn;
+  /** @param {ScriptLine} line */
+  const passagesIn = ({ sentences }) => sentences.flatMap((id) => view.open.story.sentences.get(id)?.kn ?? []);
   const spoken = view.parts.flatMap((part) => part.lines.map((line) => ({ part, line })));
 
   const lines = spoken.map(({ part, line }, i) => {
-    const before = spoken.slice(Math.max(0, i - BEFORE), i).map((s) => s.line.kn);
+    const before = spoken.slice(Math.max(0, i - BEFORE), i).map((s) => s.line);
+    const passages = passagesIn(line);
+    // As the questions see them, without the ಮಗು that is the listener. A line before this one may be
+    // about a child of its own passages, or of this line's.
+    const asked = { claim: claimOf(line.kn, passages), before: before.map((b) => claimOf(b.kn, [...passagesIn(b), ...passages])), narrator };
     /** @type {Scores | null} */
     const scores = ready.get(line.id) ?? null;
-    const isCurrent = scores !== null && (line.type !== 'book' || scores.before === printOf(before));
+    const isCurrent = scores !== null && (line.type !== 'book' || scores.around === aroundOf(asked));
     const from = printOf(view.contentOf(line));
     // Only the lines before it may have changed since. A doubt stands until it is checked again, so that
     // rewriting one line doesn't keep a person from deciding on the next.
@@ -173,7 +183,9 @@ export async function checksOf(book, episode, view) {
     return {
       line,
       part,
-      before,
+      /** The lines just before it, as they are written. */
+      before: before.map((b) => b.kn),
+      asked,
       from,
       scores,
       /** Whether nothing its scores depend on has changed since, the lines before it included. */

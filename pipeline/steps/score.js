@@ -3,7 +3,7 @@
 import { oneWord, onlyHerOwn, wholeLine } from '../../shared/checks.js';
 import { usageOf } from '../../shared/sarvam.js';
 import { printOf } from '../approvals.js';
-import { checksOf, contrastState, failuresOf, keepRun, saveScenes, sceneState } from '../checks.js';
+import { aroundOf, checksOf, contrastState, failuresOf, keepRun, saveScenes, sceneState } from '../checks.js';
 import { readChoices } from '../choices.js';
 import { fingerprint } from '../files.js';
 import { saveMade } from '../made-for-lines.js';
@@ -100,25 +100,26 @@ export default {
  * @param {(name: string, state: unknown, questions: Record<string, PrismQuestion>) => (found: Map<string, any>) => Record<string, number>} ask
  * @returns {(found: Map<string, any>) => Scores}
  */
-function askAbout({ line: { type, kn, sentences }, before, scores }, cite, ask) {
+function askAbout({ line: { type, kn, sentences }, asked, scores }, cite, ask) {
+  const { claim, before, narrator } = asked;
   if (type !== 'book') {
     const own = ask('own', { line: kn }, { own: type === 'aside' ? onlyHerOwn : onlyImagined });
-    return (found) => ({ whole: null, words: null, own: own(found).own, before: null });
+    return (found) => ({ whole: null, words: null, own: own(found).own, around: null });
   }
   const passages = sentences.map((id) => cite(id).kn);
-  const whole = ask('whole', { before, passages, claim: kn }, { whole: wholeLine });
-  const words = wordsToAsk(kn);
-  const each = scores?.words || !words.length ? null : ask('words', { passages, claim: kn }, Object.fromEntries(words.map((word, i) => [`w${i + 1}`, oneWord(word)])));
+  const whole = ask('whole', { narrator, before, passages, claim }, { whole: wholeLine });
+  const words = wordsToAsk(claim);
+  const each = scores?.words || !words.length ? null : ask('words', { passages, claim }, Object.fromEntries(words.map((word, i) => [`w${i + 1}`, oneWord(word)])));
   return (found) => ({
     whole: whole(found).whole,
     words: scores?.words ?? words.map((word, i) => [word, /** @type {any} */ (each)(found)[`w${i + 1}`]]),
     own: null,
-    before: printOf(before),
+    around: aroundOf(asked),
   });
 }
 
-/** Each word once, exactly as the line has it. A single letter says nothing by itself. @param {string} kn */
-const wordsToAsk = (kn) => [...new Set(kn.match(/[\p{L}\p{M}\p{N}\u200B-\u200D]+/gu) ?? [])].filter((word) => [...word].length > 1);
+/** Each word once, exactly as the line has it, so that it can be marked there. A single letter says nothing by itself. @param {string} claim */
+const wordsToAsk = (claim) => [...new Set(claim.match(/[\p{L}\p{M}\p{N}\u200B-\u200D]+/gu) ?? [])].filter((word) => [...word].length > 1);
 
 /** @param {number} n @param {string} what */
 const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;

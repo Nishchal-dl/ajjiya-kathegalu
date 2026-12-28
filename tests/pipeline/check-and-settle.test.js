@@ -14,7 +14,9 @@ const RECHECK = 'work/life/claude/recheck/1';
 const SMELL = 'ನನಗನ್ಸುತ್ತೆ, ಆಗ ಮಣ್ಣಿನ ವಾಸನೆ ಬರ್ತಿತ್ತೇನೋ.';
 const JOKE = 'ಆ ಊರಲ್ಲಿ ಎಲ್ಲಾರೂ ಹೀಗೇ ಇದ್ರು, ಮಗು.';
 /** Two book lines of scene 1.2, an aside and a dramatised line. */
-const LAWYER = 'ಅವಳು ವಕೀಲಿ ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ.';
+const LAWYER = 'ಅವಳು ವಕೀಲಿ ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ, ಮಗು.';
+/** The page never holds the word for the listener, so Prism doesn't see it. */
+const LAWYER_ASKED = 'ಅವಳು ವಕೀಲಿ ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ.';
 const NIGHT = 'ರಾತ್ರಿ ಪೂರ್ತಿ ಅವಳು ಎದ್ದೇ ಇರ್ತಾಳೆ.';
 
 /** Fewer lines in every scene but 2.3, since each costs two requests. @param {import('./scripting.js').AnswerLine[]} lines */
@@ -113,9 +115,11 @@ describe('checking a script', () => {
     const [first] = linesOf(data, '1.2');
     const at = lines.findIndex((/** @type {any} */ l) => l.id === first.id);
     const page = (await shop.pages('work/life/unconfirmed/pages')).flatMap((p) => p.paragraphs.flatMap((/** @type {any} */ x) => x.sentences.map((/** @type {any} */ s, /** @type {number} */ i) => [`${p.scan}.${i + 1}`, s.kn])));
-    expect(whole.find((s) => s.claim === first.kn)).toEqual({ claim: first.kn, before: lines.slice(at - 3, at).map((/** @type {any} */ l) => l.kn), passages: first.sentences.map((/** @type {string} */ id) => new Map(page).get(id)) });
-    const asks = words.find((j) => j.state.claim === LAWYER);
+    expect(whole.find((s) => s.claim === first.kn)).toEqual({ narrator: 'ಸಾವಂತ್ರಿ ಹಳ್ಳಿಮನೆ', claim: first.kn, before: lines.slice(at - 3, at).map((/** @type {any} */ l) => l.kn), passages: first.sentences.map((/** @type {string} */ id) => new Map(page).get(id)) });
+    const asks = words.find((j) => j.state.claim === LAWYER_ASKED);
     expect(Object.values(asks.questions).map((/** @type {any} */ q) => q.instructions.match(/word "([^"]+)"/)[1])).toEqual(['ಅವಳು', 'ವಕೀಲಿ', 'ಓದೋಕೆ', 'ಹೊರಡ್ತಾಳೆ']);
+    expect(whole.find((s) => s.claim === NIGHT).before).toContain(LAWYER_ASKED);
+    expect(JSON.stringify([whole, words])).not.toContain(LAWYER);
 
     // Nothing is asked, or paid for, twice.
     const { all: before } = asked();
