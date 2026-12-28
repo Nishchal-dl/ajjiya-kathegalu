@@ -232,8 +232,14 @@ test('the screen follows when the phone stops, starts or moves the sound itself'
   await phone('sound.currentTime = 9');
   await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).sound.currentTime)).toBeLessThan(4);
   await expect(line(page)).toContainText(mainLines(first)[2].kn);
-  await phone('sound.currentTime = 0');
-  await expect(line(page)).toContainText(mainLines(first)[0].kn);
+  // The first line is over quickly, so every line that becomes the current one is written down.
+  await phone(`
+    window.shown = [];
+    const look = () => window.shown.push(document.querySelector('[data-testid="line"]')?.textContent ?? '');
+    new MutationObserver(look).observe(document.querySelector('.lines'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] });
+    sound.currentTime = 0;
+  `);
+  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).shown.join('\n'))).toContain(mainLines(first)[0].kn);
 });
 
 test('tapping a page tag while the lines still move does not count as looking back', async ({ page }) => {
