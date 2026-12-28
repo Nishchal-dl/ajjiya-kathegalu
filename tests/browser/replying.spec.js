@@ -50,9 +50,7 @@ test('a reply is heard on the maroon screen, gets a reaction there, and the stor
   const place = await ajji.boundingBox();
 
   await button(page, text.tellAjji).click();
-  const sent = page.waitForRequest('**/api/reply');
   await speak(page);
-  expect((await sent).postDataBuffer()?.toString('utf8')).toMatch(new RegExp(`name="replyTo"\\s+${lines[endOfAct1].id}\\s`));
   await expect(said(page)).toContainText(oneOf('thinking'));
   await expect(screen(page)).toHaveCSS('background-color', MAROON);
 
@@ -72,7 +70,10 @@ test('a question in place of a reply is answered on the maroon screen, and leads
   await page.route('**/api/reply', (route) => route.fulfill({ json: { recording: 'not-in-book', asked: 'ಯಾಕೆ?' } }));
   await toTheWait(page);
   await button(page, text.tellAjji).click();
+  const sent = page.waitForRequest('**/api/reply');
   await speak(page);
+  // Which of her questions they reply to.
+  expect((await sent).postDataBuffer()?.toString('utf8')).toMatch(new RegExp(`name="replyTo"\\s+${lines[endOfAct1].id}\\s`));
   await expect(said(page)).toContainText(oneOf('not-in-book'));
   await expect(screen(page)).toHaveCSS('background-color', MAROON);
   await expect(said(page)).toContainText(oneOf('bridging'));
