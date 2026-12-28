@@ -327,7 +327,7 @@ const RecordingList = v.strictObject({
     'ai-character': versions(3, 4),
     /** Something went wrong: she is sorry and goes on. */
     apology: versions(3, 4),
-    /** A general one, for any reply. */
+    /** A general one, for any reply: also a painful one or a guess, so neither cheerful nor a word on whether it is right. */
     reaction: versions(3, 4),
     /** Bridging lines. */
     bridging: versions(6, 10),

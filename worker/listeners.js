@@ -1,4 +1,4 @@
-// Who is listening, and the places they reached. One random code is the listener's ID and their
+// Who is listening, the places they reached and what they replied. One random code is the listener's ID and their
 // private link. The browser holds it in a cookie that page scripts cannot read.
 //
 // The code must not be logged, put in an error message or sent to another site.
@@ -72,6 +72,24 @@ export async function savePlace(request, env) {
   ).bind(code, place.book, place.episode, place.act, place.scene, place.line, Number(place.finished), now, order);
   await env.DB.batch(known ? [save] : [env.DB.prepare('INSERT INTO listeners (code, created_at) VALUES (?, ?)').bind(code, now), save]);
   return new Response(null, { status: 204, headers: known ? {} : { 'Set-Cookie': cookie(code, request) } });
+}
+
+/**
+ * Saves what a listener replied to one of Ajji's questions, in place of any earlier reply to it.
+ * Somebody not remembered yet becomes a listener, as with a saved place.
+ * @param {Request} request @param {WorkerEnv} env @param {Headers} headers Those of the response.
+ * @param {{ book: string, episode: number, question: string, words: string }} reply `question` is which of the three.
+ */
+export async function saveReply(request, env, headers, { book, episode, question, words }) {
+  const known = await listenerOf(request, env);
+  const code = known ?? newCode();
+  const now = new Date().toISOString();
+  const save = env.DB.prepare(
+    `INSERT INTO replies (listener, book, episode, question, words, replied_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+     ON CONFLICT (listener, book, episode, question) DO UPDATE SET words = excluded.words, replied_at = excluded.replied_at, mentioned = 0`,
+  ).bind(code, book, episode, question, words, now);
+  await env.DB.batch(known ? [save] : [env.DB.prepare('INSERT INTO listeners (code, created_at) VALUES (?, ?)').bind(code, now), save]);
+  if (!known) headers.set('Set-Cookie', cookie(code, request));
 }
 
 /**

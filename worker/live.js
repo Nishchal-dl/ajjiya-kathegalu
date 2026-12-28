@@ -1,7 +1,7 @@
 // What every request shares in which a listener speaks to Ajji: taking the recording, turning it into
 // words, one limit on the time, and counting what it costs.
 //
-// Recordings and words are never stored or logged, and neither are Sarvam's own error texts, which may
+// Recordings are never stored, words only when they are a reply (`replies.js`), and neither is ever logged, and neither are Sarvam's own error texts, which may
 // repeat them. Only numbers are.
 import * as v from 'valibot';
 import { GIVE_UP_AFTER, LARGEST_RECORDING, LONGEST_SPEECH, recordingTypes } from '../shared/live.js';
@@ -66,7 +66,8 @@ export async function formOf(request, shape) {
  * what there is. The app needs to tell apart only used-up credits (402), no time left (504) and any
  * other failure (502).
  * @param {Request} request @param {WorkerEnv} env @param {ExecutionContext} context
- * @param {(sarvam: Sarvam, time: { signal: AbortSignal, decideBy: AbortSignal }) => Promise<import('../shared/live.js').Answered>} work
+ * @param {(sarvam: Sarvam, time: { signal: AbortSignal, decideBy: AbortSignal }, headers: Headers) => Promise<import('../shared/live.js').Answered>} work
+ *   `headers` go with whatever is answered, also when the work fails after adding one.
  */
 export async function answerLive(request, env, context, work) {
   const late = new AbortController();
@@ -82,13 +83,14 @@ export async function answerLive(request, env, context, work) {
     retryWaits: [],
     meter: { after: (call) => context.waitUntil(count(env, call)) },
   });
+  const headers = new Headers({ 'Cache-Control': 'no-store' });
   const status = async () => {
     try {
-      return Response.json(await work(sarvam, { signal, decideBy }), { headers: { 'Cache-Control': 'no-store' } });
+      return Response.json(await work(sarvam, { signal, decideBy }, headers), { headers });
     } catch (error) {
       const kind = error instanceof SarvamError ? error.kind : 'broken';
       if (kind === 'broken') console.error(`A live request broke: ${error instanceof Error ? error.name : 'unknown'}`);
-      return new Response(null, { status: kind === 'no-credits' ? 402 : kind === 'cancelled' ? 504 : 502 });
+      return new Response(null, { status: kind === 'no-credits' ? 402 : kind === 'cancelled' ? 504 : 502, headers });
     } finally {
       clearTimeout(timer);
       clearTimeout(deciding);

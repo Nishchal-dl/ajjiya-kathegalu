@@ -1,4 +1,5 @@
-// Decides what a question is about, and whether the listener can be told the answer yet.
+// Decides what a listener said: what a question is about and whether they can be told the answer yet, and
+// whether what they said after one of Ajji's questions is a reply to it.
 
 /** @typedef {import('./episodes.js').Material} Material */
 /**
@@ -8,6 +9,7 @@
  *
  * `graphic` says that they want to hear how something painful was done or what it looked like, which she
  * won't go into.
+ * @typedef {{ sort: Sort, graphic: boolean }} Sorted
  * @typedef {'answerable' | 'about-ajji' | 'not-sure' | 'not-in-book' | 'coming-later' | 'off-topic' | 'ai-character' | 'not-heard'} Sort
  */
 
@@ -36,6 +38,22 @@ const CUT_OFFS = {
   /** From here on, they want graphic detail. Real questions that did scored 0.90 or more, and others 0.26 or less. */
   graphic: 0.5,
 };
+
+/**
+ * For what is said after one of Ajji's questions. NOT TUNED either: no real reply has been measured yet.
+ * They lean towards taking it for a reply. To a reply she is kind in any case, but a reply that is taken
+ * for a question is lost, and is told that the book doesn't say.
+ */
+const REPLY_CUT_OFFS = {
+  /** From this probability on, it is a reply. */
+  reply: 0.3,
+  /** Then a line must be gentler. */
+  painful: 0.4,
+  /** A hint is enough: all that it changes is that she says a recorded line in place of a written one. */
+  wantsToDie: 0.3,
+};
+/** Said plainly, nobody needs to be asked: wanting to die, suicide, not wanting to live. */
+const WANTS_TO_DIE = /ಆತ್ಮಹತ್ಯೆ|ಸಾಯ(್|)ಬೇಕು|ಸಾಯೋಣ|ಸತ್ತ?(್ಹ?ೋ|ು ?ಹೋ)ಗ(್|)ಬೇಕು|ಬದುಕ(ೋಕೆ|ೋದು|ೋದೇ|ಲು|ು) (ಇಷ್ಟ ?ಇಲ್ಲ|ಇಷ್ಟವಿಲ್ಲ|ಬೇಡ|ಸಾಕ)/u;
 
 /** Said only when there was an exchange before this question. */
 const FOLLOW_UP = ' `previous` is what the listener asked just before, and what she said. It only shows what `question` refers to.';
@@ -66,22 +84,87 @@ const questions = {
   later: { type: 'noul', instructions: 'Do the sentences in `later` answer the `question`, at least in part?' },
 };
 
+/** @type {typeof questions} */
+const replyQuestions = {
+  ...questions,
+  about: {
+    type: 'choice',
+    instructions:
+      'Ajji, a storytelling grandmother in an app, stopped the true story of `woman` to ask the listener `her_question`. `question` is what the listener then said, as a machine heard it. What is it?',
+    criteria: {
+      reply: 'Something they tell Ajji: an answer to `her_question`, a guess about the story, also one said like a question, a feeling, a memory, an opinion, or only yes, no or "I don\'t know"',
+      story: 'A question they want Ajji to answer about the woman, her family, her life, her times or her book',
+      ajji: 'A question about Ajji herself: her name, age, home, family, work, habits or opinions',
+      real: 'A question or doubt whether Ajji is real, alive or human, or is a machine, a recording or an AI',
+      other: 'A question about something else, such as news, weather, homework or general knowledge, or an order to the app',
+      unclear: 'Nothing that can be made out: noise, broken words, or talk that is not meant for Ajji',
+    },
+  },
+  painful: {
+    type: 'noul',
+    instructions: 'Does the listener tell in `question` of something painful in their own life, or in that of somebody close to them?',
+    criteria: {
+      true: 'They tell of a death, loss, illness, violence, abuse, loneliness, fear or despair of their own',
+      false: 'They tell of anything else, or only of what happens to somebody in the story',
+    },
+  },
+  wantsToDie: {
+    type: 'noul',
+    instructions: 'Does the listener say in `question` that they themselves want to die, or to hurt themselves?',
+    criteria: {
+      true: 'They say or hint that they do not want to live, think of suicide or hurt themselves',
+      false: 'They say nothing of the kind about themselves, or speak of somebody in the story',
+    },
+  },
+};
+
 /**
  * One request to Prism. It may see what comes later, because it writes nothing: only the sort leaves here.
  * @param {import('../shared/sarvam.js').Sarvam} sarvam
  * @param {import('./answers.js').Heard & { woman: string, told: Material, later: Material }} asked
- * @param {AbortSignal} signal @returns {Promise<{ sort: Sort, graphic: boolean }>}
+ * @param {AbortSignal} signal @returns {Promise<Sorted>}
  */
-export async function sortQuestion(sarvam, { question, previous, woman, told, later }, signal) {
+export const sortQuestion = async (sarvam, asked, signal) => sortedBy(asked.question, await answersTo(sarvam, questions, asked, signal));
+
+/**
+ * The same for what was said after one of Ajji's questions, also in one request. `sorted` is what it is
+ * as a question.
+ * @param {import('../shared/sarvam.js').Sarvam} sarvam
+ * @param {Parameters<typeof sortQuestion>[1] & { herQuestion: string }} asked
+ * @param {AbortSignal} signal @returns {Promise<{ isReply: boolean, painful: boolean, wantsToDie: boolean, sorted: Sorted }>}
+ */
+export async function sortReply(sarvam, { herQuestion, ...asked }, signal) {
+  const answers = await answersTo(sarvam, replyQuestions, asked, signal, { her_question: herQuestion });
+  const sorted = sortedBy(asked.question, answers);
+  const { about, painful, wantsToDie } = answers;
+  if (about.type !== 'choice' || painful.type !== 'noul' || wantsToDie.type !== 'noul') throw new Error(ANOTHER_WAY);
+  return {
+    isReply: (about.probabilities.reply ?? 0) >= REPLY_CUT_OFFS.reply && sorted.sort !== 'ai-character' && sorted.sort !== 'not-heard',
+    painful: painful.noul >= REPLY_CUT_OFFS.painful,
+    wantsToDie: wantsToDie.noul >= REPLY_CUT_OFFS.wantsToDie || WANTS_TO_DIE.test(asked.question.normalize('NFC').replace(/[\u200b-\u200d]/g, '')),
+    sorted,
+  };
+}
+
+const ANOTHER_WAY = 'Prism answered in another way';
+
+/**
+ * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {typeof questions} wanted
+ * @param {Parameters<typeof sortQuestion>[1]} asked @param {AbortSignal} signal @param {Record<string, string>} [more] For the state.
+ */
+function answersTo(sarvam, wanted, { question, previous, woman, told, later }, signal, more) {
   const wordsOf = (/** @type {Material} */ { sentences, lifeMap }) => [...sentences, ...lifeMap].map(({ kn }) => kn);
-  const answers = await sarvam.prism({
-    state: { question, ...(previous && { previous }), woman, told: wordsOf(told), later: wordsOf(later) },
-    questions: previous ? Object.fromEntries(Object.entries(questions).map(([id, one]) => [id, { ...one, instructions: one.instructions + FOLLOW_UP }])) : questions,
+  return sarvam.prism({
+    state: { ...more, question, ...(previous && { previous }), woman, told: wordsOf(told), later: wordsOf(later) },
+    questions: previous ? Object.fromEntries(Object.entries(wanted).map(([id, one]) => [id, { ...one, instructions: one.instructions + FOLLOW_UP }])) : wanted,
     signal,
   });
-  const { about, graphic } = answers;
-  if (about.type !== 'choice' || graphic.type !== 'noul' || answers.told.type !== 'noul' || answers.later.type !== 'noul') throw new Error('Prism answered in another way');
-  return { sort: sortOf(question, about, answers.told.noul, answers.later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
+}
+
+/** @param {string} question @param {Awaited<ReturnType<typeof answersTo>>} answers @returns {Sorted} */
+function sortedBy(question, { about, graphic, told, later }) {
+  if (about.type !== 'choice' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul') throw new Error(ANOTHER_WAY);
+  return { sort: sortOf(question, about, told.noul, later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
 }
 
 /** "You" and "your", which only Ajji can be. */

@@ -1,7 +1,7 @@
 // Answers about Ajji herself. Her life is fiction, and `shared/ajji.js` holds all there is to know of it.
 import { AJJI, namesHerFather } from '../shared/ajji.js';
 import { PASS } from '../shared/checks.js';
-import { instructionsFor } from './answers.js';
+import { answersQuestions, instructionsFor } from './answers.js';
 
 const instructions = instructionsFor(
   'A listener has interrupted your story to ask about you, and you answer the question.',
@@ -21,6 +21,7 @@ ${AJJI.lines.slice(0, 2).map(({ kn }) => kn).join('\n')}`,
 /** @type {import('./answers.js').Source} */
 export const fromHerProfile = {
   type: 'aside',
+  ...answersQuestions('aside'),
   instructions,
   material: `FACTS ABOUT YOU (number | fact):\n${AJJI.facts.map((fact, i) => `${i + 1} | ${fact}`).join('\n')}`,
   name: AJJI.name,

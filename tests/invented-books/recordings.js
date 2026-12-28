@@ -48,9 +48,9 @@ export const recordings = {
     ['ತಪ್ಪು ತಿಳ್ಕೋಬೇಡ ಮಗು, ಈಗ ಉತ್ತರ ಹೇಳೋಕೆ ಆಗ್ಲಿಲ್ಲ. ಕಥೆ ಕೇಳು.', "Don't take it badly, child, I couldn't answer now. Listen to the story."],
   ],
   reaction: [
-    ['ಹೌದಾ ಮಗು! ಹೇಳಿದ್ದು ಒಳ್ಳೇದಾಯ್ತು.', "Is that so, child! I'm glad you told me."],
-    ['ಹಾಗಾ! ಸರಿ, ಸರಿ.', 'Is it like that! Right, right.'],
-    ['ನಿನ್ನ ಮಾತು ಕೇಳೋಕೆ ಖುಷಿ ಆಗುತ್ತೆ ಮಗು.', 'It makes me happy to hear you talk, child.'],
+    ['ಕೇಳಿಸ್ಕೊಂಡೆ ಮಗು.', 'I heard you, child.'],
+    ['ಹೇಳಿದ್ದು ಒಳ್ಳೇದಾಯ್ತು ಮಗು.', 'It is good that you told me, child.'],
+    ['ನಿನ್ನ ಮಾತು ನನ್ನ ಮನಸ್ಸಲ್ಲಿ ಇರುತ್ತೆ.', 'I will keep your words in my heart.'],
   ],
   bridging: [
     ['ಸರಿ, ಎಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೆ? ಹಾಂ…', 'Right, where did I stop? Ah yes…'],
