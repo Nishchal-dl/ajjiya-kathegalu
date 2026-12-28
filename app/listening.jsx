@@ -9,7 +9,7 @@ import { loadEpisode, loadRecordings, useLoaded } from './load.js';
 import { createLockScreen } from './lock-screen.js';
 import { ConnectionDropped, KasutiBorder, Waiting } from './parts.jsx';
 import { PassageSheet } from './passage.jsx';
-import { canGoForward, currentLine, isSpeaking, isTheirTurn, openEnded, openEpisode, placeOf, progress, reachedPlace, saidNow, shownLines, step } from './playback.js';
+import { canGoForward, currentLine, isSpeaking, isTheirTurn, openedLine, openEnded, openEpisode, placeOf, progress, reachedPlace, saidNow, shownLines, step } from './playback.js';
 import { createPlayer } from './player.js';
 import { createQuestions } from './questions.js';
 import { createSounds, lastTurns, rememberTurns } from './recordings.js';
@@ -48,7 +48,7 @@ function Episode({ story }) {
     if (event.type !== 'pause' && event.type !== 'openPassage') setFollowing(true);
     send(event);
   };
-  const open = state.passage && state.cues[state.passage.place].line;
+  const open = openedLine(state);
   return (
     <main ref={screen} class={`listening ${ground}`}>
       <KasutiBorder />
@@ -59,15 +59,15 @@ function Episode({ story }) {
       ) : (
         <>
           {state.talk ? (
-            <Talking state={state} captions={captions} />
+            <Talking state={state} captions={captions} send={send} />
           ) : (
             <Lines lines={shownLines(state)} captions={captions} following={following} onFollow={setFollowing} send={ask} />
           )}
           {state.mode === 'ready' ? <Start note={story.episode.contentNote} send={ask} /> : <Controls state={state} send={ask} />}
         </>
       )}
-      {open?.type === 'book' && (
-        <PassageSheet line={open} edition={story.book.edition} onClose={() => send({ type: 'closePassage' })} />
+      {open && (
+        <PassageSheet passages={open.passages} edition={story.book.edition} onClose={() => send({ type: 'closePassage' })} />
       )}
     </main>
   );

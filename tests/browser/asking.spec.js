@@ -83,7 +83,7 @@ test('a question is heard, answered with a recording, and followed by the story'
   expect((await sent).headers()['content-type']).toMatch('multipart/form-data');
   expect(await phone(page)).toMatchObject({ open: 0, silent: false });
 
-  // This one goes through the Worker to the stand-in: the book has an answer, and nobody writes it yet.
+  // This one goes through the Worker to the stand-in: the book has an answer, but the stand-in's usual words are no line of one.
   await expect(said(page)).toContainText(oneOf('not-sure'), { timeout: GIVE_UP_AFTER * 1000 });
   await expect(said(page).locator('.caption')).toHaveText(new RegExp(recordings['not-sure'].map(([, en]) => en).join('|')));
   expect(await ajji.boundingBox()).toEqual(place);

@@ -1,6 +1,6 @@
 // Carries out what the playback module asks when the listener talks with her: records them, sends it to
-// the Worker and reports back what she answers. Nothing they say is kept.
-import { recordingTypes } from '../shared/live.js';
+// the Worker and reports back what she answers. Nothing they say is stored.
+import { LONGEST_PREVIOUS, recordingTypes } from '../shared/live.js';
 import { NoMicrophone, record } from './microphone.js';
 
 /** @typedef {import('./playback.js').PlaybackEvent} PlaybackEvent */
@@ -36,8 +36,8 @@ export function createQuestions({ book, episode, send }) {
     }
   }
 
-  /** @param {number} question @param {string} line */
-  async function ask(question, line) {
+  /** @param {Extract<TalkAction, { type: 'send' }>} action */
+  async function ask({ question, line, previous }) {
     const { signal } = current;
     /** @type {News | null} */
     let news;
@@ -48,6 +48,10 @@ export function createQuestions({ book, episode, send }) {
       form.append('book', book);
       form.append('episode', String(episode));
       form.append('line', line);
+      if (previous) {
+        form.append('previousQuestion', previous.question.slice(0, LONGEST_PREVIOUS.question));
+        form.append('previousAnswer', previous.answer.slice(0, LONGEST_PREVIOUS.answer));
+      }
       form.append('seconds', seconds.toFixed(2));
       form.append('recording', sound, `question.${recordingTypes.find(({ type }) => sound.type.startsWith(type))?.extension ?? 'bin'}`);
       news = await newsIn(await fetch('/api/question', { method: 'POST', body: form, signal }), question);
@@ -61,7 +65,7 @@ export function createQuestions({ book, episode, send }) {
     /** @param {TalkAction} action */
     do(action) {
       if (action.type === 'listen') void listen(action.question);
-      else if (action.type === 'send') void ask(action.question, action.line);
+      else if (action.type === 'send') void ask(action);
       else drop();
     },
     close: drop,

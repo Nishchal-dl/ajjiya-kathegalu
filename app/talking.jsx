@@ -8,19 +8,25 @@ import { text } from './text.js';
 /** @typedef {(event: import('./playback.js').PlaybackEvent) => void} Send */
 /** @typedef {import('../shared/published.js').Both} Words */
 
-/** @param {{ state: State, captions: boolean }} props */
-export function Talking({ state, captions }) {
+/** @param {{ state: State, captions: boolean, send: Send }} props */
+export function Talking({ state, captions, send }) {
   const said = saidNow(state)?.line;
   if (said) {
+    const pages = said.type === 'book' ? [...new Set(said.passages.map((p) => p.page))] : [];
     return (
       <section class="stage talking">
         <div class={said.type === 'book' ? 'line' : 'line ajjis-words'} aria-current="true" data-testid="said">
           {said.type === 'aside' && <p class="small">{text.ajjisWords.kn}</p>}
           <p class="kannada">{said.kn}</p>
-          {captions && (
+          {captions && said.en && (
             <p class="caption" lang="en">
               {said.en}
             </p>
+          )}
+          {said.type === 'book' && (
+            <button class="page-tag" onClick={() => send({ type: 'openSaidPassage' })}>
+              <span>{text.seeInBook(pages).kn}</span>
+            </button>
           )}
         </div>
       </section>

@@ -52,12 +52,14 @@ const RETRY_WAIT = 10;
  * @property {number} seconds
  */
 /** @typedef {'refused' | 'missing'} NoMicrophone `missing`: this phone or browser has nothing to record with. */
+/** @typedef {{ question: string, answer: string }} Exchange What the listener asked, and what she said to it. */
 /**
  * @typedef {object} Talk
  * @property {number} question Its number.
  * @property {boolean} again Whether this is the one retry.
  * @property {boolean} hearing While listening: whether the microphone is open. Before that the phone may be asking.
  * @property {NoMicrophone | null} noMicrophone Why nothing can be recorded.
+ * @property {Exchange} [previous] The last question she answered in this talk, for the next one to refer to.
  * @property {News | null} news What came back while she was still saying that she is thinking.
  * @property {Said[]} lines What she says now, in order.
  * @property {number} at Position of the current one in `lines`.
@@ -78,8 +80,8 @@ const RETRY_WAIT = 10;
  * @property {readonly Cue[]} cues Every line of the episode in order, across both recordings.
  * @property {number} at Position of the current line in `cues`.
  * @property {number} heard Position of the furthest line heard. Going back never lowers it.
- * @property {{ place: number, restart: boolean } | null} passage The line whose passages are open, and
- *   whether closing them restarts the current line.
+ * @property {{ place: number | null, restart: boolean } | null} passage The line whose passages are open, or
+ *   null for what she says in a talk, and whether closing them restarts the current line.
  * @property {Record<AudioName, number>} seconds How long each recording is.
  * @property {boolean} between Whether she is silent between two lines: the current one is over.
  * @property {Recordings | null} recordings Without them she can't talk, so there is nothing to ask.
@@ -107,6 +109,7 @@ const RETRY_WAIT = 10;
  *   | { type: 'previousLine' }
  *   | { type: 'nextLine' }
  *   | { type: 'openPassage', place: number }
+ *   | { type: 'openSaidPassage' }
  *   | { type: 'closePassage' }
  *   | { type: 'mic' }
  *   | { type: 'hearing', question: number }
@@ -125,11 +128,12 @@ const RETRY_WAIT = 10;
  *   | { type: 'stop' }
  *   | { type: 'say', said: Said }
  *   | { type: 'listen', question: number }
- *   | { type: 'send', question: number, line: string }
+ *   | { type: 'send', question: number, line: string, previous?: Exchange }
  *   | { type: 'drop' }
  *   | { type: 'wait', seconds: number }} Action
  *   A `wait` leaves the sound alone. Any later action cancels it. `listen` opens the microphone, which
- *   may make the phone ask. `send` closes it and sends what was recorded, with the furthest line heard.
+ *   may make the phone ask. `send` closes it and sends what was recorded, with the furthest line heard
+ *   and the question before it in the same talk.
  *   `drop` closes it, throws the recording away and gives up on anything sent.
  */
 /** @typedef {{ state: State, actions: Action[] }} Step */
@@ -185,6 +189,13 @@ export const currentLine = (state) => state.cues[state.at].line;
 
 /** What she says, or said last, instead of the story. @param {State} state */
 export const saidNow = ({ talk }) => talk?.lines[talk.at] ?? null;
+
+/** The line whose passages are open. @param {State} state */
+export function openedLine(state) {
+  const { cues, passage } = state;
+  const line = passage && (passage.place === null ? saidNow(state)?.line : cues[passage.place].line);
+  return line?.type === 'book' ? line : null;
+}
 
 /** Whether her voice is what is heard now. @param {State} state */
 export const isSpeaking = ({ mode, talk }) => mode === 'playing' || mode === 'finishing' || ((mode === 'thinking' || mode === 'answering') && Boolean(talk?.speaking));
@@ -246,7 +257,10 @@ const lookingBack = {
     if (!['playing', 'finishing', 'waiting'].includes(state.mode)) return stay({ ...state, passage: { place, restart: false } });
     return { state: { ...state, mode: 'paused', passage: { place, restart: true } }, actions: [{ type: 'stop' }] };
   },
-  closePassage: (state) => (state.passage?.restart ? playLine(state, state.at) : stay({ ...state, passage: null })),
+  closePassage(state) {
+    if (!state.passage?.restart) return stay({ ...state, passage: null });
+    return state.talk ? sayLine({ ...state, mode: 'answering' }, state.talk.at) : playLine(state, state.at);
+  },
 };
 
 /** What the recording and the phone do by themselves while it plays, silence included. @type {Handlers} */
@@ -374,6 +388,7 @@ const rules = {
     // Paused, she keeps her answer and says this line of it again.
     pause: (state) => (state.talk?.speaking ? { state: { ...state, mode: 'paused' }, actions: [{ type: 'stop' }] } : leaveQuestion(state)),
     mic: (state) => (canAsk(state) ? listen(state, state.talk?.then === 'retry') : stay(state)),
+    openSaidPassage: (state) => (saidNow(state)?.line.type === 'book' ? { state: { ...state, mode: 'paused', passage: { place: null, restart: true } }, actions: [{ type: 'stop' }] } : stay(state)),
     said(state) {
       const { talk } = state;
       if (!talk) return stay(state);
@@ -396,6 +411,7 @@ const rules = {
   },
   paused: {
     ...lookingBack,
+    openSaidPassage: (state) => (saidNow(state)?.line.type === 'book' ? stay({ ...state, passage: { place: null, restart: false } }) : stay(state)),
     play: (state) => (state.talk ? sayLine({ ...state, mode: 'answering' }, state.talk.at) : playLine(state, state.at)),
     carryOn: (state) => (state.talk ? carryOn(state) : stay(state)),
   },
@@ -418,7 +434,7 @@ const alsoDrop = ({ state, actions }) => ({ state, actions: [{ type: 'drop' }, .
 function listen(state, again = false) {
   const question = state.questions + 1;
   /** @type {Talk} */
-  const talk = { question, again, hearing: false, noMicrophone: null, news: null, lines: [], at: 0, speaking: false, then: 'story' };
+  const talk = { question, again, hearing: false, noMicrophone: null, news: null, lines: [], at: 0, speaking: false, then: 'story', previous: state.talk?.previous };
   return { state: { ...state, mode: 'listening', questions: question, talk }, actions: [{ type: 'stop' }, { type: 'listen', question }] };
 }
 
@@ -428,7 +444,7 @@ function think(state) {
   return {
     state: thinking,
     actions: [
-      { type: 'send', question: state.questions, line: state.cues[state.heard].line.id },
+      { type: 'send', question: state.questions, line: state.cues[state.heard].line.id, previous: state.talk?.previous },
       ...actions,
       { type: 'wait', seconds: GIVE_UP_AFTER },
     ],
@@ -441,8 +457,12 @@ function answer(state, news) {
   if (news.type === 'failed' || ('recording' in news.answer && news.answer.recording === 'not-heard')) {
     return state.talk.again ? say(state, 'apology', 'story') : say(state, 'not-heard', 'retry');
   }
-  if ('recording' in news.answer) return say(state, news.answer.recording, 'bridge');
-  return say(state, news.answer.lines.map(({ line, mp3, seconds }) => ({ line, sound: { mp3 }, seconds })), 'bridge');
+  const { asked } = news.answer;
+  const what = 'recording' in news.answer ? news.answer.recording : news.answer.lines.map(({ line, mp3, seconds }) => ({ line, sound: { mp3 }, seconds }));
+  const { state: answering, actions } = say(state, what, 'bridge');
+  const talk = /** @type {Talk} */ (answering.talk);
+  const previous = asked ? { question: asked, answer: talk.lines.map(({ line }) => line.kn).join(' ') } : talk.previous;
+  return { state: { ...answering, talk: { ...talk, previous } }, actions };
 }
 
 /**

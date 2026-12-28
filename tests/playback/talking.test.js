@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { canAsk, currentLine, isSpeaking, isTheirTurn, openEpisode, placeOf, reachedPlace, saidNow, step } from '../../app/playback.js';
+import { canAsk, currentLine, isSpeaking, isTheirTurn, openEpisode, openedLine, placeOf, reachedPlace, saidNow, step } from '../../app/playback.js';
 import { episode } from './small-episode.js';
 
 /** @typedef {import('../../app/playback.js').PlaybackEvent} PlaybackEvent */
@@ -269,7 +269,7 @@ describe('thinking', () => {
 describe('answering', () => {
   const answering = [...thinking, said, answered('coming-later')];
   /** @type {import('../../shared/live.js').VoicedLine[]} */
-  const lines = ['b1', 'b2'].map((kn) => ({ line: { type: 'book', kn, en: kn, passages: [{ page: 1, scan: 7, kn, en: kn, editionNote: null }] }, mp3: `sound of ${kn}`, seconds: 2 }));
+  const lines = ['b1', 'b2'].map((kn) => ({ line: { type: 'book', kn, en: kn, passages: [{ page: 1, scan: 7, kn, en: kn, editionNote: null, unchecked: true }] }, mp3: `sound of ${kn}`, seconds: 2 }));
 
   test('a bridging line leads back to the next line', () => {
     const bridge = after(...answering, said);
@@ -282,6 +282,51 @@ describe('answering', () => {
     expect(first).toMatchObject({ says: 'b1', actions: [{ type: 'say', said: { line: lines[0].line, sound: { mp3: 'sound of b1' } } }] });
     expect(send(first.state, [said])).toMatchObject({ mode: 'answering', says: 'b2' });
     expect(send(first.state, [said, said])).toMatchObject({ mode: 'answering', says: 'bridging 1' });
+  });
+
+  /** She says the first of the two written lines. */
+  const written = [...thinking, said, /** @type {const} */ ({ type: 'answered', question: 1, answer: { lines, asked: 'why?' } })];
+  const openSaid = /** @type {const} */ ({ type: 'openSaidPassage' });
+  const closePassage = /** @type {const} */ ({ type: 'closePassage' });
+
+  test('the page tag of a written line stops her, and closing the passage says that line again', () => {
+    const opened = after(...written, said, openSaid);
+    expect(opened).toMatchObject({ mode: 'paused', says: 'b2', actions: [{ type: 'stop' }] });
+    expect(openedLine(opened.state)).toEqual(lines[1].line);
+    const closed = send(opened.state, [closePassage]);
+    expect(closed).toMatchObject({ mode: 'answering', says: 'b2', actions: [{ type: 'say', said: { line: { kn: 'b2' } } }] });
+    expect(openedLine(closed.state)).toBe(null);
+    expect(send(closed.state, [said])).toMatchObject({ says: 'bridging 1' });
+    // Play on the lock screen closes it too.
+    expect(openedLine(send(opened.state, [play]).state)).toBe(null);
+  });
+
+  test('a passage opened while the answer is paused leaves it paused', () => {
+    const opened = after(...written, pause, openSaid);
+    expect(openedLine(opened.state)).toEqual(lines[0].line);
+    expect(send(opened.state, [closePassage])).toMatchObject({ mode: 'paused', says: 'b1', actions: [] });
+  });
+
+  test('her own words have no passage to open', () => {
+    for (const events of [answering, [...answering, pause]]) {
+      const { state } = after(...events, openSaid);
+      expect(openedLine(state)).toBe(null);
+      expect(state.mode).toBe(after(...events).mode);
+    }
+  });
+
+  test('"another question" is sent with the one before it and what she said, until the story goes on', () => {
+    expect(after(...thinking).actions[0]).toEqual({ type: 'send', question: 1, line: 'o2' });
+    const next = send(after(...written).state, [mic, hearing(2), mic]);
+    expect(next.actions[0]).toEqual({ type: 'send', question: 2, line: 'o2', previous: { question: 'why?', answer: 'b1 b2' } });
+    // A question she couldn't hear was not the one before.
+    const again = send(next.state, [said, answered('not-heard', 2), mic, hearing(3), mic]);
+    expect(again.actions[0]).toMatchObject({ type: 'send', question: 3, previous: { question: 'why?' } });
+    // Also during the bridging line, and after a shared recording.
+    const recorded = send(again.state, [said, { type: 'answered', question: 3, answer: { recording: 'off-topic', asked: 'and rain?' } }, said, mic, hearing(4), mic]);
+    expect(recorded.actions[0]).toMatchObject({ question: 4, previous: { question: 'and rain?', answer: 'off-topic 1' } });
+    const later = send(after(...written).state, [carryOn, clock(4.5), mic, clock(5), hearing(2), mic]);
+    expect(later.actions[0]).toEqual({ type: 'send', question: 2, line: 'a1' });
   });
 
   test('no shared recording is said twice in a row, also not in the next episode', () => {

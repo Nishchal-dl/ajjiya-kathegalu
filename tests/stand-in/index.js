@@ -198,7 +198,7 @@ class Room {
 
     prism({ json }, value = {}) {
       const answers = Object.fromEntries(
-        Object.entries(json.questions).map(([id, question]) => [id, prismAnswer(/** @type {any} */ (question), value[id])]),
+        Object.entries(json.questions).map(([id, question]) => [id, prismAnswer(/** @type {any} */ (question), value[id] ?? USUAL[id])]),
       );
       return ok({ model: json.model, answers, usage: { input_tokens: tokens(JSON.stringify(json)), output_tokens: 0 } });
     },
@@ -346,11 +346,20 @@ function pageCounts({ pages }) {
   return { pages_total: pages.length, pages_processed: pages.length, pages_succeeded: good, pages_failed: pages.length - good };
 }
 
+/** A noul is high unless something is wrong, but few questions ask for graphic detail. @type {Record<string, number>} */
+const USUAL = { graphic: 0.03 };
+
 /** @param {{ type: string, criteria?: any }} question @param {any} wanted */
 function prismAnswer({ type, criteria }, wanted) {
   if (type === 'noul') return { type, noul: wanted ?? 0.97 };
   if (type === 'choice') {
     const options = Object.keys(criteria);
+    // All the probabilities, for an answer that isn't clear.
+    if (typeof wanted === 'object' && wanted) {
+      const probabilities = Object.fromEntries(options.map((o) => [o, wanted[o] ?? 0.01]));
+      const choice = options.reduce((a, b) => (probabilities[b] > probabilities[a] ? b : a));
+      return { type, choice, confidence: probabilities[choice], probabilities };
+    }
     const choice = wanted ?? options[0];
     const rest = 0.02 / Math.max(1, options.length - 1);
     return { type, choice, confidence: 0.96, probabilities: Object.fromEntries(options.map((o) => [o, o === choice ? 0.98 : rest])) };

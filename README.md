@@ -19,7 +19,7 @@ npm run test:playback             # or one of: typecheck, test:worker, test:pipe
 | Folder | Holds |
 | --- | --- |
 | `app/` | Screens and playback. All Kannada interface text is in `app/text.js` |
-| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, and the database tables in `worker/migrations/` |
+| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, how answers are written and checked in `worker/answers.js`, and the database tables in `worker/migrations/` |
 | `pipeline/` | Making episodes. Its steps are listed in `pipeline/steps.js`, and the review page's screens in `pipeline/review/screens.js` |
 | `shared/` | The published file formats and their one check, the Sarvam client, and Sarvam's prices and limits |
 | `tests/invented-books/` | Made-up books for local use and tests |
@@ -90,7 +90,7 @@ node pipeline review                  # the same page, for every book
   - **v4 Flash:** used, without tags, only when Sarvam says that v4 Pro itself is not available. If Pro is only busy or down, the command stops, and `--flash` is your own choice. `recording.json` says which model voiced each line.
   - **Pauses:** 0.4 seconds after a line, 1 after a scene, and 10 after each of the two questions inside the episode. You can change any on the listening page, which costs nothing.
   - **Kept:** every clip in `work/<book>/clips/<n>/`, and every joined recording in `work/<book>/recordings/<n>/<run>/`, with a `recording.json` that lists its clips and the time of each line. Your approval is for exactly those two MP3s.
-- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it.
+- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it. It is built into the Worker, so the live answers use a new word only after the next deploy.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 
 - A paid step shows its estimate and waits for `yes`, or takes `--yes`. It stops before ₹60 for an episode or ₹700 in all. Every paid request is in `books/spending.jsonl`.
