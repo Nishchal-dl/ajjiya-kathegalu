@@ -6,6 +6,9 @@ import { fileUrl } from '../shared/published.js';
 /** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
 /** @template T @typedef {{ status: 'loading' | 'missing' | 'failed' } | { status: 'ready', value: T }} Loaded */
 
+/** Null when none are published yet. @returns {Promise<import('../shared/published.js').RecordingList['recordings'] | null>} */
+export const loadRecordings = async () => (await getJson('/api/recordings'))?.recordings ?? null;
+
 /** @returns {Promise<BookForApp[] | null>} */
 export const loadShelf = async () => (await getJson('/api/books'))?.books ?? null;
 

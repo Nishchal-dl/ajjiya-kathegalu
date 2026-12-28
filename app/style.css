@@ -151,6 +151,11 @@ h2 {
   color: var(--cotton);
 }
 
+.your-turn .controls .quiet,
+.your-turn .more {
+  color: var(--cotton);
+}
+
 .your-turn :is(.small, .caption, .page-tag, .captions-mark),
 .your-turn .line.ajjis-words :is(.small, .caption) {
   border-color: var(--on-maroon);
@@ -409,16 +414,86 @@ button.kannada {
 /* The same height in every state, so that the lines above never move. */
 .controls {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+  height: 168px;
+  padding: 0 24px;
+}
+
+/* The buttons for the story's lines, or the way back to the story. */
+.moves {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 28px;
-  flex-shrink: 0;
-  height: 100px;
-  padding: 0 24px;
+  width: 100%;
+  min-height: 64px;
 }
 
 .controls .button {
   gap: 12px;
+}
+
+/* Never lower for lack of room. In a row, a button gives way to the ones beside it. */
+.controls > .button {
+  flex-shrink: 0;
+}
+
+.controls .button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* As high as the button that is missing. */
+.no-button {
+  flex-shrink: 0;
+  height: 60px;
+}
+
+/* She heard the tap and is ending her line. */
+.button.finishing {
+  border: 2px solid var(--maroon);
+  background: var(--cotton);
+  color: var(--maroon);
+  line-height: 1.2;
+}
+
+.button.finishing .small {
+  display: block;
+  color: inherit;
+}
+
+/* Dimmed, but its note must still be read. */
+.controls .button.no-credits {
+  justify-content: flex-start;
+  background: var(--rule);
+  color: var(--ink);
+  font: 16px/1.4 var(--small);
+  text-align: left;
+  opacity: 1;
+}
+
+.no-credits .icon {
+  opacity: 0.45;
+}
+
+/* What is said in a talk, in the middle of the space the lines leave. */
+.talking {
+  display: flex;
+  padding: 0 24px;
+  overflow-y: auto;
+}
+
+.talking .line {
+  width: 100%;
+  margin: auto 0;
+}
+
+.talking .more {
+  font-size: 20px;
 }
 
 .round {
@@ -539,7 +614,8 @@ button.kannada {
   }
 
   .controls {
-    height: 80px;
+    gap: 8px;
+    height: 140px;
   }
 }
 

@@ -6,6 +6,7 @@ import { FORMAT, liveKeys, published } from '../../shared/published.js';
 import galigudda from './galigudda.js';
 import holeyaDari from './holeya-dari.js';
 import { photoOf } from './photo.js';
+import { recordings } from './recordings.js';
 
 /** @typedef {import('./parts.js').InventedBook} InventedBook */
 /** @typedef {import('./parts.js').InventedEpisode} InventedEpisode */
@@ -18,7 +19,7 @@ const PAUSE = { line: 0.1, scene: 0.2, question: 1 };
 
 export const inventedBooks = [holeyaDari, galigudda];
 
-/** Every file of the shelf, in the order to upload: the live files last. @param {InventedBook[]} [books] */
+/** Every file of the shelf and the shared recordings, in the order to upload: the live files last. @param {InventedBook[]} [books] */
 export async function publishedFiles(books = inventedBooks) {
   /** @type {PublishedFile[]} */
   const files = [];
@@ -57,6 +58,23 @@ export async function publishedFiles(books = inventedBooks) {
     }
     live.push(json(liveKeys.book(details.book), JSON.stringify(published('book', { format: FORMAT, ...details, episodes: links }))));
   }
+  // Shorter than real ones. The versions of a kind differ, and the kinds share their sounds.
+  /** @type {ReturnType<typeof joinClips>[]} */
+  const sounds = [];
+  const list = Object.fromEntries(
+    await Promise.all(
+      Object.entries(recordings).map(async ([kind, versions]) => {
+        const recorded = versions.map(async ([kn, en], i) => {
+          const { mp3, seconds } = (sounds[i] ??= joinClips([{ line: '', samples: tone(180 + i * 15, 0.4), pause: 0 }], RATE));
+          const file = await named(`public/recordings/${kind}-${i + 1}`, 'mp3', mp3);
+          files.push({ key: file, body: mp3, contentType: 'audio/mpeg' });
+          return { kn, en, file, seconds };
+        });
+        return [kind, await Promise.all(recorded)];
+      }),
+    ),
+  );
+  live.push(json(liveKeys.recordings, JSON.stringify(published('recordings', { format: FORMAT, recordings: list }))));
   live.push(json(liveKeys.books, JSON.stringify(published('books', { format: FORMAT, books: books.map((b) => b.book) }))));
   return [...files, ...live];
 }

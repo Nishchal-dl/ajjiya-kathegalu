@@ -5,18 +5,21 @@ import { ContentNote } from './content-note.jsx';
 import { BackIcon, ForwardIcon, PauseIcon, PlayIcon } from './icons.jsx';
 import { LastScreen } from './last-screen.jsx';
 import { Lines } from './lines.jsx';
-import { loadEpisode, useLoaded } from './load.js';
+import { loadEpisode, loadRecordings, useLoaded } from './load.js';
 import { createLockScreen } from './lock-screen.js';
 import { ConnectionDropped, KasutiBorder, Waiting } from './parts.jsx';
 import { PassageSheet } from './passage.jsx';
-import { canGoForward, currentLine, openEnded, openEpisode, placeOf, progress, reachedPlace, shownLines, step } from './playback.js';
+import { canGoForward, currentLine, isSpeaking, isTheirTurn, openEnded, openEpisode, placeOf, progress, reachedPlace, saidNow, shownLines, step } from './playback.js';
 import { createPlayer } from './player.js';
+import { createQuestions } from './questions.js';
+import { createSounds, lastTurns, rememberTurns } from './recordings.js';
 import { loadMe, placeIn, savePlace } from './remember.js';
 import { Link } from './router.jsx';
+import { BackToStory, MicButton, Talking } from './talking.jsx';
 import { text } from './text.js';
 
 /** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
-/** @typedef {{ book: import('../shared/published.js').BookForApp, episode: EpisodeFile, saved?: import('./playback.js').Place }} Story `saved` is where they were last time. */
+/** @typedef {{ book: import('../shared/published.js').BookForApp, episode: EpisodeFile, recordings: import('./playback.js').Recordings | null, saved?: import('./playback.js').Place }} Story `saved` is where they were last time. */
 /** @typedef {import('./playback.js').State} State */
 /** @typedef {import('./playback.js').PlaybackEvent} PlaybackEvent */
 
@@ -24,8 +27,8 @@ import { text } from './text.js';
 export function Listening({ book, episode }) {
   const address = `${book}/${episode}`;
   const loaded = useLoaded(async () => {
-    const [story, me] = await Promise.all([loadEpisode(book, episode), loadMe()]);
-    return story && { ...story, saved: placeIn(me, book, episode) };
+    const [story, me, recordings] = await Promise.all([loadEpisode(book, episode), loadMe(), loadRecordings()]);
+    return story && { ...story, recordings, saved: placeIn(me, book, episode) };
   }, address);
   if (loaded.status !== 'ready') return <Waiting status={loaded.status} />;
   return <Episode key={address} story={loaded.value} />;
@@ -50,12 +53,16 @@ function Episode({ story }) {
     <main ref={screen} class={`listening ${ground}`}>
       <KasutiBorder />
       <Top episode={story.episode} state={state} captions={captions} onCaptions={toggleCaptions} />
-      <Ajji speaking={state.mode === 'playing'} />
+      <Ajji speaking={isSpeaking(state)} />
       {state.mode === 'ended' ? (
         <LastScreen story={story} onListenAgain={() => ask({ type: 'play' })} />
       ) : (
         <>
-          <Lines lines={shownLines(state)} captions={captions} following={following} onFollow={setFollowing} send={ask} />
+          {state.talk ? (
+            <Talking state={state} captions={captions} />
+          ) : (
+            <Lines lines={shownLines(state)} captions={captions} following={following} onFollow={setFollowing} send={ask} />
+          )}
           {state.mode === 'ready' ? <Start note={story.episode.contentNote} send={ask} /> : <Controls state={state} send={ask} />}
         </>
       )}
@@ -68,7 +75,8 @@ function Episode({ story }) {
 
 /** The colour behind everything. Maroon always means that it is the listener's turn. @param {State} state */
 function groundOf(state) {
-  if (state.mode === 'waiting') return 'your-turn';
+  if (isTheirTurn(state)) return 'your-turn';
+  if (state.talk) return saidNow(state)?.line.type === 'aside' ? 'ajjis-words' : '';
   return state.mode === 'ended' || currentLine(state).type === 'book' ? '' : 'ajjis-words';
 }
 
@@ -125,44 +133,60 @@ function Controls({ state, send }) {
   if (state.mode === 'waiting') {
     return (
       <div class="controls">
-        <button class="icon-button" aria-label={text.previousLine.kn} onClick={() => send({ type: 'previousLine' })}>
-          <BackIcon />
-        </button>
-        <button class="button" onClick={() => send({ type: 'carryOn' })}>
-          {text.carryOn.kn}
-        </button>
-        <button class="icon-button" aria-label={text.pause.kn} onClick={() => send({ type: 'pause' })}>
-          <PauseIcon />
-        </button>
+        <div class="moves">
+          <button class="icon-button" aria-label={text.previousLine.kn} onClick={() => send({ type: 'previousLine' })}>
+            <BackIcon />
+          </button>
+          <button class="button" onClick={() => send({ type: 'carryOn' })}>
+            {text.carryOn.kn}
+          </button>
+          <button class="icon-button" aria-label={text.pause.kn} onClick={() => send({ type: 'pause' })}>
+            <PauseIcon />
+          </button>
+        </div>
       </div>
     );
   }
-  const playing = state.mode === 'playing';
+  const playing = state.mode !== 'paused';
   return (
     <div class="controls">
-      <button class="icon-button" aria-label={text.previousLine.kn} onClick={() => send({ type: 'previousLine' })}>
-        <BackIcon />
-      </button>
-      <button class="round" aria-label={playing ? text.pause.kn : text.play.kn} onClick={() => send({ type: playing ? 'pause' : 'play' })}>
-        {playing ? <PauseIcon /> : <PlayIcon />}
-      </button>
-      <button class="icon-button" aria-label={text.nextLine.kn} disabled={!canGoForward(state)} onClick={() => send({ type: 'nextLine' })}>
-        <ForwardIcon />
-      </button>
+      <div class="moves">
+        {state.talk ? (
+          <BackToStory state={state} send={send} />
+        ) : (
+          <>
+            <button class="icon-button" aria-label={text.previousLine.kn} onClick={() => send({ type: 'previousLine' })}>
+              <BackIcon />
+            </button>
+            <button class="round" aria-label={playing ? text.pause.kn : text.play.kn} onClick={() => send({ type: playing ? 'pause' : 'play' })}>
+              {playing ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <button class="icon-button" aria-label={text.nextLine.kn} disabled={!canGoForward(state)} onClick={() => send({ type: 'nextLine' })}>
+              <ForwardIcon />
+            </button>
+          </>
+        )}
+      </div>
+      <MicButton state={state} send={send} />
     </div>
   );
 }
 
 /** Joins the playback module to the player, the lock screen and the screen. @param {Story} story */
 function usePlayback(story) {
-  const { book, episode, saved } = story;
+  const { book, episode, recordings, saved } = story;
   // Coming back from the reading pages, or from the next episode, leads to the last screen again.
-  const [state, setState] = useState(() => (history.state?.ended ? openEnded(episode) : openEpisode(episode, saved)));
+  const [state, setState] = useState(() => {
+    const shared = { recordings, turns: lastTurns() };
+    return history.state?.ended ? openEnded(episode, shared) : openEpisode(episode, saved, shared);
+  });
   const [trouble, setTrouble] = useState(false);
   const latest = useRef(state);
   /** Whether she was started on this screen. Only looking at it moves no saved place. */
   const started = useRef(false);
   const player = useRef(/** @type {ReturnType<typeof createPlayer> | null} */ (null));
+  const questions = useRef(/** @type {ReturnType<typeof createQuestions> | null} */ (null));
+  const sounds = useRef(/** @type {ReturnType<typeof createSounds> | null} */ (null));
   const lockScreen = useRef(/** @type {ReturnType<typeof createLockScreen> | null} */ (null));
 
   const send = useCallback((/** @type {PlaybackEvent} */ event) => {
@@ -173,18 +197,30 @@ function usePlayback(story) {
     }
     // Not left to the next drawing of the screen, which may not come while the phone is locked.
     if (next.state !== latest.current) lockScreen.current?.show(next.state);
+    if (next.state.turns !== latest.current.turns) rememberTurns(next.state.turns);
     latest.current = next.state;
     setState(next.state);
-    for (const action of next.actions) player.current?.do(action);
+    for (const action of next.actions) {
+      if (action.type === 'listen' || action.type === 'send' || action.type === 'drop') questions.current?.do(action);
+      else player.current?.do(action);
+      // Once she tells the story, a question may come.
+      if (action.type === 'playFrom') sounds.current?.preload();
+    }
   }, []);
 
   useEffect(() => {
-    const created = createPlayer(episode.audio, { send, onTrouble: () => setTrouble(true) });
+    const talkSounds = createSounds(recordings);
+    const created = createPlayer(episode.audio, { send, onTrouble: () => setTrouble(true), addressOf: talkSounds.addressOf });
+    const asked = createQuestions({ book: book.book, episode: episode.episode, send });
     const lock = createLockScreen(story, send);
+    sounds.current = talkSounds;
     player.current = created;
+    questions.current = asked;
     lockScreen.current = lock;
     return () => {
+      asked.close();
       created.close();
+      talkSounds.close();
       lock.close();
     };
   }, []);
@@ -194,7 +230,11 @@ function usePlayback(story) {
     const leaving = () => {
       if (started.current) savePlace(book.book, episode.episode, placeOf(latest.current), { leaving: true });
     };
-    const hidden = () => document.hidden && leaving();
+    const hidden = () => {
+      if (!document.hidden) return;
+      send({ type: 'hidden' });
+      leaving();
+    };
     document.addEventListener('visibilitychange', hidden);
     addEventListener('pagehide', leaving);
     return () => {
