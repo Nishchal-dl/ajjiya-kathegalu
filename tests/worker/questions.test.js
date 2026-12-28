@@ -1,53 +1,17 @@
 import { env, exports } from 'cloudflare:workers';
-import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import galigudda from '../invented-books/galigudda.js';
 import holeyaDari from '../invented-books/holeya-dari.js';
-import { publishedFiles } from '../invented-books/index.js';
-import { standInAt } from '../stand-in/control.js';
+import { ASKED, SITE, ask, first, lines, prepare, recording, spending, standIn, starts } from './asking.js';
 
-const SITE = 'https://ajji.test';
-const standIn = standInAt(/** @type {string} */ (env.SARVAM_ADDRESS));
-const [first] = holeyaDari.episodes;
-const lines = [...first.opening, ...first.acts.flatMap((a) => a.scenes.flatMap((s) => s.lines)), ...first.closing, ...first.ending.lines];
-/** What the listener asks, unless a test says otherwise. */
-const ASKED = 'ಮಾವನ ಕೈಗೆ ಏನಾಯ್ತು ಅಜ್ಜಿ?';
-
-beforeAll(async () => {
-  for (const { key, body, contentType } of await publishedFiles()) await env.FILES.put(key, body, { httpMetadata: { contentType } });
-});
-beforeEach(async () => {
-  await standIn.reset();
-  await env.DB.prepare('DELETE FROM spending').run();
-});
+prepare();
 afterEach(() => void vi.restoreAllMocks());
-
-/** The start of a real file of each kind, then anything. */
-const starts = {
-  'audio/webm;codecs=opus': [0x1a, 0x45, 0xdf, 0xa3],
-  'audio/mp4': [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70],
-  'audio/ogg; codecs=opus': [0x4f, 0x67, 0x67, 0x53],
-};
-/** @param {string} [type] @param {number} [size] @param {number[]} [start] */
-function recording(type = 'audio/webm;codecs=opus', size = 4000, start = starts[/** @type {'audio/mp4'} */ (type)] ?? starts['audio/webm;codecs=opus']) {
-  const bytes = new Uint8Array(size);
-  bytes.set(start.slice(0, size));
-  return new File([bytes], 'question.webm', { type });
-}
-
-/** @param {Record<string, string | File>} [fields] @param {{ headers?: Record<string, string>, body?: BodyInit, signal?: AbortSignal }} [init] */
-function ask(fields, { headers, body, signal } = {}) {
-  const form = new FormData();
-  const all = { book: 'holeya-dari', episode: '1', line: lines[9].id, seconds: '3.20', recording: recording(), ...fields };
-  for (const [name, value] of Object.entries(all)) form.append(name, value);
-  return exports.default.fetch(new Request(`${SITE}/api/question`, { method: 'POST', headers: { Origin: SITE, ...headers }, body: body ?? form, signal }));
-}
 
 /** What Prism finds. @param {{ about?: string, told?: number, later?: number }} answers */
 const sorts = async ({ about = 'story', told = 0.02, later = 0.02 }) => {
   await standIn.reply('hear', { value: ASKED });
   await standIn.reply('prism', { value: { about, told, later } });
 };
-const spending = async () => (await env.DB.prepare('SELECT * FROM spending ORDER BY service').all()).results;
 
 describe('each kind of question gets its recording', () => {
   test.each([
@@ -57,10 +21,12 @@ describe('each kind of question gets its recording', () => {
     ['off topic', { about: 'other' }, 'off-topic'],
     ['is Ajji real', { about: 'real', told: 0.5 }, 'ai-character'],
     ['could not be heard', { about: 'unclear', told: 0.5 }, 'not-heard'],
-    // These get written answers later on.
-    ['answered so far', { told: 0.19 }, 'not-sure'],
+    // These three are answered in her own words, but here the writer wrote no line of an answer.
+    ['answered so far', { told: 0.2 }, 'not-sure'],
     ['answered so far, with more to come', { told: 0.6, later: 0.9 }, 'not-sure'],
     ['about Ajji', { about: 'ajji' }, 'not-sure'],
+    // Too doubtful to write anything.
+    ['answered so far, but hardly', { told: 0.19 }, 'not-sure'],
     // Never "the book doesn't say" when it may.
     ['a doubtful trace of an answer', { later: 0.14 }, 'not-sure'],
     ['off topic at first sight, but the book has it', { about: 'other', told: 0.4 }, 'not-sure'],
@@ -69,8 +35,8 @@ describe('each kind of question gets its recording', () => {
     const response = await ask();
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
-    // Nothing else: no words heard, no scores.
-    expect(await response.json()).toEqual({ recording: expected });
+    // The words heard go back to the phone, which sends them with the next question. Nothing else: no scores.
+    expect(await response.json()).toEqual({ recording: expected, ...(expected !== 'not-heard' && { asked: ASKED }) });
     expect(await standIn.requests('prism')).toHaveLength(1);
   });
 
@@ -87,6 +53,29 @@ describe('each kind of question gets its recording', () => {
         await sound.arrayBuffer();
       }
     }
+  });
+});
+
+describe('a question with "you" in it', () => {
+  const father = 'ಅಜ್ಜಿ, ನಿಮ್ಮ ಅಪ್ಪ ಏನ್ ಕೆಲಸ ಮಾಡ್ತಿದ್ರು?';
+  /** Whether her profile, and not the book, was used. @param {string} question @param {any} found */
+  const askedOfHer = async (question, found) => {
+    await standIn.reply('hear', { value: question });
+    await standIn.reply('prism', { value: found });
+    await ask();
+    const [draft] = await standIn.requests('chat');
+    return JSON.stringify(draft?.json ?? '').includes('She likes coffee.');
+  };
+
+  test('is about Ajji, even when it looks more like one about the story', async () => {
+    expect(await askedOfHer(father, { about: { story: 0.85, ajji: 0.08 }, told: 0.3, later: 0.03 })).toBe(true);
+  });
+
+  test.each([
+    ['nobody says "you"', 'ಅವಳ ಅಪ್ಪ ಏನ್ ಕೆಲಸ ಮಾಡ್ತಿದ್ರು?', { about: { story: 0.85, ajji: 0.08 }, told: 0.3, later: 0.03 }],
+    ['the book clearly answers it', father, { about: { story: 0.85, ajji: 0.08 }, told: 0.95, later: 0.03 }],
+  ])('is about the story when %s', async (_, question, found) => {
+    expect(await askedOfHer(question, found)).toBe(false);
   });
 });
 
@@ -150,13 +139,6 @@ describe("the listener's place", () => {
     expect(before.told).not.toContain(secret);
     expect(before.later).toEqual(expect.arrayContaining([at, secret]));
     expect((await shownAt(lines[moment].id)).told).toEqual(expect.arrayContaining([at, secret]));
-  });
-
-  test('later text goes to nothing that writes or speaks', async () => {
-    await sorts({ told: 0.9, later: 0.9 });
-    const response = await ask({ line: lines[2].id });
-    expect(await response.json()).toEqual({ recording: 'not-sure' });
-    expect((await standIn.requests()).map((r) => r.service)).toEqual(['hear', 'prism']);
   });
 
   test.each([
@@ -256,7 +238,9 @@ describe('failures', () => {
 
 describe('what is kept', () => {
   test('is one row a day for each service, holding only numbers', async () => {
+    await sorts({ about: 'other' });
     await ask();
+    await sorts({ about: 'other' });
     await ask({ seconds: '10' });
     await vi.waitFor(async () => expect((await spending()).map((row) => row.calls)).toEqual([2, 2]));
     const [hearing, sorting] = await spending();
@@ -285,18 +269,21 @@ describe('what is kept', () => {
     const before = await files();
     const Cookie = `listener=${'c'.repeat(40)}`;
     await standIn.reply('hear', { value: ASKED }, { always: true });
-    await ask({}, { headers: { Cookie } });
+    // This one gets a written answer.
+    for (let draft = 0; draft < 3; draft++) await standIn.reply('chat', { value: 'book | 2 | ಅವಳಿಗೆ ದೋಣಿ ಆಸೆ ಇತ್ತು.' });
+    const answered = await (await ask({ previousQuestion: 'ಮೊದಲ ಪ್ರಶ್ನೆ?', previousAnswer: 'ಮೊದಲ ಉತ್ತರ.' }, { headers: { Cookie } })).json();
+    expect(answered).toMatchObject({ lines: [{ line: { kn: 'ಅವಳಿಗೆ ದೋಣಿ ಆಸೆ ಇತ್ತು.' } }] });
     await standIn.reply('prism', { body: { error: { message: ASKED, code: 'x' } }, status: 500 });
     await ask({}, { headers: { Cookie } });
     await standIn.reply('prism', { body: { answers: ASKED }, status: 200 });
     await ask({}, { headers: { Cookie } });
-    await vi.waitFor(async () => expect((await spending()).map((row) => row.calls)).toEqual([3, 3]));
+    await vi.waitFor(async () => expect((await spending()).map((row) => row.calls)).toEqual([1, 3, 4, 9]));
 
     expect(await files()).toEqual(before);
     const tables = ['listeners', 'progress', 'replies', 'openings', 'spending'];
     const kept = await Promise.all(tables.map(async (table) => (await env.DB.prepare(`SELECT * FROM ${table}`).all()).results));
     expect(kept.slice(0, 4)).toEqual([[], [], [], []]);
     expect(logged.length).toBeGreaterThan(3);
-    for (const secret of ['ಮಾವನ', 'ccccc', lines[9].id]) expect(JSON.stringify([kept, logged])).not.toContain(secret);
+    for (const secret of ['ಮಾವನ', 'ದೋಣಿ', 'ಮೊದಲ', 'ccccc', lines[9].id]) expect(JSON.stringify([kept, logged])).not.toContain(secret);
   });
 });

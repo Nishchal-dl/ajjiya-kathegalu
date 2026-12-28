@@ -3,13 +3,13 @@ import { CloseIcon } from './icons.jsx';
 import { Both } from './parts.jsx';
 import { text } from './text.js';
 
-/** @typedef {import('../shared/published.js').Line} Line */
+/** @typedef {import('../shared/published.js').Passage | import('../shared/live.js').AnswerPassage} Passage */
 
 /**
- * The page behind a book line: the book's own words, over the rest of the screen.
- * @param {{ line: Extract<Line, { type: 'book' }>, edition: import('../shared/published.js').Edition, onClose: () => void }} props
+ * The page behind a book line of the story or of an answer: the book's own words, over the rest of the screen.
+ * @param {{ passages: Passage[], edition: import('../shared/published.js').Edition, onClose: () => void }} props
  */
-export function PassageSheet({ line, edition, onClose }) {
+export function PassageSheet({ passages, edition, onClose }) {
   const dialog = useRef(/** @type {HTMLDialogElement | null} */ (null));
   // A modal dialog keeps the keyboard and screen readers inside, and closes with Escape or the
   // phone's back button. Closing it before it leaves the page gives the focus back to the page tag.
@@ -36,13 +36,14 @@ export function PassageSheet({ line, edition, onClose }) {
             <CloseIcon />
           </button>
         </header>
-        {line.passages.map((passage, i) => (
+        {passages.map((passage, i) => (
           <section key={i} class="passage">
             <h3 class="small">{text.pages([passage.page]).kn}</h3>
             <p class="book-words">{passage.kn}</p>
             <p class="english" lang="en">
               {passage.en}
             </p>
+            {'unchecked' in passage && passage.unchecked && <Both words={text.translationUnchecked} class="small" />}
             {passage.editionNote && (
               <div class="edition-note">
                 <h4 class="small">{text.editionNote.kn}</h4>

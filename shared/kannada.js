@@ -29,7 +29,8 @@ export function childAfterName(kn, names) {
 
 /** Many lines are compared with the same sources, so their words are joined once: one source on each line. @type {WeakMap<string[], string>} */
 const spaced = new WeakMap();
-const QUOTED = /“[^”]*”|"[^"]*"|‘[^’]*’/u;
+/** Words in quotation marks. */
+export const QUOTED = /“[^”]*”|"[^"]*"|‘[^’]*’/u;
 
 /**
  * The longest run of words that is also in one of the sources, or null when it is shorter than `limit`.

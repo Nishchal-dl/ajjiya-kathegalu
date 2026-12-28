@@ -19,7 +19,7 @@ npm run test:playback             # or one of: typecheck, test:worker, test:pipe
 | Folder | Holds |
 | --- | --- |
 | `app/` | Screens and playback. All Kannada interface text is in `app/text.js` |
-| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, and the database tables in `worker/migrations/` |
+| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, how answers are written and checked in `worker/answers.js`, and the database tables in `worker/migrations/` |
 | `pipeline/` | Making episodes. Its steps are listed in `pipeline/steps.js`, and the review page's screens in `pipeline/review/screens.js` |
 | `shared/` | The published file formats and their one check, the Sarvam client, and Sarvam's prices and limits |
 | `tests/invented-books/` | Made-up books for local use and tests |
@@ -72,7 +72,7 @@ node pipeline review                  # the same page, for every book
   - **Only pointed out:** a scene without a place or an action, an opening that doesn't contrast with the ending, and a scene where more than a third of the lines fail.
   - **Kept in `episodes/<n>/`:** `scores/` and `rechecks/` hold everything each run and each answer of Claude's said, and `passes.json` your reasons.
 - **First review:** complete when every act is approved, every line has been checked as it now stands, and none waits for a decision. Then `status` shows `script` as done, and later steps that need it can start. An act can't be approved while a line in it waits. What you settled isn't asked again there, and passing a line doesn't cancel its act's approval.
-- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it.
+- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it. It is built into the Worker, so the live answers use a new word only after the next deploy.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 
 - A paid step shows its estimate and waits for `yes`, or takes `--yes`. It stops before ₹60 for an episode or ₹700 in all. Every paid request is in `books/spending.jsonl`.
