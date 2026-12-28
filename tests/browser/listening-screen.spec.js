@@ -2,47 +2,18 @@ import { expect, test } from '@playwright/test';
 import galigudda from '../invented-books/galigudda.js';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { text } from '../../app/text.js';
+import { button, hearTo, line, mainLines, open } from './phone.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 /** @typedef {typeof holeyaDari.episodes[number]} Episode */
 
 const first = holeyaDari.episodes[0];
 const translated = galigudda.episodes[0];
-/** @param {Episode} episode */
-const mainLines = (episode) => [...episode.opening, ...episode.acts.flatMap((a) => a.scenes.flatMap((s) => s.lines)), ...episode.closing];
-
-/** @param {Page} page */
-const line = (page) => page.getByTestId('line');
-/** @param {Page} page @param {{ kn: string }} words */
-const button = (page, words) => page.getByRole('button', { name: words.kn, exact: true });
-
-/**
- * Opens an episode with the invented lines spoken more slowly, so that there is time to do something
- * during one. The phone's own part, its sound and its lock screen, is kept where a test can reach it.
- * @param {Page} page @param {string} address @param {number} [rate]
- */
-async function open(page, address, rate = 0.25) {
-  await page.addInitScript((rate) => {
-    const phone = /** @type {any} */ (window);
-    phone.lockScreen = {};
-    phone.Audio = class extends Audio {
-      constructor() {
-        super();
-        this.defaultPlaybackRate = rate;
-        phone.sound = this;
-      }
-    };
-    navigator.mediaSession.setActionHandler = (name, handler) => void (phone.lockScreen[name] = handler);
-    navigator.mediaSession.setPositionState = (position) => void (phone.position = position);
-  }, rate);
-  await page.goto(address);
-  await expect(line(page)).toBeVisible();
-}
 
 /** Plays from the start until a line, then pauses on it. @param {Page} page @param {Episode} episode @param {number} place */
 async function pauseAt(page, episode, place) {
   await button(page, text.play).click();
-  await expect(line(page)).toContainText(mainLines(episode)[place].kn, { timeout: 20_000 });
+  await hearTo(page, episode, place);
   await button(page, text.pause).click();
   await expect(line(page)).toContainText(mainLines(episode)[place].kn);
 }
@@ -56,14 +27,15 @@ const offCentre = (page) =>
   });
 
 test('the top shows the act, the minutes left and a bar for each act', async ({ page }) => {
-  await open(page, '/holeya-dari/1', 1);
+  await open(page, '/holeya-dari/1');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(first.title.kn);
   await expect(page.getByText(text.minutesLeft(1).kn)).toBeVisible();
   await expect(page.locator('.acts > *')).toHaveCount(4);
 
   await button(page, text.play).click();
   for (const [i, act] of first.acts.entries()) {
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(act.title.kn, { timeout: 20_000 });
+    await hearTo(page, first, mainLines(first).indexOf(act.scenes[0].lines[0]));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(act.title.kn);
     await expect(page.getByRole('img', { name: text.act(i + 1).kn })).toBeVisible();
   }
 });
@@ -73,8 +45,8 @@ test('the current line stays in the middle, and Ajji never grows or moves', asyn
   const ajji = page.getByRole('img', { name: text.ajji.kn });
   const place = await ajji.boundingBox();
   await button(page, text.play).click();
-  for (const { kn } of mainLines(first).slice(1, 6)) {
-    await expect(line(page)).toContainText(kn);
+  for (const next of [1, 2, 3, 4, 5]) {
+    await hearTo(page, first, next);
     expect(await ajji.boundingBox()).toEqual(place);
   }
   await button(page, text.pause).click();
@@ -89,7 +61,7 @@ test('the current line stays in the middle, and Ajji never grows or moves', asyn
 test('looking back does not stop her, and one tap returns to her line', async ({ page }) => {
   await open(page, '/holeya-dari/1', 0.5);
   await button(page, text.play).click();
-  await expect(line(page)).toContainText(mainLines(first)[4].kn, { timeout: 20_000 });
+  await hearTo(page, first, 4);
   const back = button(page, text.backToAjji);
   await expect(back).toBeHidden();
 
@@ -101,7 +73,7 @@ test('looking back does not stop her, and one tap returns to her line', async ({
   await expect(earlier).toHaveCSS('opacity', '1');
 
   // She goes on, and the screen stays where the listener is reading.
-  await expect(line(page)).toContainText(mainLines(first)[6].kn, { timeout: 20_000 });
+  await hearTo(page, first, 6);
   await expect(button(page, text.pause)).toBeVisible();
   await expect(earlier).toBeInViewport();
 
@@ -132,7 +104,7 @@ test('tapping a heard line replays from it, and what was heard stays reachable',
 });
 
 test("the moment and Ajji's questions are nowhere in the page before she says them", async ({ page }) => {
-  await open(page, '/holeya-dari/1', 1);
+  await open(page, '/holeya-dari/1', 2);
   const secret = mainLines(first).filter((l) => l.question || l.moment);
   expect(secret).toHaveLength(4);
   await page.evaluate((secret) => {
@@ -166,7 +138,7 @@ test("Ajji's own words and her imagination fill the screen with indigo and say w
   await expect(screen).toHaveCSS('background-color', 'rgb(246, 247, 244)');
   await expect(line(page)).not.toContainText(text.ajjisWords.kn);
 
-  await expect(line(page)).toContainText(mainLines(first)[3].kn, { timeout: 20_000 });
+  await hearTo(page, first, 3);
   await expect(screen).toHaveCSS('background-color', 'rgb(228, 231, 239)');
   await expect(line(page)).toContainText(text.ajjiImagines.kn);
 });
@@ -228,7 +200,7 @@ test('the lock screen plays, pauses and goes back a line', async ({ page }) => {
   const shown = () => page.evaluate(() => ({ state: navigator.mediaSession.playbackState, title: navigator.mediaSession.metadata?.title, at: /** @type {any} */ (window).position?.position }));
 
   await press('play');
-  await expect(line(page)).toContainText(mainLines(first)[2].kn, { timeout: 20_000 });
+  await hearTo(page, first, 2);
   const third = await shown();
   expect(third).toMatchObject({ state: 'playing', title: first.title.kn });
   await press('pause');
@@ -247,7 +219,7 @@ test('the screen follows when the phone stops, starts or moves the sound itself'
   /** @param {string} change */
   const phone = (change) => page.evaluate((change) => void new Function('sound', change)(/** @type {any} */ (window).sound), change);
   await button(page, text.play).click();
-  await expect(line(page)).toContainText(mainLines(first)[2].kn, { timeout: 20_000 });
+  await hearTo(page, first, 2);
 
   await phone('sound.pause()');
   await expect(button(page, text.play)).toBeVisible();
@@ -268,7 +240,7 @@ test('tapping a page tag while the lines still move does not count as looking ba
   await expect(line(page)).toContainText(mainLines(first)[1].kn);
   await line(page).getByRole('button', { name: text.seeInBook([12]).kn }).click();
   await page.keyboard.press('Escape');
-  await expect(line(page)).toContainText(mainLines(first)[2].kn, { timeout: 20_000 });
+  await hearTo(page, first, 2);
   await button(page, text.pause).click();
   await expect(button(page, text.backToAjji)).toBeHidden();
   await expect.poll(() => offCentre(page)).toBeLessThan(2);
