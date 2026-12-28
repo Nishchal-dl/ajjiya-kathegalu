@@ -3,11 +3,12 @@ A Kannada grandmother who tells you the true lives of remarkable women, one even
 
 ## Working on it
 
-Needs Node 22.12 or later. Nothing here needs a key.
+Needs Node 22.12 or later. Nothing here needs a key: a stand-in answers for Sarvam.
 
 ```sh
 npm ci
 npm run dev                       # the whole app with two invented books, at the address it prints
+npm run dev:real                  # the same with the real Sarvam: needs a key and SPENDS CREDITS
 npm run seed                      # put the invented books in local storage again
 
 npx playwright install chromium   # once, for the browser run
@@ -19,9 +20,32 @@ npm run test:playback             # or one of: typecheck, test:worker, test:pipe
 | --- | --- |
 | `app/` | Screens and playback. All Kannada interface text is in `app/text.js` |
 | `worker/` | Live requests, and the database tables in `worker/migrations/` |
-| `pipeline/` | Making episodes |
-| `shared/` | The published file formats and their one check |
-| `tests/invented-books/` | Two made-up books for local use and tests |
+| `pipeline/` | Making episodes. Its steps are listed in `pipeline/steps.js` |
+| `shared/` | The published file formats and their one check, the Sarvam client, and Sarvam's prices and limits |
+| `tests/invented-books/` | Made-up books for local use and tests |
+| `tests/stand-in/` | The stand-in for Sarvam, and how to make it answer or fail |
+| `books/`, `work/` | Real books. Git ignores `work/` |
+
+### Making episodes
+
+Paid steps need `SARVAM_API_KEY` in `.env`: see `.env.example`.
+
+1. Write `books/<book>/settings.json`. `node pipeline read <book>` shows an example when there is none. `ranges` says which images are which printed pages, and `skip` lists images to leave out.
+2. Put the book in `work/<book>/source/`:
+   - **Scan:** one PDF, or JPEG or PNG images with the image number in each name, such as `0046.jpg`.
+   - **Text (UTF-8):** one `.txt` with a form feed between pages, or one `.txt` per page with the image number in its name. Empty lines part paragraphs, and `# ` starts a heading.
+3. Run the steps:
+
+```sh
+node pipeline status [book]           # what is done, waiting for a person, out of date and next
+node pipeline read <book>             # makes the page records; asks before spending on a scan
+node pipeline check-pages <book>      # you check the page numbers at both ends of each range
+node pipeline confirm-rights <book>   # you confirm the rights, and the text moves from work/ to books/
+```
+
+- A paid step shows its estimate and waits for `yes`, or takes `--yes`. It stops before ₹60 for an episode or ₹700 in all. Every paid request is in `books/spending.jsonl`.
+- If a step stops, run it again: it goes on from there without paying twice. Keep `work/<book>/raw/`, which is what makes that possible.
+- To try the steps without spending, run `npm run stand-in` and follow what it prints.
 
 ### Deploying
 

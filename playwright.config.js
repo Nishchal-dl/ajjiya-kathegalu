@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Playwright reads this file again in each of its own processes, so the port is handed on.
 process.env.AJJI_TEST_PORT ??= String(await freePort());
+// Browser tests control the stand-in with `standInAt()` from tests/stand-in/control.js at this port.
+process.env.AJJI_STAND_IN_PORT ??= String(await freePort());
 const baseURL = `http://127.0.0.1:${process.env.AJJI_TEST_PORT}`;
 
 export default defineConfig({
@@ -11,7 +13,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   use: { ...devices['Pixel 7'], baseURL, trace: 'retain-on-failure' },
   webServer: {
-    command: `node scripts/serve-for-test.js ${process.env.AJJI_TEST_PORT}`,
+    command: `node scripts/serve-for-test.js ${process.env.AJJI_TEST_PORT} ${process.env.AJJI_STAND_IN_PORT}`,
     url: `${baseURL}/api/books`,
     timeout: 120_000,
     reuseExistingServer: false,
