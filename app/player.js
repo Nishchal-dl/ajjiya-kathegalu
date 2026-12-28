@@ -25,6 +25,8 @@ export function createPlayer(recordings, { send, onTrouble }) {
   let movingTo = null;
   /** @type {ReturnType<typeof setInterval> | undefined} */
   let ticking;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let waiting;
 
   const load = (/** @type {AudioName} */ name) => {
     current = name;
@@ -72,6 +74,11 @@ export function createPlayer(recordings, { send, onTrouble }) {
   return {
     /** @param {Action} action */
     do(action) {
+      clearTimeout(waiting);
+      if (action.type === 'wait') {
+        waiting = setTimeout(() => send({ type: 'waitOver' }), action.seconds * 1000);
+        return;
+      }
       if (action.type === 'stop') return audio.pause();
       if (action.audio !== current) load(action.audio);
       if (audio.readyState >= audio.HAVE_METADATA) moveTo(action.at);
@@ -83,6 +90,7 @@ export function createPlayer(recordings, { send, onTrouble }) {
     },
     close() {
       clearInterval(ticking);
+      clearTimeout(waiting);
       for (const [name, listener] of Object.entries(listeners)) audio.removeEventListener(name, listener);
       audio.pause();
       audio.removeAttribute('src');

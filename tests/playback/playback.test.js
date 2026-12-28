@@ -64,6 +64,8 @@ const play = /** @type {const} */ ({ type: 'play' });
 const pause = /** @type {const} */ ({ type: 'pause' });
 const mainOver = /** @type {const} */ ({ type: 'audioEnded', audio: 'main' });
 const endingOver = /** @type {const} */ ({ type: 'audioEnded', audio: 'ending' });
+const waitOver = /** @type {const} */ ({ type: 'waitOver' });
+const carryOn = /** @type {const} */ ({ type: 'carryOn' });
 
 describe('ready', () => {
   test('an opened episode waits on its first line', () => {
@@ -112,8 +114,8 @@ describe('playing', () => {
     expect(after(play, pause, clock(5))).toMatchObject({ mode: 'paused', line: 'o1' });
   });
 
-  test('the teaser follows from its own recording when the main one is over', () => {
-    expect(after(play, clock(12), mainOver)).toMatchObject({
+  test('the teaser follows from its own recording after the closing question', () => {
+    expect(after(play, clock(12), mainOver, waitOver)).toMatchObject({
       mode: 'playing',
       line: 't1',
       actions: [{ type: 'playFrom', audio: 'ending', at: 0.2 }],
@@ -121,23 +123,23 @@ describe('playing', () => {
   });
 
   test('late news from the main recording does not disturb the teaser', () => {
-    expect(after(play, clock(12), mainOver, clock(14.9))).toMatchObject({ mode: 'playing', line: 't1', actions: [] });
-    expect(after(play, clock(12), mainOver, mainOver)).toMatchObject({ mode: 'playing', line: 't1', actions: [] });
+    expect(after(play, clock(12), mainOver, waitOver, clock(14.9))).toMatchObject({ mode: 'playing', line: 't1', actions: [] });
+    expect(after(play, clock(12), mainOver, waitOver, mainOver)).toMatchObject({ mode: 'playing', line: 't1', actions: [] });
   });
 
   test('pausing in the teaser restarts its line from its own recording', () => {
-    expect(after(play, clock(12), mainOver, clock(1.5, 'ending'), pause, play).actions).toEqual([
+    expect(after(play, clock(12), mainOver, waitOver, clock(1.5, 'ending'), pause, play).actions).toEqual([
       { type: 'playFrom', audio: 'ending', at: 1.4 },
     ]);
   });
 
   test('the episode ends when the teaser is over', () => {
-    expect(after(play, mainOver, clock(1.5, 'ending'), endingOver)).toMatchObject({ mode: 'ended', line: 't2', actions: [] });
+    expect(after(play, mainOver, waitOver, clock(1.5, 'ending'), endingOver)).toMatchObject({ mode: 'ended', line: 't2', actions: [] });
   });
 });
 
 test('playing again after the end starts from the first line', () => {
-  expect(after(play, mainOver, endingOver, play)).toMatchObject({
+  expect(after(play, mainOver, waitOver, endingOver, play)).toMatchObject({
     mode: 'playing',
     line: 'o1',
     actions: [{ type: 'playFrom', audio: 'main', at: 0.5 }],
@@ -180,21 +182,113 @@ describe('looking back', () => {
   });
 
   test('going back from the teaser returns to the main recording', () => {
-    expect(after(play, clock(12), mainOver, previousLine)).toMatchObject({
+    expect(after(play, clock(12), mainOver, waitOver, previousLine)).toMatchObject({
       line: 'c1',
       actions: [{ type: 'playFrom', audio: 'main', at: 12 }],
     });
   });
 
   test('everything stays heard after the end', () => {
-    expect(after(play, mainOver, clock(1.5, 'ending'), endingOver, replay(4))).toMatchObject({ mode: 'playing', line: 'a3' });
-    expect(after(play, mainOver, clock(1.5, 'ending'), endingOver, play).state.heard).toBe(8);
+    expect(after(play, mainOver, waitOver, clock(1.5, 'ending'), endingOver, replay(4))).toMatchObject({ mode: 'playing', line: 'a3' });
+    expect(after(play, mainOver, waitOver, clock(1.5, 'ending'), endingOver, play).state.heard).toBe(8);
   });
 
   test('a jump made by the phone lands on the start of a line, never past the furthest one heard', () => {
     expect(after(play, clock(8), seek(2.6))).toMatchObject({ line: 'o2', actions: [{ type: 'playFrom', at: 2 }] });
     expect(after(play, clock(4), seek(12.5))).toMatchObject({ line: 'a1', actions: [{ type: 'playFrom', at: 4 }] });
     expect(after(play, clock(4), seek(0))).toMatchObject({ line: 'o1', actions: [{ type: 'playFrom', at: 0.5 }] });
+  });
+});
+
+describe("waiting after one of Ajji's questions", () => {
+  // Inside the episode the wait is the silence in the recording: a1 ends at 5 and a2 starts at 6.
+  test('a question inside the episode is followed by a wait, and the recording is left alone', () => {
+    expect(after(play, clock(4.9))).toMatchObject({ mode: 'playing', line: 'a1' });
+    expect(after(play, clock(4.9), clock(5))).toMatchObject({ mode: 'waiting', line: 'a1', actions: [] });
+    expect(after(play, clock(5.9))).toMatchObject({ mode: 'waiting', line: 'a1', actions: [] });
+    expect(after(play, clock(5), clock(5.9))).toMatchObject({ mode: 'waiting', line: 'a1', actions: [] });
+  });
+
+  test('she carries on when the recording reaches the next line, again without touching it', () => {
+    expect(after(play, clock(5), clock(6))).toMatchObject({ mode: 'playing', line: 'a2', actions: [], state: { heard: 3 } });
+    expect(after(play, clock(7), clock(8))).toMatchObject({ mode: 'playing', line: 'a3', actions: [] });
+  });
+
+  test('a clock that comes late, as on a locked phone, still ends up in the right place', () => {
+    expect(after(play, clock(5), clock(7.5))).toMatchObject({ mode: 'waiting', line: 'a2', actions: [] });
+    expect(after(play, clock(5), clock(9))).toMatchObject({ mode: 'playing', line: 'a3', actions: [] });
+  });
+
+  test('"carry on" jumps to the next line', () => {
+    expect(after(play, clock(5), carryOn)).toMatchObject({ mode: 'playing', line: 'a2', actions: [{ type: 'playFrom', audio: 'main', at: 6 }] });
+    expect(after(play, clock(14), carryOn)).toMatchObject({ mode: 'playing', line: 't1', actions: [{ type: 'playFrom', audio: 'ending', at: 0.2 }] });
+  });
+
+  test('"carry on" does nothing while she speaks', () => {
+    expect(after(play, clock(4), carryOn)).toMatchObject({ mode: 'playing', line: 'a1', actions: [] });
+    expect(after(play, clock(5), pause, carryOn)).toMatchObject({ mode: 'paused', line: 'a1', actions: [] });
+  });
+
+  test('the closing question asks for a wait of 20 seconds, once', () => {
+    expect(after(play, clock(14))).toMatchObject({ mode: 'waiting', line: 'c1', actions: [{ type: 'wait', seconds: 20 }] });
+    expect(after(play, clock(14), clock(14.9))).toMatchObject({ mode: 'waiting', actions: [] });
+    expect(after(play, clock(14), mainOver)).toMatchObject({ mode: 'waiting', line: 'c1', actions: [] });
+  });
+
+  test('the closing question also waits when the recording ends before a clock says so', () => {
+    const waiting = { mode: 'waiting', line: 'c1', actions: [{ type: 'wait', seconds: 20 }], state: { heard: 6 } };
+    expect(after(play, clock(12), mainOver)).toMatchObject(waiting);
+    expect(after(play, clock(10), mainOver)).toMatchObject(waiting);
+  });
+
+  test('when that wait is over the teaser plays', () => {
+    expect(after(play, clock(14), waitOver)).toMatchObject({ mode: 'playing', line: 't1', actions: [{ type: 'playFrom', audio: 'ending', at: 0.2 }] });
+  });
+
+  test('news of a wait that no longer matters is ignored', () => {
+    expect(after(play, clock(14), pause, waitOver)).toMatchObject({ mode: 'paused', line: 'c1', actions: [] });
+    expect(after(play, clock(14), replay(1), waitOver)).toMatchObject({ mode: 'playing', line: 'o2', actions: [] });
+    expect(after(play, clock(5), waitOver)).toMatchObject({ mode: 'waiting', line: 'a1', actions: [] });
+  });
+
+  test('pausing, or a call, stops the wait, and playing asks the question again', () => {
+    expect(after(play, clock(5.5), pause)).toMatchObject({ mode: 'paused', line: 'a1', actions: [{ type: 'stop' }] });
+    expect(after(play, clock(5.5), pause, clock(6))).toMatchObject({ mode: 'paused', line: 'a1' });
+    expect(after(play, clock(5.5), pause, play)).toMatchObject({ mode: 'playing', line: 'a1', actions: [{ type: 'playFrom', audio: 'main', at: 4 }] });
+    expect(after(play, clock(14), pause)).toMatchObject({ mode: 'paused', line: 'c1', actions: [{ type: 'stop' }] });
+    expect(after(play, clock(14), pause, play)).toMatchObject({ mode: 'playing', line: 'c1', actions: [{ type: 'playFrom', audio: 'main', at: 12 }] });
+  });
+
+  test('play from the lock screen during a wait carries on', () => {
+    expect(after(play, clock(14), play)).toMatchObject({ mode: 'playing', line: 't1', actions: [{ type: 'playFrom', audio: 'ending' }] });
+  });
+
+  test('looking back leaves the wait, and coming to the question again waits again', () => {
+    expect(after(play, clock(5), previousLine)).toMatchObject({ mode: 'playing', line: 'o2', actions: [{ type: 'playFrom', at: 2 }] });
+    expect(after(play, clock(5), previousLine, clock(4), clock(5))).toMatchObject({ mode: 'waiting', line: 'a1', actions: [] });
+    expect(after(play, clock(5), replay(2))).toMatchObject({ mode: 'playing', line: 'a1', actions: [{ type: 'playFrom', at: 4 }] });
+    expect(after(play, clock(5), replay(2), clock(5))).toMatchObject({ mode: 'waiting', line: 'a1' });
+    expect(after(play, clock(14), replay(6), clock(14)).actions).toEqual([{ type: 'wait', seconds: 20 }]);
+  });
+
+  test('the next line can only be reached by carrying on, unless it was heard before', () => {
+    expect(after(play, clock(7), nextLine)).toMatchObject({ mode: 'waiting', line: 'a2', actions: [] });
+    expect(after(play, clock(8), replay(3), clock(7), nextLine)).toMatchObject({ mode: 'playing', line: 'a3' });
+  });
+
+  test('checking a page during a wait pauses it, and closing the passage asks the question again', () => {
+    expect(after(play, clock(5), openPassage(1))).toMatchObject({ mode: 'paused', line: 'a1', actions: [{ type: 'stop' }], state: { passage: { place: 1 } } });
+    expect(after(play, clock(5), openPassage(1), closePassage)).toMatchObject({ mode: 'playing', line: 'a1', actions: [{ type: 'playFrom', at: 4 }] });
+    expect(after(play, clock(14), openPassage(1), closePassage)).toMatchObject({ mode: 'playing', line: 'c1', actions: [{ type: 'playFrom', audio: 'main', at: 12 }] });
+  });
+
+  test('a jump made by the phone during a wait lands on a line already heard', () => {
+    expect(after(play, clock(7), seek(2.5))).toMatchObject({ mode: 'playing', line: 'o2', actions: [{ type: 'playFrom', at: 2 }] });
+    expect(after(play, clock(7), seek(9))).toMatchObject({ mode: 'playing', line: 'a2', actions: [{ type: 'playFrom', at: 6 }] });
+  });
+
+  test('the moment stays hidden during the wait before it', () => {
+    expect(shownLines(after(play, clock(7)).state).map((l) => l.line.id)).toEqual(['o1', 'o2', 'a1', 'a2']);
   });
 });
 
@@ -212,7 +306,7 @@ describe('a passage', () => {
     const closed = after(play, clock(2), pause, openPassage(1), closePassage);
     expect(closed).toMatchObject({ mode: 'paused', line: 'o2', actions: [] });
     expect(closed.state.passage).toBeNull();
-    expect(after(play, mainOver, endingOver, openPassage(1), closePassage)).toMatchObject({ mode: 'ended', actions: [] });
+    expect(after(play, mainOver, waitOver, endingOver, openPassage(1), closePassage)).toMatchObject({ mode: 'ended', actions: [] });
   });
 
   test('playing from the lock screen closes it', () => {
@@ -256,7 +350,7 @@ describe('the lines to show', () => {
   });
 
   test('there is no next line after the last', () => {
-    expect(shown(after(play, mainOver, clock(1.5, 'ending'))).at(-1)).toBe('t2');
+    expect(shown(after(play, mainOver, waitOver, clock(1.5, 'ending'))).at(-1)).toBe('t2');
   });
 });
 
@@ -271,11 +365,11 @@ describe('how far she has got', () => {
   });
 
   test('the teaser comes after every act', () => {
-    expect(progress(after(play, mainOver, clock(1.5, 'ending')).state)).toEqual({ act: null, acts: [1, 1, 1, 1], secondsLeft: 2.6 });
+    expect(progress(after(play, mainOver, waitOver, clock(1.5, 'ending')).state)).toEqual({ act: null, acts: [1, 1, 1, 1], secondsLeft: 2.6 });
   });
 
   test('nothing is left at the end, and going back shows the line being told', () => {
-    const over = /** @type {const} */ ([play, mainOver, clock(1.5, 'ending'), endingOver]);
+    const over = /** @type {const} */ ([play, mainOver, waitOver, clock(1.5, 'ending'), endingOver]);
     expect(progress(after(...over).state)).toEqual({ act: null, acts: [1, 1, 1, 1], secondsLeft: 0 });
     expect(progress(after(...over, replay(2)).state)).toEqual({ act: 0, acts: [0, 0, 0, 0], secondsLeft: 15 });
   });

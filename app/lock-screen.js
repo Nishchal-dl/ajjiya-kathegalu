@@ -31,11 +31,12 @@ export function createLockScreen({ book, episode }, send) {
   for (const [button, event] of buttons) on(button, () => send(event));
 
   return {
-    /** Playing always starts at the start of a line, so that is the position to show. @param {State} state */
+    /** She always starts at the start of a line, and waits from the end of one. @param {State} state */
     show({ mode, cues, at, seconds }) {
-      session.playbackState = mode === 'playing' ? 'playing' : mode === 'paused' ? 'paused' : 'none';
-      const { audio, start } = cues[at];
-      session.setPositionState?.({ duration: seconds[audio], position: Math.min(start, seconds[audio]), playbackRate: 1 });
+      session.playbackState = mode === 'playing' || mode === 'waiting' ? 'playing' : mode === 'paused' ? 'paused' : 'none';
+      const { audio, start, end } = cues[at];
+      const position = mode === 'waiting' ? end : start;
+      session.setPositionState?.({ duration: seconds[audio], position: Math.min(position, seconds[audio]), playbackRate: 1 });
     },
     close() {
       for (const [button] of buttons) on(button, null);

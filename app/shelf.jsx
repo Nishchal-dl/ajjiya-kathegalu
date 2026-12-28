@@ -1,3 +1,4 @@
+import { ContentNote } from './content-note.jsx';
 import { loadShelf, useLoaded } from './load.js';
 import { Both, Waiting } from './parts.jsx';
 import { Link } from './router.jsx';
@@ -28,6 +29,7 @@ function Book({ book }) {
       <Both words={book.hook} class="hook" />
       {translation && <Both words={text.translatedBy(translation.translator, translation.from)} class="small" />}
       {shortened && <Both words={text.shortened} class="small" />}
+      <ContentNote note={book.contentNote} />
       <ul>
         {book.episodes.map(({ episode, title }) => (
           <li key={episode}>
