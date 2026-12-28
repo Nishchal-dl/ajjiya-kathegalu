@@ -181,6 +181,14 @@ describe('the life map', () => {
     expect(timeline.filter((/** @type {any} */ e) => e.orderUnclear).map((/** @type {any} */ e) => e.bookOrder)).toEqual([10, 12, 14, 15]);
   });
 
+  test('a reply with nothing in it does not hide that events were never placed', async () => {
+    await book(20, { part: (scans) => usualReplies.part(scans).map((l) => l.replace('9.1-9.8 | NEXT', '9.1-9.8 | EARLIER')) });
+    const { said } = await shop.run('map life --yes');
+    expect(said).toContain("Sarvam didn't place 1 events");
+    expect(prompts().filter((p) => p.includes('order the book TELLS'))).toHaveLength(4);
+    expect((await lifeMap()).timeline[8]).toMatchObject({ bookOrder: 9, orderUnclear: true });
+  });
+
   test("a rerun keeps a person's corrections unless told to replace them, and then keeps the old version", async () => {
     await book(45);
     await shop.run('map life --yes');

@@ -68,7 +68,7 @@ async function askForLines(sarvam, name, request) {
       continue;
     }
     const { lines, dropped, saidNothing } = read(text, request.kinds);
-    const missing = lines.length || !saidNothing ? (request.missing?.(lines) ?? []) : [];
+    const missing = request.missing?.(lines) ?? [];
     faults = [...dropped.map((d) => `"${d.text.slice(0, 80)}": ${d.why}`), ...missing];
     if (!lines.length && !saidNothing) {
       faults.push(`It had no usable line. If there is nothing to list, write only ${NOTHING}.`);

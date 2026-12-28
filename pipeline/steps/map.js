@@ -110,7 +110,7 @@ export default {
     await book.saveRecord('map', { inputs, written, dropped, missing });
 
     if (dropped) print(`WARNING: ${dropped} lines from Sarvam were dropped, because they cited a sentence that doesn't exist or were not in the form asked for. They are in ${book.work('raw', 'map')}, under "dropped".`);
-    if (missing) print(`WARNING: Sarvam didn't place ${missing} events that are told out of order, so their order is marked unclear.`);
+    if (missing) print(`WARNING: Sarvam didn't place ${missing} events that may be told out of order, so their order is marked unclear.`);
     const kept = await readLifeMap(book);
     print(`${kept.people.length} people, ${kept.places.length} places, ${kept.timeline.length} events and ${kept.moments.length} possible moments are in ${book.at(LIFE_MAP)}.`);
     print(inWords(await fitOf(book, kept, sentences)));
