@@ -24,14 +24,14 @@ test('a listener picks a book from the shelf and hears an episode to its end', a
   await expect(page.getByTestId('line')).toContainText(first.opening[0].kn);
 
   // Keeps every text and caption pair the screen shows, in order.
-  await page.getByTestId('line').evaluate((line) => {
+  await page.getByRole('main').evaluate((screen) => {
     const seen = /** @type {string[][]} */ ([]);
     const note = () => {
-      const pair = ['.kannada', '.caption'].map((part) => line.querySelector(part)?.textContent?.trim() ?? '');
+      const pair = ['.kannada', '.caption'].map((part) => screen.querySelector(`[data-testid=line] ${part}`)?.textContent?.trim() ?? '');
       if (pair.join() !== seen.at(-1)?.join()) seen.push(pair);
     };
     note();
-    new MutationObserver(note).observe(line, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(note).observe(screen, { subtree: true, childList: true, characterData: true, attributes: true });
     Object.assign(window, { seen });
   });
   await page.getByRole('button', { name: text.play.kn }).click();

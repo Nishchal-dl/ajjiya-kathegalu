@@ -14,6 +14,17 @@ export const Both = ({ words, class: name = '' }) => (
   </p>
 );
 
+/** A saree border of diamonds, after Kasuti embroidery. At most once per screen. */
+export const KasutiBorder = () => (
+  <svg class="kasuti" aria-hidden="true">
+    <pattern id="kasuti" width="20" height="12" patternUnits="userSpaceOnUse">
+      <path d="M10 1L17 6L10 11L3 6Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <path d="M10 4L13 6L10 8L7 6ZM0 4L2.5 6L0 8ZM20 4L17.5 6L20 8Z" fill="currentColor" />
+    </pattern>
+    <rect width="100%" height="12" fill="url(#kasuti)" />
+  </svg>
+);
+
 /** @param {{ words: Words, children?: import('preact').ComponentChildren }} props */
 export const Message = ({ words, children }) => (
   <main class="message">

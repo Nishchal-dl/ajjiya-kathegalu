@@ -21,6 +21,8 @@ export function createPlayer(recordings, { send, onTrouble }) {
   let current = 'main';
   /** Where to start once the recording is loaded. @type {number | null} */
   let startAt = null;
+  /** Where this player itself is moving the recording to. @type {number | null} */
+  let movingTo = null;
   /** @type {ReturnType<typeof setInterval> | undefined} */
   let ticking;
 
@@ -28,14 +30,28 @@ export function createPlayer(recordings, { send, onTrouble }) {
     current = name;
     audio.src = fileUrl(recordings[name].file);
   };
+  const moveTo = (/** @type {number} */ at) => {
+    movingTo = at;
+    audio.currentTime = at;
+  };
   const report = () => {
     if (startAt === null && !audio.seeking && !audio.paused) send({ type: 'clock', audio: current, at: audio.currentTime });
   };
-  /** @type {Record<string, () => void>} */
+  /** @type {Record<string, () => unknown>} */
   const listeners = {
     loadedmetadata() {
-      if (startAt !== null) audio.currentTime = startAt;
+      if (startAt !== null) moveTo(startAt);
       startAt = null;
+    },
+    // Some phones let the lock screen move the recording without asking the page.
+    seeking() {
+      const own = movingTo !== null && Math.abs(audio.currentTime - movingTo) < 0.5;
+      if (!own && !audio.paused) send({ type: 'seek', audio: current, at: audio.currentTime });
+    },
+    seeked: () => void (movingTo = null),
+    // Also when the phone starts the sound again itself, such as after a call.
+    play() {
+      if (!audio.paused) send({ type: 'play' });
     },
     playing() {
       clearInterval(ticking);
@@ -47,7 +63,7 @@ export function createPlayer(recordings, { send, onTrouble }) {
       clearInterval(ticking);
       if (audio.paused && !audio.ended) send({ type: 'pause' });
     },
-    ended: () => send({ type: 'audioEnded', audio: current }),
+    ended: () => audio.ended && send({ type: 'audioEnded', audio: current }),
     error: onTrouble,
   };
   for (const [name, listener] of Object.entries(listeners)) audio.addEventListener(name, listener);
@@ -58,7 +74,7 @@ export function createPlayer(recordings, { send, onTrouble }) {
     do(action) {
       if (action.type === 'stop') return audio.pause();
       if (action.audio !== current) load(action.audio);
-      if (audio.readyState >= audio.HAVE_METADATA) audio.currentTime = action.at;
+      if (audio.readyState >= audio.HAVE_METADATA) moveTo(action.at);
       else startAt = action.at;
       audio.play().catch((error) => {
         // AbortError only means that something else was asked for before the sound began.
