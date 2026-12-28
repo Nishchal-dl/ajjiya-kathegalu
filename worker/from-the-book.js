@@ -78,6 +78,7 @@ export function fromTheBook(woman, episode, { sentences, lifeMap }) {
       return { claim: claimOf(kn, passages), before: before.map((line) => claimOf(line, passages)), passages, narrator: woman.kn };
     },
     otherCitations: (kn, numbers) => citationsFor(kn, numbers, sentences),
+    behind: (numbers) => cited(numbers).map(({ en }) => en),
     checks,
     line: (kn, en, numbers) => ({ type: 'book', kn, en, passages: cited(numbers).map((sentence) => passageOf(episode, sentence)) }),
   };

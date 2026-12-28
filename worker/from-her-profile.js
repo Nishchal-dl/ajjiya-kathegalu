@@ -29,6 +29,7 @@ export const fromHerProfile = {
   // All of them, whatever the line cites: together they are everything that is true of her.
   state: (kn, before) => ({ claim: kn, before, facts: AJJI.facts }),
   otherCitations: () => [],
+  behind: (numbers) => numbers.flatMap((number) => AJJI.facts[number - 1] ?? []),
   checks: {
     whole: {
       question: {

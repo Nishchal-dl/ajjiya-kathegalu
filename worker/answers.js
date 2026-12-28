@@ -26,6 +26,7 @@ import wordList from '../books/word-list.json';
  * @property {(kn: string, before: string[], numbers: number[]) => Record<string, unknown> | null} state What Prism judges a line by. Null when it cites nothing that exists.
  * @property {Record<string, { question: PrismQuestion, pass: number }>} checks About that state. All must pass.
  * @property {(kn: string, numbers: number[]) => number[][]} otherCitations What else may support a line that its own numbers don't.
+ * @property {(numbers: number[]) => string[]} behind What a line comes from, in English, for whoever translates it.
  * @property {(kn: string, en: string | null, numbers: number[]) => VoicedLine['line']} line
  */
 /**
@@ -96,7 +97,7 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
 
   const [sounds, captions] = await Promise.all([
     Promise.all(best.map(({ kn }) => orNull(sarvam.speak({ model: 'bulbul:v4-flash', text: kn, ...VOICE, codec: 'mp3', signal })))),
-    orNull(sarvam.chat({ model: WRITER, messages: captionMessages(best, source.name), maxTokens: 400, temperature: 0.2, signal })),
+    orNull(sarvam.chat({ model: WRITER, messages: captionMessages(best, source), maxTokens: 400, temperature: 0.2, signal })),
   ]);
   // A line can lean on the one before it, so nothing is said after a line without a voice.
   const missing = sounds.indexOf(null);
@@ -260,14 +261,15 @@ function bestOf(drafts, { written }) {
   return ranked.length ? ranked[0].good : null;
 }
 
-/** @param {DraftLine[]} lines @param {import('../shared/published.js').Both} name @returns {ReturnType<typeof messagesFor>} */
-const captionMessages = (lines, name) => [
+/** @param {DraftLine[]} lines @param {Source} source @returns {ReturnType<typeof messagesFor>} */
+const captionMessages = (lines, { name, behind }) => [
   {
     role: 'system',
     content: `You write the English captions of what a warm Kannada grandmother says aloud. Put each numbered sentence into one short, plain spoken English sentence. Say exactly what it says: add nothing and leave nothing out. ಮಗು, when she speaks to the listener, is "child". ${name.kn} is written ${name.en}.
-OUTPUT: one line for each sentence and nothing else: number | English sentence`,
+Under a sentence, "from" shows what it comes from. Use it only to choose the right meaning of her words. Never put anything into the caption that is only there. If "from" says "I", that is ${name.en}, and the caption keeps the person of the Kannada sentence.
+OUTPUT: one line for each numbered sentence and nothing else: number | English sentence`,
   },
-  { role: 'user', content: lines.map(({ kn }, i) => `${i + 1} | ${kn}`).join('\n') },
+  { role: 'user', content: lines.flatMap(({ kn, numbers }, i) => [`${i + 1} | ${kn}`, ...behind(numbers).map((en) => `from: ${en}`)]).join('\n') },
 ];
 
 /** By the number of the line. @param {string} text @returns {Map<number, string>} */

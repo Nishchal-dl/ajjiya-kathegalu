@@ -276,6 +276,14 @@ describe('a second round of drafts', () => {
   }, 15_000);
 });
 
+test('whoever writes the captions sees what each line comes from, and nothing still to come', async () => {
+  await writes([GOOD]);
+  await answer();
+  const request = (await standIn.requests('chat')).at(-1);
+  const [five, six] = [first.sentences[4].en, first.sentences[5].en];
+  expect(request?.json.messages[1].content).toBe(`1 | ${said[0]}\nfrom: ${six}\n2 | ${said[1]}\nfrom: ${five}\nfrom: ${six}`);
+});
+
 describe('"I" in a line about her', () => {
   test.each([
     'ದಿನಾ ದಡದಲ್ಲಿ ಕೂತು ನೋಡ್ತಿದ್ದೆ.', 'ಹುಟ್ಟು ಕೈಗೆ ತಗೊಂಡೆ ಮಗು.', 'ಅಲ್ಲೇ ಬಿಟ್ಟೆ.', 'ಆಮೇಲೆ ಮನೆಗೆ ಹೋದೆ.', 'ದೀಪ ಬೇಕು ಅಂತ ಕೇಳ್ದೆ.', 'ಅವತ್ತೇ ಪತ್ರ ಬರೆದೆ.',
