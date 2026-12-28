@@ -27,6 +27,16 @@ export const ForwardIcon = () => (
     <path d="M9 4L17 12L9 20" />
   </Icon>
 );
+export const CopyIcon = () => (
+  <Icon>
+    <path d="M9 9H20V21H9ZM15 9V3H4V15H9" />
+  </Icon>
+);
+export const DoneIcon = () => (
+  <Icon>
+    <path d="M4 13L10 19L20 6" />
+  </Icon>
+);
 export const CloseIcon = () => (
   <Icon>
     <path d="M5 5L19 19M19 5L5 19" />

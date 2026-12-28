@@ -17,6 +17,14 @@ const CLOSING_WAIT = 20;
 /** @typedef {import('../shared/published.js').Line} Line */
 /** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
 /** @typedef {'main' | 'ending'} AudioName */
+/** @typedef {{ act: string, scene: string }} SceneAt Permanent IDs. */
+/**
+ * @typedef {object} Place What is remembered of an episode.
+ * @property {string | null} act
+ * @property {string | null} scene Where to start next time. Null, like `act`, for the beginning.
+ * @property {string | null} line The furthest line heard.
+ * @property {boolean} finished
+ */
 /**
  * @typedef {object} Cue A line and where it is spoken.
  * @property {Line} line
@@ -24,6 +32,7 @@ const CLOSING_WAIT = 20;
  * @property {number} start
  * @property {number} end
  * @property {number | null} act Which act it belongs to, from 0. Null in the opening and the ending.
+ * @property {SceneAt | null} sceneAt The last scene begun by then. Null in the opening.
  * @property {boolean} secret Never shown before she says it: the moment, and Ajji's questions.
  */
 
@@ -63,17 +72,42 @@ const CLOSING_WAIT = 20;
  */
 /** @typedef {{ state: State, actions: Action[] }} Step */
 
-/** @param {EpisodeFile} episode @returns {State} */
-export function openEpisode(episode) {
+/**
+ * Opens an episode at its beginning, or at the start of the saved scene. If the episode no longer has
+ * that scene, its act starts again; if the act is gone too, the episode does.
+ * @param {EpisodeFile} episode @param {Pick<Place, 'act' | 'scene' | 'line'>} [saved] @returns {State}
+ */
+export function openEpisode(episode, saved) {
   const { main, ending } = episode.audio;
+  const cues = [...cuesOf('main', mainLines(episode), main, episode), ...cuesOf('ending', episode.ending.lines, ending, episode)];
+  /** @param {'scene' | 'act'} part */
+  const startOf = (part) => (saved?.[part] ? cues.findIndex((cue) => cue.sceneAt?.[part] === saved[part]) : -1);
+  const at = [startOf('scene'), startOf('act'), 0].find((place) => place >= 0) ?? 0;
   return {
     mode: 'ready',
-    cues: [...cuesOf('main', mainLines(episode), main, episode), ...cuesOf('ending', episode.ending.lines, ending, episode)],
-    at: 0,
-    heard: 0,
+    cues,
+    at,
+    heard: Math.max(at, cues.findIndex((cue) => cue.line.id === saved?.line)),
     passage: null,
     seconds: { main: main.seconds, ending: ending.seconds },
   };
+}
+
+/** Opens an episode as it is when it has just ended, for a listener coming back to its last screen. @param {EpisodeFile} episode */
+export const openEnded = (episode) => atTheEnd(openEpisode(episode));
+
+/** What to remember if the listener left now. A finished episode starts from its beginning next time. @param {State} state @returns {Place} */
+export function placeOf({ mode, cues, at, heard }) {
+  const finished = mode === 'ended';
+  const { act, scene } = (!finished && cues[at].sceneAt) || { act: null, scene: null };
+  return { act, scene, line: cues[heard].line.id, finished };
+}
+
+/** Whether a step reached a place to save: she begins, comes to another scene, is paused or finishes. @param {State} before @param {State} after */
+export function reachedPlace(before, after) {
+  if (after.mode === 'ready') return false;
+  if (before.mode !== after.mode && (after.mode === 'paused' || after.mode === 'ended')) return true;
+  return before.mode === 'ready' || before.mode === 'ended' ? before.mode !== after.mode : placeOf(before).scene !== placeOf(after).scene;
 }
 
 /** @param {State} state @returns {Line} */
@@ -168,8 +202,7 @@ const rules = {
       if (audio !== state.cues[state.at].audio) return stay(state);
       // The main recording ends with the closing question.
       if (audio === 'main') return waitAfter(state, state.cues.findLastIndex((cue) => cue.audio === 'main'));
-      const last = state.cues.length - 1;
-      return stay({ ...state, mode: 'ended', at: last, heard: last });
+      return stay(atTheEnd(state));
     },
   },
   // It ends by itself: with the clock inside the episode, with `waitOver` after the closing question.
@@ -194,6 +227,9 @@ const rules = {
 
 /** @param {State} state @returns {Step} */
 const stay = (state) => ({ state, actions: [] });
+
+/** @param {State} state @returns {State} */
+const atTheEnd = (state) => ({ ...state, mode: 'ended', at: state.cues.length - 1, heard: state.cues.length - 1 });
 
 /** Plays from the start of a line. @param {State} state @param {number} at @returns {Step} */
 function playLine(state, at) {
@@ -224,10 +260,14 @@ function cuesOf(audio, lines, recording, episode) {
   // Act 4 ends with the closing question, though that comes after its last scene.
   const closing = new Set(episode.closing.map((l) => l.id));
   const acts = episode.acts.map((act) => new Set(act.scenes.flatMap((scene) => scene.lines.map((l) => l.id))));
+  const scenes = episode.acts.flatMap((act) => act.scenes.map((scene) => ({ act: act.id, scene: scene.id, first: scene.lines[0].id })));
+  /** Through the closing and the ending it stays the last scene. @type {SceneAt | null} */
+  let sceneAt = audio === 'main' ? null : (scenes.at(-1) ?? null);
   const times = new Map(recording.times.map((t) => [t.line, t]));
   return lines.map((line) => {
     const time = times.get(line.id);
     if (!time) throw new Error(`Line ${line.id} has no time in the ${audio} recording`);
+    sceneAt = scenes.find(({ first }) => first === line.id) ?? sceneAt;
     const act = closing.has(line.id) ? 3 : acts.findIndex((ids) => ids.has(line.id));
     return {
       line,
@@ -235,6 +275,7 @@ function cuesOf(audio, lines, recording, episode) {
       start: time.start,
       end: time.end,
       act: act < 0 ? null : act,
+      sceneAt,
       secret: line.id === episode.momentLine || asks(line) !== undefined,
     };
   });

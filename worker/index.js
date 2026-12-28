@@ -1,5 +1,6 @@
 // The live requests. Every other address gets the app's one page: see `assets` in wrangler.jsonc.
 import { liveKeys } from '../shared/published.js';
+import { me, openPrivateLink, savePlace } from './listeners.js';
 
 /** @typedef {import('../shared/published.js').BookFile} BookFile */
 /** @typedef {import('../shared/published.js').BookForApp} BookForApp */
@@ -8,11 +9,17 @@ import { liveKeys } from '../shared/published.js';
 export default {
   /** @param {Request} request @param {WorkerEnv} env @returns {Promise<Response>} */
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const { pathname, origin } = new URL(request.url);
     const [, area, ...rest] = pathname.split('/');
+    if (request.method === 'PUT' && pathname === '/api/progress') {
+      // Browsers always say which site a changing request comes from.
+      return request.headers.get('Origin') === origin ? savePlace(request, env) : problem(403);
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') return problem(405);
 
     if (area === 'files') return publicFile(request, env, rest.join('/'));
+    if (area === 'l') return openPrivateLink(request, env, rest.join('/'));
+    if (pathname === '/api/me') return me(request, env);
     if (area === 'api' && rest[0] === 'books') {
       if (rest.length === 1) return fresh({ books: await shelf(env) });
       if (rest.length === 2) {

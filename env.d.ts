@@ -12,6 +12,8 @@ declare global {
   interface WorkerEnv {
     DB: import('@cloudflare/workers-types').D1Database;
     FILES: import('@cloudflare/workers-types').R2Bucket;
+    /** The built app. */
+    ASSETS: import('@cloudflare/workers-types').Fetcher;
     /** A secret when deployed. */
     SARVAM_API_KEY?: string;
     /** Set only for tests and local development, to the stand-in's address. */

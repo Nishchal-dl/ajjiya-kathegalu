@@ -14,6 +14,8 @@ export default defineConfig({
           cloudflareTest(async ({ inject }) => ({
             wrangler: { configPath: './wrangler.jsonc' },
             miniflare: {
+              // These tests need no build: this page stands for the app.
+              assets: { directory: 'tests/worker/app', binding: 'ASSETS' },
               bindings: {
                 TEST_MIGRATIONS: await readD1Migrations('worker/migrations'),
                 SARVAM_ADDRESS: inject('standIn'),
