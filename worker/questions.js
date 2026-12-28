@@ -43,13 +43,13 @@ export async function askQuestion(request, env, context) {
     if (!question) return { recording: 'not-heard' };
     const { told, later } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
     const previous = previousQuestion && previousAnswer ? { question: previousQuestion, answer: previousAnswer } : null;
-    const { sort, onlyGraphic } = await sortQuestion(sarvam, { question, previous, woman: found.book.woman.kn, told, later }, time.signal);
+    const { sort, graphic } = await sortQuestion(sarvam, { question, previous, woman: found.book.woman.kn, told, later }, time.signal);
     if (sort === 'not-heard') return { recording: sort };
     if (sort !== 'answerable' && sort !== 'about-ajji' && sort !== 'not-sure') return { recording: sort, asked: question };
 
     // From here on nothing gets `later`.
     const source = sort === 'about-ajji' ? fromHerProfile : sort === 'answerable' && told.sentences.length ? fromTheBook(found.book.woman, found.episode, told) : null;
-    const lines = source && (await writeAnswer(sarvam, source, { question, previous }, time));
-    return lines ? { lines, asked: question } : { recording: onlyGraphic ? 'wont-say' : 'not-sure', asked: question };
+    const lines = source && (await writeAnswer(sarvam, source, { question, previous, graphic }, time));
+    return lines ? { lines, asked: question } : { recording: graphic ? 'wont-say' : 'not-sure', asked: question };
   });
 }

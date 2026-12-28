@@ -12,7 +12,8 @@ import wordList from '../books/word-list.json';
 /** @typedef {import('../shared/live.js').VoicedLine} VoicedLine */
 /** @typedef {import('../shared/sarvam.js').PrismQuestion} PrismQuestion */
 /** @typedef {{ question: string, answer: string }} Exchange A question and what she said to it. */
-/** @typedef {{ question: string, previous: Exchange | null }} Asked `previous` only shows what the question refers to. */
+/** @typedef {{ question: string, previous: Exchange | null }} Heard `previous` only shows what the question refers to. */
+/** @typedef {Heard & { graphic: boolean }} Asked `graphic` when they want to hear how something painful was done, or what it looked like. */
 /**
  * What one kind of answer is written from and checked against.
  * @typedef {object} Source
@@ -74,12 +75,15 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
       return text === null ? null : checked(sarvam, source, asked, linesIn(text, source.type), orNull, decideBy);
     }),
   );
-  const best = bestOf(drafts.filter((draft) => draft !== null), source);
+  let best = bestOf(drafts.filter((draft) => draft !== null), source);
   if (!best) {
     // She may only say that she isn't sure if a whole draft was judged, or if nothing stood in the way of that.
     if (!failures.length || drafts.some((draft) => draft?.length && draft.every(({ passed, answers }) => passed === false || (passed && answers !== null)))) return null;
     throw failure();
   }
+  // She confirms what happened, and gives no more.
+  if (asked.graphic) best = [best.find(({ answers }) => answers) ?? best[0]];
+
   const [sounds, captions] = await Promise.all([
     Promise.all(best.map(({ kn }) => orNull(sarvam.speak({ model: 'bulbul:v4-flash', text: kn, ...VOICE, codec: 'mp3', signal })))),
     orNull(sarvam.chat({ model: WRITER, messages: captionMessages(best, source.name), maxTokens: 400, temperature: 0.2, signal })),
@@ -97,7 +101,7 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
 }
 
 /** @param {Source} source @param {Asked} asked @returns {Parameters<import('../shared/sarvam.js').Sarvam['chat']>[0]['messages']} */
-function messagesFor({ instructions, material, type }, { question, previous }) {
+function messagesFor({ instructions, material, type }, { question, previous, graphic }) {
   return [
     { role: 'system', content: instructions },
     {
@@ -108,7 +112,9 @@ function messagesFor({ instructions, material, type }, { question, previous }) {
           ? [`JUST BEFORE THIS, only to show what the question refers to. It may be wrong, so take no fact from it:\nThe listener: ${quoted(previous.question)}\nYou: ${quoted(previous.answer)}`]
           : []),
         `THE LISTENER'S QUESTION:\n${quoted(question)}`,
-        `Write one to four lines, each starting with "${type} |".`,
+        graphic
+          ? `They want to hear how something painful was done, or what it looked like. Don't tell that. Write one line, starting with "${type} |", that only says in plain words that it happened.`
+          : `Write one to four lines, each starting with "${type} |".`,
       ].join('\n\n'),
     },
   ];
@@ -148,7 +154,7 @@ function saysTheSame(one, other) {
 
 /**
  * Judges the lines of one draft.
- * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {Source} source @param {Asked} asked @param {DraftLine[]} lines @param {OrNull} orNull @param {AbortSignal} signal
+ * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {Source} source @param {Heard} asked @param {DraftLine[]} lines @param {OrNull} orNull @param {AbortSignal} signal
  * @returns {Promise<DraftLine[]>}
  */
 async function checked(sarvam, source, { question, previous }, lines, orNull, signal) {

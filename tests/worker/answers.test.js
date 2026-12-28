@@ -232,17 +232,17 @@ describe('which lines are said', () => {
     expect(await answer()).toEqual({ recording: 'not-sure', asked: ASKED });
   });
 
-  test('when only graphic detail was wanted and no line passes, she says that she will not go into it', async () => {
-    await standIn.reply('prism', { value: { more: 0.1 } });
+  test('when graphic detail was wanted she confirms in one plain line, or says that she will not go into it', async () => {
+    await standIn.reply('prism', { value: { graphic: 0.9 } });
     await writes([GOOD, GOOD, GOOD]);
     for (const kn of said) await finds(kn, { plain: 0.1 });
     expect(await answer()).toEqual({ recording: 'wont-say', asked: ASKED });
 
-    // What the book plainly says is still told.
     await standIn.reset();
-    await standIn.reply('prism', { value: { more: 0.1 } });
+    await standIn.reply('prism', { value: { graphic: 0.9 } });
     await writes([GOOD]);
-    expect(words(await answer())).toEqual(said);
+    expect(words(await answer())).toEqual([said[0]]);
+    expect((await standIn.requests('chat'))[0].json.messages[1].content).toContain('Write one line');
   });
 });
 

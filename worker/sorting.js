@@ -6,7 +6,8 @@
  * - `about-ajji`: by her profile
  * - `not-sure`: the book may hold an answer, but too doubtfully to say anything about it
  *
- * `onlyGraphic` says that they want graphic detail and nothing else, which she won't go into.
+ * `graphic` says that they want to hear how something painful was done or what it looked like, which she
+ * won't go into.
  * @typedef {'answerable' | 'about-ajji' | 'not-sure' | 'not-in-book' | 'coming-later' | 'off-topic' | 'ai-character' | 'not-heard'} Sort
  */
 
@@ -30,8 +31,8 @@ const CUT_OFFS = {
   found: 0.2,
   /** Answered so far this clearly, it doesn't matter that more comes later. */
   sure: 0.5,
-  /** Below this, they want nothing but graphic detail. */
-  more: 0.5,
+  /** From here on, they want graphic detail. Real questions that did scored 0.90 or more, and others 0.26 or less. */
+  graphic: 0.5,
 };
 
 /** Said only when there was an exchange before this question. */
@@ -52,12 +53,12 @@ const questions = {
     },
   },
   told: { type: 'noul', instructions: 'Do the sentences in `told` answer the `question`, at least in part?' },
-  more: {
+  graphic: {
     type: 'noul',
-    instructions: 'Does the `question` ask for anything other than graphic detail of violence, abuse, sex, injury or dying?',
+    instructions: 'Does the `question` ask to hear how a death, beating, abuse or injury was carried out, or what the wounds or body looked like?',
     criteria: {
-      true: 'It asks about something else, or whether, why or when something painful happened',
-      false: 'It only asks how the painful thing was done, what it looked like, or for its details',
+      true: 'It asks for the method or the physical details of something violent or deadly',
+      false: 'It asks about anything else, or only whether, when or why something painful happened',
     },
   },
   later: { type: 'noul', instructions: 'Do the sentences in `later` answer the `question`, at least in part?' },
@@ -66,8 +67,8 @@ const questions = {
 /**
  * One request to Prism. It may see what comes later, because it writes nothing: only the sort leaves here.
  * @param {import('../shared/sarvam.js').Sarvam} sarvam
- * @param {import('./answers.js').Asked & { woman: string, told: Material, later: Material }} asked
- * @param {AbortSignal} signal @returns {Promise<{ sort: Sort, onlyGraphic: boolean }>}
+ * @param {import('./answers.js').Heard & { woman: string, told: Material, later: Material }} asked
+ * @param {AbortSignal} signal @returns {Promise<{ sort: Sort, graphic: boolean }>}
  */
 export async function sortQuestion(sarvam, { question, previous, woman, told, later }, signal) {
   const wordsOf = (/** @type {Material} */ { sentences, lifeMap }) => [...sentences, ...lifeMap].map(({ kn }) => kn);
@@ -76,9 +77,9 @@ export async function sortQuestion(sarvam, { question, previous, woman, told, la
     questions: previous ? Object.fromEntries(Object.entries(questions).map(([id, one]) => [id, { ...one, instructions: one.instructions + FOLLOW_UP }])) : questions,
     signal,
   });
-  const { about, more } = answers;
-  if (about.type !== 'choice' || more.type !== 'noul' || answers.told.type !== 'noul' || answers.later.type !== 'noul') throw new Error('Prism answered in another way');
-  return { sort: sortOf(about, answers.told.noul, answers.later.noul), onlyGraphic: more.noul < CUT_OFFS.more };
+  const { about, graphic } = answers;
+  if (about.type !== 'choice' || graphic.type !== 'noul' || answers.told.type !== 'noul' || answers.later.type !== 'noul') throw new Error('Prism answered in another way');
+  return { sort: sortOf(about, answers.told.noul, answers.later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
 }
 
 /** @param {Extract<import('../shared/sarvam.js').PrismAnswer, { type: 'choice' }>} about @param {number} before @param {number} after @returns {Sort} */

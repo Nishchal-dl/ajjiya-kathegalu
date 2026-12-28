@@ -198,7 +198,7 @@ class Room {
 
     prism({ json }, value = {}) {
       const answers = Object.fromEntries(
-        Object.entries(json.questions).map(([id, question]) => [id, prismAnswer(/** @type {any} */ (question), value[id])]),
+        Object.entries(json.questions).map(([id, question]) => [id, prismAnswer(/** @type {any} */ (question), value[id] ?? USUAL[id])]),
       );
       return ok({ model: json.model, answers, usage: { input_tokens: tokens(JSON.stringify(json)), output_tokens: 0 } });
     },
@@ -345,6 +345,9 @@ function pageCounts({ pages }) {
   const good = pages.filter(Boolean).length;
   return { pages_total: pages.length, pages_processed: pages.length, pages_succeeded: good, pages_failed: pages.length - good };
 }
+
+/** A noul is high unless something is wrong, but few questions ask for graphic detail. @type {Record<string, number>} */
+const USUAL = { graphic: 0.03 };
 
 /** @param {{ type: string, criteria?: any }} question @param {any} wanted */
 function prismAnswer({ type, criteria }, wanted) {
