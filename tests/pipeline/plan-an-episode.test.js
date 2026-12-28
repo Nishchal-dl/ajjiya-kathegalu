@@ -155,8 +155,10 @@ describe('planning', () => {
     ]);
     expect(await settle(page)).toMatchObject({ status: 409, error: expect.stringContaining('3 things in the scenes must be put right') });
 
-    expect(await page.save('card', { scene: second.id, place: { en: 'the well', sentences: ['11.1'] }, action: second.action })).toMatchObject({ status: 409, error: expect.stringContaining('not in this scene') });
-    await page.save('card', { scene: second.id, place: { en: 'the well', sentences: ['10.1'] }, action: second.action });
+    expect(await page.save('source', { scene: second.id, of: 'place', sentence: '11.1', shows: true })).toMatchObject({ status: 409, error: expect.stringContaining('not in this scene') });
+    await page.save('card', { scene: second.id, place: 'the well', action: 'She waits' });
+    const marked = await page.save('source', { scene: second.id, of: 'place', sentence: '10.1', shows: true });
+    expect(sceneAt(marked.data, 1, 2)).toMatchObject({ place: { en: 'the well', sentences: ['10.1'] }, action: { en: 'She waits', sentences: ['10.2'] } });
     await page.save('drop', { scene: third.id });
     expect((await settle(page)).approvals.plan.state).toBe('approved');
     // The sentence that shows the place leaves the scene.

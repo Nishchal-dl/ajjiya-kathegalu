@@ -184,11 +184,7 @@ function SceneForm({ scene, number, shared }) {
   const chosen = picked.filter((id) => scene.sentences.includes(id));
 
   /** @param {'place' | 'action'} what @param {string} id */
-  const toggle = (what, id) => {
-    const now = scene[what].sentences;
-    const card = { place: scene.place, action: scene.action };
-    act('card', { scene: scene.id, ...card, [what]: { ...card[what], sentences: now.includes(id) ? now.filter((s) => s !== id) : [...now, id] } });
-  };
+  const toggle = (what, id) => act('source', { scene: scene.id, of: what, sentence: id, shows: !scene[what].sentences.includes(id) });
   /** @param {string} name @param {object} input */
   const send = async (name, input) => {
     if (await act(name, input)) setPicked([]);
@@ -196,7 +192,7 @@ function SceneForm({ scene, number, shared }) {
 
   return (
     <div class="scene-form">
-      <form onSubmit={async (e) => { e.preventDefault(); if (await act('card', { scene: scene.id, place: { ...scene.place, en: place }, action: { ...scene.action, en: action } })) mark(scene.id)(false); }}>
+      <form onSubmit={async (e) => { e.preventDefault(); if (await act('card', { scene: scene.id, place, action })) mark(scene.id)(false); }}>
         <label>Where it happens<input value={place} onInput={(e) => { setPlace(e.currentTarget.value); mark(scene.id)(e.currentTarget.value.trim() !== scene.place.en || action.trim() !== scene.action.en); }} /></label>
         <label>What she does<input value={action} onInput={(e) => { setAction(e.currentTarget.value); mark(scene.id)(e.currentTarget.value.trim() !== scene.action.en || place.trim() !== scene.place.en); }} /></label>
         {!isSaved && <button class="small-button">Save these words</button>}

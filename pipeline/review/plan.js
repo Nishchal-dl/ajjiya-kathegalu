@@ -2,7 +2,7 @@
 import * as v from 'valibot';
 import { readChoices, Words } from '../choices.js';
 import { Refusal, writeJson } from '../files.js';
-import { endsWithMoment, newScene, openPlan, PLAN, planFile, readPlan, Shown } from '../plan.js';
+import { endsWithMoment, newScene, openPlan, PLAN, planFile, readPlan } from '../plan.js';
 import { action } from './action.js';
 
 /** @typedef {import('../books.js').Book} Book */
@@ -118,12 +118,18 @@ export default {
       if (target) target.sentences = open.story.inOrder([...new Set([...target.sentences, ...ids])]);
     }),
 
-    /** Corrects what a scene's place and action are, and which of its sentences show them. */
-    card: change(v.strictObject({ scene, place: Shown, action: Shown }), ({ plan }, { scene: id, place, action }) => {
+    /** Corrects the words for a scene's place and action. */
+    card: change(v.strictObject({ scene, place: v.pipe(v.string(), v.trim()), action: v.pipe(v.string(), v.trim()) }), ({ plan }, { scene: id, place, action }) => {
       const found = findScene(plan, id);
-      const other = [...place.sentences, ...action.sentences].find((s) => !found.sentences.includes(s));
-      if (other) throw new Refusal(`Sentence ${other} is not in this scene.`);
-      Object.assign(found, { place, action });
+      found.place.en = place;
+      found.action.en = action;
+    }),
+
+    /** Says whether a sentence shows its scene's place or action. */
+    source: change(v.strictObject({ scene, of: v.picklist(['place', 'action']), sentence: v.string(), shows: v.boolean() }), ({ plan }, { scene: id, of, sentence, shows }) => {
+      const found = findScene(plan, id);
+      if (!found.sentences.includes(sentence)) throw new Refusal(`Sentence ${sentence} is not in this scene.`);
+      found[of].sentences = found.sentences.filter((s) => (s === sentence ? shows : found[of].sentences.includes(s)));
     }),
 
     titles: change(v.strictObject({ title: Words, acts: v.pipe(v.array(Words), v.length(4)) }), ({ plan }, { title, acts }) => {

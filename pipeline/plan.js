@@ -32,7 +32,7 @@ import { movedEvents, storyOf, timeIn } from './timeline.js';
 
 const id = v.pipe(v.string(), v.regex(/^[a-z0-9]{12}$/, 'must be a random ID of 12 letters or digits'));
 /** Words in English, and the sentences of the scene that show it. */
-export const Shown = v.strictObject({ en: v.pipe(v.string(), v.trim()), sentences: v.array(v.string()) });
+const Shown = v.strictObject({ en: v.pipe(v.string(), v.trim()), sentences: v.array(v.string()) });
 const Scene = v.strictObject({
   id,
   place: Shown,
