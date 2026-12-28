@@ -311,6 +311,10 @@ describe('deciding', () => {
     await pass(page, LAWYER);
     let now = await page.save('edit', edited(lineWith(data, LAWYER), { kn: 'ಅವಳು ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ.' }));
     expect(lineWith(now.data, 'ಅವಳು ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ.')).toMatchObject({ state: 'unchecked', by: 'person' });
+    // The doubted line after it can still be decided on, though it will be checked again too.
+    expect(lineWith(now.data, NIGHT).state).toBe('waiting');
+    expect(lineWith((await pass(page, NIGHT)).data, NIGHT).state).toBe('settled');
+    expect((await shop.run('status life')).said).toMatch(/score 1 +out of date: 4 lines/);
     await score();
     now = await page.look();
     expect(lineWith(now.data, 'ಅವಳು ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ.')).toMatchObject({ state: 'clear' });

@@ -43,7 +43,7 @@ import { actApproval, readChanges } from './script.js';
 /** @typedef {Awaited<ReturnType<typeof checksOf>>} Checks */
 /** @typedef {Checks['lines'][number]} CheckedLine */
 /**
- * - `unchecked`: it, or something its scores depend on, has changed since it was checked
+ * - `unchecked`: it, or a line just before it, has changed since it was checked
  * - `clear`: nothing to decide
  * - `waiting`: for a person's decision
  * - `settled`: a person has decided
@@ -159,7 +159,9 @@ export async function checksOf(book, episode, view) {
     const scores = ready.get(line.id) ?? null;
     const isCurrent = scores !== null && (line.type !== 'book' || scores.before === printOf(before));
     const from = printOf(view.contentOf(line));
-    const fails = isCurrent ? failuresOf(scores) : [];
+    // Only the lines before it may have changed since. A doubt stands until it is checked again, so that
+    // rewriting one line doesn't keep a person from deciding on the next.
+    const fails = scores ? failuresOf(scores) : [];
     const pass = passes.findLast((p) => p.line === line.id && p.from === from && !p.undone) ?? null;
     const by = wordedBy(line, changes);
     // Claude's word is about the line as it was then, or as Claude left it.
@@ -167,14 +169,14 @@ export async function checksOf(book, episode, view) {
     const isDecided = pass !== null || (line.type === 'dramatised' && !fails.length && by === 'person');
     const needsDecision = fails.length > 0 || line.type === 'dramatised';
     /** @type {LineState} */
-    const state = !isCurrent ? 'unchecked' : !needsDecision ? 'clear' : isDecided ? 'settled' : 'waiting';
+    const state = !scores ? 'unchecked' : needsDecision ? (isDecided ? 'settled' : 'waiting') : isCurrent ? 'clear' : 'unchecked';
     return {
       line,
       part,
       before,
       from,
-      /** Those of its own words and passages, even when the whole line must be asked about again. */
       scores,
+      /** Whether nothing its scores depend on has changed since, the lines before it included. */
       isCurrent,
       fails,
       doubtful: fails.length ? doubtfulIn(scores?.words ?? null) : [],
@@ -205,7 +207,7 @@ export async function checksOf(book, episode, view) {
   /** @type {number | null} */
   const contrast = scenes.contrast?.from === printOf(contrastState(view.parts)) ? scenes.contrast.made : null;
 
-  const unchecked = lines.filter((l) => l.state === 'unchecked').length;
+  const unchecked = lines.filter((l) => !l.isCurrent).length;
   const waiting = lines.filter((l) => l.state === 'waiting');
   return {
     lines,
@@ -213,6 +215,7 @@ export async function checksOf(book, episode, view) {
     contrast,
     hasContrast: contrast === null ? null : contrast >= PASS.whole,
     isScored: runs.length > 0,
+    /** Lines that `score` must ask about again, whatever their state. */
     unchecked,
     /** Whether `score` has nothing left to ask. */
     isChecked: !unchecked && contrast !== null && checkedScenes.every((s) => s.scores),
