@@ -74,9 +74,13 @@ async function heard(path) {
 }
 
 describe('recording', () => {
-  test('is refused until both reviews are complete, and costs nothing until then', async () => {
+  test('is refused until the second review is complete, and costs nothing until then', async () => {
     await firstReviewed();
     expect(await record()).toMatchObject({ code: 1, said: expect.stringContaining("record can't start: second-review is") });
+    expect(spoken()).toEqual([]);
+  });
+
+  test('is refused again once a line has gone back to the first review', async () => {
     await secondReviewed();
     const read = await review();
     const line = linesOf((await read.look()).data, '1.2')[0];

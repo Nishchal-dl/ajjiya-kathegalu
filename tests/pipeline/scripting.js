@@ -91,7 +91,7 @@ export function scripting(shop) {
     answers();
     await shop().startFrom(`first reviewed ${JSON.stringify(given)}`, async () => {
       await planned(given);
-      expect(await draft({ change: shorter })).toMatchObject({ code: 0 });
+      expect(await draft({ change: shortest })).toMatchObject({ code: 0 });
       expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
       await approveActs();
     });
@@ -143,3 +143,5 @@ export const swap = (part, at, now) => (/** @type {AnswerLine[]} */ lines) => {
 export const all = (...changes) => (/** @type {AnswerLine[]} */ lines) => changes.reduce((now, change) => change(now), lines);
 /** Fewer lines in every scene but 2.3, since each costs two requests. @param {AnswerLine[]} lines */
 export const shorter = (lines) => lines.filter((l, i) => l.kind !== 'BOOK' || l.part === '2.3' || !/^\d/.test(l.part) || lines.slice(0, i).filter((o) => o.part === l.part).length < 4);
+/** Two book lines in every scene, for tests that ask, voice and join every line. @param {AnswerLine[]} lines */
+const shortest = (lines) => lines.filter((l, i) => l.kind !== 'BOOK' || lines.slice(0, i).filter((o) => o.kind === 'BOOK' && o.part === l.part).length < 2);
