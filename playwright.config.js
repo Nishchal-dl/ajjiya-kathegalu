@@ -13,7 +13,13 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   forbidOnly: Boolean(process.env.CI),
-  use: { ...devices['Pixel 7'], baseURL, trace: 'retain-on-failure' },
+  use: {
+    ...devices['Pixel 7'],
+    baseURL,
+    trace: 'retain-on-failure',
+    // Chromium's own fake microphone, which beeps, and a listener who allows it.
+    launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+  },
   webServer: {
     command: `node scripts/serve-for-test.js ${process.env.AJJI_TEST_PORT} ${process.env.AJJI_STAND_IN_PORT}`,
     url: `${baseURL}/api/books`,

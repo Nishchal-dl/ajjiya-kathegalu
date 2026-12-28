@@ -39,7 +39,8 @@ export const preparePhone = (page, rate = 0.25) =>
     phone.hurryTo = 0;
     // The line just before the wanted one plays at its own speed, so that the wanted one is never missed.
     phone.setSpeed = () => {
-      const left = phone.hurryTo - phone.place();
+      // Without lines on the screen she is talking with the listener, and nothing is hurried.
+      const left = phone.place() < 0 ? 0 : phone.hurryTo - phone.place();
       const speed = left > 3 ? 8 : left > 1 ? 4 : left === 1 ? 1 : rate;
       if (phone.sound && phone.sound.playbackRate !== speed) phone.sound.playbackRate = speed;
     };

@@ -17,6 +17,11 @@ export const PauseIcon = () => (
     <path d="M8 4V20M16 4V20" stroke-width="4" stroke-linecap="butt" />
   </Icon>
 );
+export const MicIcon = () => (
+  <Icon>
+    <path d="M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11ZM5 11A7 7 0 0 0 19 11M12 18V22" />
+  </Icon>
+);
 export const BackIcon = () => (
   <Icon>
     <path d="M15 4L7 12L15 20" />

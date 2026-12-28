@@ -31,11 +31,16 @@ export function createLockScreen({ book, episode }, send) {
   for (const [button, event] of buttons) on(button, () => send(event));
 
   return {
-    /** She always starts at the start of a line, and waits from the end of one. @param {State} state */
-    show({ mode, cues, at, seconds }) {
-      session.playbackState = mode === 'playing' || mode === 'waiting' ? 'playing' : mode === 'paused' ? 'paused' : 'none';
+    /**
+     * She always starts at the start of a line, and waits from the end of one. During a talk it stays
+     * the story's, stopped after that line: while she listens it says paused, and play carries on.
+     * @param {State} state
+     */
+    show({ mode, cues, at, seconds, talk }) {
+      const silent = ['paused', 'listening', 'refused'].includes(mode);
+      session.playbackState = mode === 'ready' || mode === 'ended' ? 'none' : silent ? 'paused' : 'playing';
       const { audio, start, end } = cues[at];
-      const position = mode === 'waiting' ? end : start;
+      const position = mode === 'waiting' || talk ? end : start;
       session.setPositionState?.({ duration: seconds[audio], position: Math.min(position, seconds[audio]), playbackRate: 1 });
     },
     close() {
