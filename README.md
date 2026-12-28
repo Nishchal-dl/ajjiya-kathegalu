@@ -49,6 +49,10 @@ node pipeline prepare-spoken <book> <n> # writes instructions for Claude Code, w
 node pipeline load-spoken <book> <n>    # checks what Claude wrote, and loads it
 node pipeline prepare-draft <book> <n>  # writes instructions for Claude Code, which writes the script; --only 2.3 for one scene
 node pipeline load-draft <book> <n>     # checks the script Claude wrote, and loads it; the same options
+node pipeline score <book> <n>           # Prism checks every line against its passages, and every scene
+node pipeline prepare-recheck <book> <n> # writes instructions for Claude Code, which compares the flagged lines with the page
+node pipeline load-recheck <book> <n>    # checks what Claude said, and loads its fixes; then run score again
+node pipeline settle <book> <n>          # opens the lines still flagged, and the dramatised ones, which you rewrite, cut or pass
 node pipeline script <book> <n>         # opens the script, which you read, reword and approve one act at a time
 node pipeline review                  # the same page, for every book
 ```
@@ -62,6 +66,12 @@ node pipeline review                  # the same page, for every book
   - **Refused when loading, and stops approval:** letters of another script, a citation the plan doesn't have, a missing or misplaced question, moment or spoken note, a second dramatised line in an act, one in a scene with adult content, and asides over 22% of the scenes.
   - **Loaded, but waits until you reword or accept it:** four or more of the book's words in a row outside an introduced quote, gendered address, ಮಗು straight after a name, and Ajji mentioning her father.
   - **Only pointed out:** bookish words, asides in scenes with adult content, and Ajji's questions in a marked episode.
+- **Checks:** `score` asks only about what has changed since it last ran: the changed lines, and the three after each, since those were checked with the lines before them. It never changes a line. The pass marks are in `shared/checks.js`.
+  - **Flagged:** a book line under 0.8 as a whole or with a word under 0.3, and an aside or dramatised line under 0.8 for holding no book fact.
+  - **Yours to decide:** every line still flagged after Claude's recheck, and every dramatised line. Passing one keeps your reason, and lasts until its words, type or passages change. A line you rewrite is checked again.
+  - **Only pointed out:** a scene without a place or an action, an opening that doesn't contrast with the ending, and a scene where more than a third of the lines fail.
+  - **Kept in `episodes/<n>/`:** `scores/` and `rechecks/` hold everything each run and each answer of Claude's said, and `passes.json` your reasons.
+- **First review:** complete when every act is approved, every line has been checked as it now stands, and none waits for a decision. Then `status` shows `script` as done, and later steps that need it can start. An act can't be approved while a line in it waits. What you settled isn't asked again there, and passing a line doesn't cancel its act's approval.
 - **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 

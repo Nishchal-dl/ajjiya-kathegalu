@@ -193,3 +193,17 @@ mark { background: #f7e9ea; color: inherit; box-shadow: inset 0 -2px var(--maroo
 .word-list { display: grid; gap: 4px; margin: 8px 0; }
 .word-list [lang='kn'] { font-size: 16px; }
 .lines .empty { padding: 12px; }
+
+.settle .to-decide { border-left: 4px solid var(--maroon); }
+.passing { background: none; padding-block: 5px; grid-template-columns: 30px minmax(0, 1fr) auto; }
+.passing [lang='kn'] { color: var(--grey); font-size: 16px; }
+.settle .said { display: grid; gap: 8px; align-content: start; }
+.doubt { font-size: 14px; border-left: 3px solid var(--maroon); background: #f7e9ea; padding: 3px 10px; }
+.doubt.soft { background: none; border-color: var(--rule); color: var(--grey); }
+.doubt [lang='kn'], .claude [lang='kn'] { font-size: 16px; }
+.claude { font-size: 14px; border-left: 3px solid var(--ink); padding: 3px 10px; }
+.settle .row { gap: 12px; align-items: center; }
+.small-button.other { background: none; color: var(--maroon); box-shadow: inset 0 0 0 1.5px var(--maroon); }
+.pass .chip { background: #fff; color: var(--ink); font: 14px var(--small); padding: 4px 10px; margin: 0; cursor: pointer; }
+.pass .chip[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.settle code { overflow-wrap: anywhere; }

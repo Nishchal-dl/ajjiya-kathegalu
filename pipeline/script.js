@@ -241,6 +241,7 @@ function noticesOf({ settings }, { story, moment, lifeMap, chosen, content }, sc
         if (!sentences.length) fault(part, line, 'This book line cites no sentence of the book.');
         const gone = sentences.filter((id) => !story.sentences.has(id));
         if (gone.length) fault(part, line, `This line cites ${gone.join(', ')}, which ${gone.length === 1 ? 'is' : 'are'} no longer in the book.`);
+        // A book line that speaks as the woman ("I saw") belongs here, as a `decide`: Prism passes it.
       }
       if (type === 'dramatised' && !scene) fault(part, line, 'Dramatised lines belong only in scenes.');
       if (type === 'dramatised' && isAdult) fault(part, line, 'A scene with adult content has no dramatised lines.');

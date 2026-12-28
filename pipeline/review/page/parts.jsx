@@ -55,3 +55,11 @@ export function BothForm({ name, saved, start, mark, save }) {
     </form>
   );
 }
+
+/** Marks whole words in a line. It ignores joining marks, and punctuation between words. @param {string} kn @param {string[]} found */
+export function marked(kn, found) {
+  if (!found.length) return kn;
+  const letters = '[\\p{L}\\p{M}\\p{N}\\u200B-\\u200D]';
+  const patterns = found.map((words) => words.split(' ').map((word) => [...word.replace(/[\u200B-\u200D]/g, '')].map((c) => `${c}[\\u200B-\\u200D]*`).join('')).join('[^\\p{L}\\p{M}\\p{N}]+'));
+  return kn.split(new RegExp(`(?<!${letters})(${patterns.join('|')})(?!${letters})`, 'u')).map((piece, i) => (i % 2 ? <mark key={i}>{piece}</mark> : piece));
+}
