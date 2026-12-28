@@ -1,0 +1,176 @@
+/* Colours and fonts are set in the Design section of doc/prd.md. */
+:root {
+  --cotton: #f6f7f4;
+  --maroon: #7a1f2b;
+  --ink: #1e2440;
+  --ajji: #34406f;
+  --ajji-ground: #e4e7ef;
+  --grey: #555b70;
+  --rule: #c5c9d1;
+  --story: 'Tiro Kannada', serif;
+  --small: 'Noto Sans Kannada', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--cotton);
+  color: var(--ink);
+  font: 20px/1.6 var(--story);
+}
+
+main {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 24px 24px max(24px, env(safe-area-inset-bottom));
+}
+
+h1,
+h2 {
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.english,
+.small,
+.caption {
+  font-family: var(--small);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--grey);
+}
+
+.english {
+  display: block;
+}
+
+.large {
+  font-size: 26px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--maroon);
+  color: var(--cotton);
+  font: 20px var(--story);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #3b62c4;
+  outline-offset: 2px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  text-align: center;
+}
+
+/* Shelf */
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.book {
+  border-top: 1.5px solid var(--rule);
+  padding-top: 20px;
+}
+
+.book h2 {
+  color: var(--maroon);
+}
+
+.book > .small {
+  margin-top: 8px;
+}
+
+.book ul {
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.episode {
+  display: block;
+  padding: 10px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.episode .small {
+  display: block;
+  color: var(--maroon);
+}
+
+/* Listening */
+.listening {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+}
+
+.listening > * {
+  width: 100%;
+  max-width: 512px;
+  margin: 0 auto;
+}
+
+.listening header {
+  text-align: center;
+}
+
+.listening h1 {
+  font-size: 18px;
+  color: var(--grey);
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--maroon);
+  font-size: 17px;
+}
+
+.line {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.line .kannada {
+  font-size: 28px;
+  line-height: 1.55;
+}
+
+/* Ajji's own words fill the screen with her indigo, so they are never taken for the book's. */
+.listening.aside,
+.listening.dramatised {
+  background: var(--ajji-ground);
+}
+
+.listening.aside .line p,
+.listening.dramatised .line p {
+  color: var(--ajji);
+}

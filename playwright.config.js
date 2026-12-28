@@ -1,0 +1,31 @@
+import { createServer } from 'node:net';
+import { defineConfig, devices } from '@playwright/test';
+
+// Playwright reads this file again in each of its own processes, so the port is handed on.
+process.env.AJJI_TEST_PORT ??= String(await freePort());
+const baseURL = `http://127.0.0.1:${process.env.AJJI_TEST_PORT}`;
+
+export default defineConfig({
+  testDir: 'tests/browser',
+  workers: 2,
+  forbidOnly: Boolean(process.env.CI),
+  use: { ...devices['Pixel 7'], baseURL, trace: 'retain-on-failure' },
+  webServer: {
+    command: `node scripts/serve-for-test.js ${process.env.AJJI_TEST_PORT}`,
+    url: `${baseURL}/api/books`,
+    timeout: 120_000,
+    reuseExistingServer: false,
+  },
+});
+
+/** @returns {Promise<number>} */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
+      server.close(() => resolve(port));
+    });
+  });
+}
