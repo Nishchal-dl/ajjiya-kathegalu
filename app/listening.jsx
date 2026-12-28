@@ -129,7 +129,6 @@ function Start({ note, send }) {
 
 /** @param {{ state: State, send: (event: PlaybackEvent) => void }} props */
 function Controls({ state, send }) {
-  // The listener's turn: the mic for a reply belongs here, before "carry on".
   if (state.mode === 'waiting') {
     return (
       <div class="controls">
@@ -137,13 +136,14 @@ function Controls({ state, send }) {
           <button class="icon-button" aria-label={text.previousLine.kn} onClick={() => send({ type: 'previousLine' })}>
             <BackIcon />
           </button>
-          <button class="button" onClick={() => send({ type: 'carryOn' })}>
+          <button class="quiet" onClick={() => send({ type: 'carryOn' })}>
             {text.carryOn.kn}
           </button>
           <button class="icon-button" aria-label={text.pause.kn} onClick={() => send({ type: 'pause' })}>
             <PauseIcon />
           </button>
         </div>
+        <MicButton state={state} send={send} />
       </div>
     );
   }

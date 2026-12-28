@@ -15,7 +15,8 @@
  * `not-heard` is the one that asks the listener to say it again.
  * `asked` is what the listener was heard to ask. The phone sends it back with the next question, because
  * the Worker keeps nothing.
- * @typedef {({ recording: RecordingKind } | { lines: VoicedLine[] }) & { asked?: string }} Answered
+ * `replied` says that it is a reaction: what the listener said was taken for a reply to Ajji's question.
+ * @typedef {({ recording: RecordingKind } | { lines: VoicedLine[] }) & { asked?: string, replied?: true }} Answered
  */
 
 /** Listening stops by itself after this many seconds. Sarvam takes 30 at most. */
