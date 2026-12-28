@@ -25,7 +25,7 @@ import wordList from '../books/word-list.json';
  * @property {(kn: string) => boolean} isAllowed Whatever only this kind must not say.
  * @property {(kn: string, before: string[], numbers: number[]) => Record<string, unknown> | null} state What Prism judges a line by. Null when it cites nothing that exists.
  * @property {Record<string, { question: PrismQuestion, pass: number }>} checks About that state. All must pass.
- * @property {(kn: string, numbers: number[]) => number[][]} otherCitations What else may support a line that its own numbers don't.
+ * @property {(kn: string, numbers: number[]) => number[][]} otherCitations What else may support a line that its own numbers don't, the likeliest first.
  * @property {(numbers: number[]) => string[]} behind What a line comes from, in English, for whoever translates it.
  * @property {(kn: string, en: string | null, numbers: number[]) => VoicedLine['line']} line
  */
@@ -43,6 +43,11 @@ const DRAFTS = 3;
 /** A second time only when nothing of the first can be said. A round took under a second. */
 const ROUNDS = 2;
 const MOST_LINES = 4;
+/**
+ * Cloudflare's free plan stops a request of the app at 50 calls to elsewhere. This is what is left when the
+ * recording is heard and sorted, every round is written and checked in full, and all is voiced and captioned.
+ */
+const SPARE_CALLS = 50 - 2 - ROUNDS * DRAFTS * (2 + MOST_LINES) - (MOST_LINES + 1);
 /** Letters and signs. A homely sentence has about 60. */
 const LONGEST_LINE = 200;
 /** A line answers the question from this score up, as in the prototype. NOT TUNED. */
@@ -72,9 +77,10 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
   const failure = () => failures.find(({ kind }) => kind !== 'cancelled') ?? failures[0];
 
   const messages = messagesFor(source, asked);
+  const spare = { calls: SPARE_CALLS };
   const draft = async () => {
     const text = await orNull(sarvam.chat({ model: WRITER, messages, maxTokens: 500, temperature: 0.6, signal: decideBy }));
-    return text === null ? null : checked(sarvam, source, asked, linesIn(text, source.type), orNull, decideBy);
+    return text === null ? null : checked(sarvam, source, asked, linesIn(text, source.type), spare, orNull, decideBy);
   };
   /** @type {(DraftLine[] | null)[]} */
   const drafts = [];
@@ -165,12 +171,14 @@ function saysTheSame(one, other) {
 
 /**
  * Judges the lines of one draft.
- * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {Source} source @param {Heard} asked @param {DraftLine[]} lines @param {OrNull} orNull @param {AbortSignal} signal
+ * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {Source} source @param {Heard} asked @param {DraftLine[]} lines @param {{ calls: number }} spare For all drafts together. @param {OrNull} orNull @param {AbortSignal} signal
  * @returns {Promise<DraftLine[]>}
  */
-async function checked(sarvam, source, { question, previous }, lines, orNull, signal) {
+async function checked(sarvam, source, { question, previous }, lines, spare, orNull, signal) {
   const { checks } = source;
   const states = lines.map(({ kn, numbers, passed }, i) => (passed === false || !isSayable(kn, source) ? null : source.state(kn, before(i), numbers)));
+  // What this draft doesn't need, a line with a wrong number may.
+  spare.calls += MOST_LINES - states.filter((state) => state !== null).length;
   if (states.every((state) => state === null)) return lines.map((line) => ({ ...line, passed: false }));
 
   const questions = Object.fromEntries(Object.entries(checks).map(([id, { question }]) => [id, question]));
@@ -201,8 +209,10 @@ async function checked(sarvam, source, { question, previous }, lines, orNull, si
     // Another page can't help a line that is too graphic.
     if (failed(own).some((id) => id !== 'whole')) return { ...line, passed: false };
 
+    const tries = source.otherCitations(line.kn, line.numbers).slice(0, spare.calls);
+    spare.calls -= tries.length;
     const others = await Promise.all(
-      source.otherCitations(line.kn, line.numbers).map(async (numbers) => {
+      tries.map(async (numbers) => {
         const other = source.state(line.kn, before(i), numbers);
         const found = other && (await scores(other));
         return found && !failed(found).length ? [{ numbers, score: found.whole }] : [];

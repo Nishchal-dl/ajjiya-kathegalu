@@ -284,6 +284,19 @@ test('whoever writes the captions sees what each line comes from, and nothing st
   expect(request?.json.messages[1].content).toBe(`1 | ${said[0]}\nfrom: ${six}\n2 | ${said[1]}\nfrom: ${five}\nfrom: ${six}`);
 });
 
+test("an answer never needs more calls than Cloudflare's free plan allows", async () => {
+  // Every line of the first round cites the wrong sentence, and so do most of the second.
+  const wrong = ['ಕಾಲೂ ಮುರೀತು.', 'ದೋಣಿ ಒಡೆದುಹೋಯ್ತು.', 'ಹೊಳೆ ಬತ್ತಿಹೋಯ್ತು.', 'ಮಾವ ಊರು ಬಿಟ್ರು.'];
+  const good = [...GOOD, 'book | 3 | ಹುಡುಗೀರಿಗೆ ಹುಟ್ಟು ಕೊಡಲ್ಲ ಅಂತಿದ್ರು.', 'book | 2 | ಅವಳಿಗೆ ದೋಣಿ ಅಂದ್ರೆ ಆಸೆ.'];
+  const bad = wrong.map((kn) => `book | 1 | ${kn}`).join('\n');
+  for (const kn of wrong) await finds(kn, { whole: 0.1 });
+  for (const draft of [bad, bad, bad, bad, bad, good.join('\n')]) await standIn.reply('chat', { value: draft });
+  expect(words(await answer())).toHaveLength(4);
+  const requests = await standIn.requests();
+  expect(requests.length).toBeGreaterThan(43);
+  expect(requests.length).toBeLessThanOrEqual(50);
+});
+
 describe('"I" in a line about her', () => {
   test.each([
     'ದಿನಾ ದಡದಲ್ಲಿ ಕೂತು ನೋಡ್ತಿದ್ದೆ.', 'ಹುಟ್ಟು ಕೈಗೆ ತಗೊಂಡೆ ಮಗು.', 'ಅಲ್ಲೇ ಬಿಟ್ಟೆ.', 'ಆಮೇಲೆ ಮನೆಗೆ ಹೋದೆ.', 'ದೀಪ ಬೇಕು ಅಂತ ಕೇಳ್ದೆ.', 'ಅವತ್ತೇ ಪತ್ರ ಬರೆದೆ.',

@@ -8,8 +8,8 @@ import { speaksAsHer, toldAboutHer } from './first-person.js';
 
 /** A line that cites more than this shows no page that supports it. */
 const MOST_CITED = 4;
-/** Every pair of these is tried, so ten requests to Prism for one line. */
-const MOST_LIKELY = 4;
+/** Requests to Prism to find the right sentences for one line. */
+const MOST_TRIES = 3;
 /** NOT TUNED: a plain line about a suicide scored 0.61 to 0.78. */
 const PASS_PLAIN = 0.5;
 
@@ -86,12 +86,12 @@ export function fromTheBook(woman, episode, { sentences, lifeMap }) {
 
 /**
  * What a line may come from when the sentences it cites don't support it: the writer often has the right
- * words and the wrong number. One or two of the sentences most like it, or next to those it cites.
+ * words and the wrong number. One or two of the sentences most like it, or next to those it cites, the likeliest first.
  * @param {string} kn @param {number[]} numbers @param {import('./episodes.js').Material['sentences']} sentences
  */
 function citationsFor(kn, numbers, sentences) {
   const starts = new Set(startsOf(kn));
-  const likely = sentences
+  const [first, second, third] = sentences
     .map(({ number, spoken }) => {
       const shared = new Set(startsOf(toldAboutHer(spoken)).filter((start) => starts.has(start))).size;
       const near = numbers.includes(number) ? 2 : numbers.some((one) => Math.abs(one - number) === 1) ? 1 : 0;
@@ -99,10 +99,13 @@ function citationsFor(kn, numbers, sentences) {
     })
     .filter(({ score }) => score)
     .sort((a, b) => b.score - a.score)
-    .slice(0, MOST_LIKELY)
-    .map(({ number }) => number)
-    .sort((a, b) => a - b);
-  return likely.flatMap((one, i) => [[one], ...likely.slice(i + 1).map((other) => [one, other])]);
+    .map(({ number }) => number);
+  const cited = String([...numbers].sort((a, b) => a - b));
+  return [[first], [second], [first, second], [third], [first, third]]
+    .filter((tried) => tried.every((number) => number !== undefined))
+    .map((tried) => tried.sort((a, b) => a - b))
+    .filter((tried) => String(tried) !== cited)
+    .slice(0, MOST_TRIES);
 }
 /** How its words begin: their endings differ from sentence to sentence. @param {string} kn */
 const startsOf = (kn) => wordsOf(kn).flatMap((word) => (word.length >= 3 ? [word.slice(0, 4)] : []));
