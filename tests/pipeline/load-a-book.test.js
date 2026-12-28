@@ -249,7 +249,7 @@ describe('status', () => {
     expect(check.said).toContain('Printed page 107 is image 9: "ನಾನು ದಾಟಿಸಿದೆ."');
     expect(await status()).toMatch(/check-pages +done[^]*Next: node pipeline confirm-rights hole/);
     await shop.run('confirm-rights hole', { answers: ['yes'] });
-    expect(await status()).toMatch(/Next: nothing/);
+    expect(await status()).toMatch(/confirm-rights +done[^]*Next: node pipeline map hole/);
   });
 
   test('a changed range makes the pages out of date, and then needs a person again', async () => {

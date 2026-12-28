@@ -1,7 +1,9 @@
 // The pipeline's steps, in order. A new step is a file in `steps/` and a line here: that gives it a
 // command, its place in `status`, and the refusal to start before the steps it needs are done.
 import checkPages from './steps/check-pages.js';
+import choose from './steps/choose.js';
 import confirmRights from './steps/confirm-rights.js';
+import map from './steps/map.js';
 import read from './steps/read.js';
 
 /**
@@ -24,4 +26,4 @@ import read from './steps/read.js';
  */
 
 /** @type {Step[]} */
-export const steps = [read, checkPages, confirmRights];
+export const steps = [read, checkPages, confirmRights, map, choose];
