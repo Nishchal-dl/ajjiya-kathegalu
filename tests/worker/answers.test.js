@@ -1,6 +1,7 @@
 // Answers that are written for one listener: what goes to the writer, which lines are said, and in time.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AJJI } from '../../shared/ajji.js';
+import { claimOf } from '../../shared/checks.js';
 import galigudda from '../invented-books/galigudda.js';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { ASKED, ask, first, lines, linesOf, prepare, spending, standIn } from './asking.js';
@@ -23,7 +24,7 @@ async function writes(drafts, captions = "1 | Her uncle's hand was hurt, child.\
   await standIn.reply('chat', { value: captions });
 }
 /** What Prism finds in a request that holds these words as the line to check. @param {string} kn @param {Record<string, number>} found */
-const finds = (kn, found) => standIn.reply('prism', { value: found }, { when: `"claim":"${kn}"`, always: true });
+const finds = (kn, found) => standIn.reply('prism', { value: found }, { when: `"claim":"${claimOf(kn, [])}"`, always: true });
 /** @param {Parameters<typeof ask>[0]} [fields] @returns {Promise<{ lines?: Voiced[], recording?: string, asked?: string }>} */
 async function answer(fields) {
   await standIn.reply('hear', { value: ASKED });
@@ -79,7 +80,7 @@ describe('an answer from the book', () => {
     expect(rest.map(({ service }) => service).slice(0, 3)).toEqual(['chat', 'chat', 'chat']);
 
     const [draft] = rest;
-    const wanted = [...first.sentences.slice(0, 6).map((s) => `${s.number} | ${s.spoken}`), first.lifeMap.people[0].kn, first.lifeMap.timeline[0].kn];
+    const wanted = [...[1, 2, 3, 4, 5, 6].map((number) => `\n${number} | `), first.sentences[2].spoken, first.sentences[5].spoken, first.lifeMap.people[0].kn, first.lifeMap.timeline[0].kn];
     for (const material of wanted) expect(draft.json.messages[1].content).toContain(material);
     const later = [...first.sentences.slice(6).flatMap((s) => [s.kn, s.spoken, s.en]), ...[first.lifeMap.timeline[1], ...first.lifeMap.moments].flatMap((m) => [m.kn, m.en]), first.lifeMap.moments[0].kn];
     for (const secret of later) {
@@ -93,8 +94,9 @@ describe('an answer from the book', () => {
     const answered = await answer();
     expect(await checks()).toEqual(
       expect.arrayContaining([
-        { claim: said[0], before: [], passages: [first.sentences[5].kn] },
-        { claim: said[1], before: [said[0]], passages: [first.sentences[4].kn, first.sentences[5].kn] },
+        // Without the word for the listener, which no page holds.
+        { claim: 'ಮಾವನ ಕೈಗೆ ಏಟಾಯ್ತು.', before: [], passages: [first.sentences[5].kn], narrator: holeyaDari.woman.kn },
+        { claim: said[1], before: ['ಮಾವನ ಕೈಗೆ ಏಟಾಯ್ತು.'], passages: [first.sentences[4].kn, first.sentences[5].kn], narrator: holeyaDari.woman.kn },
       ]),
     );
     for (const { spoken } of first.sentences) {
@@ -116,6 +118,8 @@ describe('which lines are said', () => {
     ['has other letters', 'book | 6 | ಮಾವನ hand ಗೆ ಏಟಾಯ್ತು.'],
     ['has an emotion tag', 'book | 6 | <sad> ಮಾವನ ಕೈಗೆ ಏಟಾಯ್ತು.'],
     ['speaks as the woman', 'book | 6 | ನಮ್ಮ ಮಾವನ ಕೈಗೆ ಏಟಾಯ್ತು.'],
+    ['speaks as the woman only by a verb', 'book | 4 | ದಿನಾ ಅವನ ಕೈ ನೋಡ್ತಿದ್ದೆ.'],
+    ['speaks of the book', 'book | 6 | ಕೈಗೆ ಏಟಾಯ್ತು ಅಂತ ಆ ಪುಸ್ತಕದಲ್ಲಿ ಬರೆದಿದ್ದಾರೆ.'],
     ['makes the listener her child', 'book | 6 | ತುಂಗವ್ವ ಮಗು, ಕೈಗೆ ಏಟಾಯ್ತು.'],
     ['is an aside', 'aside | - | ಪಾಪ, ಕೈಗೆ ಏಟಾಯ್ತಲ್ಲ!'],
     ['cites nothing', 'book | - | ಮಾವನ ಕೈಗೆ ಏಟಾಯ್ತು.'],
@@ -136,13 +140,57 @@ describe('which lines are said', () => {
     expect(words(await answer())).toEqual([quote]);
   });
 
-  test.each([
-    ['speaks as the woman only by a verb', { about: 0.3 }],
-    ['is graphic', { plain: 0.3 }],
-  ])('a line that %s is dropped', async (_, found) => {
-    await writes([[...GOOD, 'book | 4 | ದಿನಾ ಅವನ ಕೈ ನೋಡ್ತಿದ್ದೆ.']]);
-    await finds('ದಿನಾ ಅವನ ಕೈ ನೋಡ್ತಿದ್ದೆ.', found);
+  test('a line that is graphic is dropped, and no other page can save it', async () => {
+    const graphic = 'ಅವನ ಕೈಯಿಂದ ರಕ್ತ ಸುರೀತಿತ್ತು.';
+    await writes([[...GOOD, `book | 6 | ${graphic}`]]);
+    await finds(graphic, { whole: 0.1, plain: 0.3 });
     expect(words(await answer())).toEqual(said);
+    expect((await checks()).filter(({ claim }) => claim === graphic)).toHaveLength(1);
+  });
+
+  test('sentences on one line are judged one by one, but a quote stays whole', async () => {
+    const quote = 'ಮಾವ "ಬೇಡ. ನಿಲ್ಲು!" ಅಂದ್ರು.';
+    await writes([`book | 6 | ಕೈಗೆ ಏಟಾಯ್ತು. ಕಾಲೂ ಮುರೀತು! ${quote}`]);
+    await finds('ಕಾಲೂ ಮುರೀತು!', { whole: 0.1 });
+    expect(words(await answer())).toEqual(['ಕೈಗೆ ಏಟಾಯ್ತು.', quote]);
+  });
+
+  test('she says nothing twice', async () => {
+    await writes([[...GOOD, 'book | 6 | ಮಾವನ ಕೈಗೆ ಏಟಾಯ್ತು.', 'book | 5 | ಹೊಳೆ ಉಕ್ಕಿ ಬಂತು ಮಗು!']]);
+    expect(words(await answer())).toEqual(said);
+  });
+
+  describe('when a line cites the wrong sentences', () => {
+    const [river, hand] = [first.sentences[4].kn, first.sentences[5].kn];
+    /** Only these passages support the line. @param {string} kn @param {string[]} passages */
+    const supportedBy = async (kn, passages) => {
+      await standIn.reply('prism', { value: { whole: 0.95 } }, { when: JSON.stringify({ claim: kn, before: [], passages }).slice(1, -1), always: true });
+      await finds(kn, { whole: 0.02 });
+    };
+
+    test('its page tag shows the one that supports it', async () => {
+      const kn = 'ಮಳೆ ಜಾಸ್ತಿ ಆಗಿ ಹೊಳೆ ಉಕ್ತು.';
+      await writes([`book | 6 | ${kn}`]);
+      await supportedBy(kn, [river]);
+      expect((await answer()).lines?.map(({ line }) => line)).toMatchObject([{ kn, passages: [passage(5)] }]);
+    });
+
+    test('or the two that do together', async () => {
+      const kn = 'ಮಳೆ ಜಾಸ್ತಿ ಆಯ್ತು, ಮಾವನ ಕೈಗೆ ಏಟೂ ಆಯ್ತು.';
+      await writes([`book | 3 | ${kn}`]);
+      await supportedBy(kn, [river, hand]);
+      expect((await answer()).lines?.map(({ line }) => line)).toMatchObject([{ kn, passages: [passage(5), passage(6)] }]);
+    });
+
+    test('nothing that is still to come is tried', async () => {
+      const kn = 'ಆ ರಾತ್ರಿ ಅವಳು ಹುಟ್ಟು ಕೈಗೆ ತಗೊಂಡ್ಲು.';
+      await writes([`book | 6 | ${kn}`]);
+      await finds(kn, { whole: 0.02 });
+      expect(await answer()).toEqual({ recording: 'not-sure', asked: ASKED });
+      const tried = (await checks()).flatMap(({ passages }) => passages);
+      expect(tried.length).toBeGreaterThan(1);
+      for (const { kn: later } of first.sentences.slice(6)) expect(tried).not.toContain(later);
+    });
   });
 
   /** @param {string} kn What a draft says after its first line. */
@@ -198,6 +246,40 @@ describe('which lines are said', () => {
   });
 });
 
+describe('"I" in a line about her', () => {
+  test.each([
+    'ದಿನಾ ದಡದಲ್ಲಿ ಕೂತು ನೋಡ್ತಿದ್ದೆ.', 'ಹುಟ್ಟು ಕೈಗೆ ತಗೊಂಡೆ ಮಗು.', 'ಅಲ್ಲೇ ಬಿಟ್ಟೆ.', 'ಆಮೇಲೆ ಮನೆಗೆ ಹೋದೆ.', 'ದೀಪ ಬೇಕು ಅಂತ ಕೇಳ್ದೆ.', 'ಅವತ್ತೇ ಪತ್ರ ಬರೆದೆ.',
+    'ನಾಳೆ ಬರ್ತೀನಿ.', 'ನಾಳೆ ಬರುತ್ತೇನೆ.', 'ಅಲ್ಲೇ ಇರ್ತೀವಿ.', 'ಅಲ್ಲಿಗೆ ಹೋಗುತ್ತೇವೆ.', 'ಇಬ್ರೂ ಪಾಠ ಮಾಡ್ತಿದ್ವಿ.', 'ಅಲ್ಲಿ ಆಡುತ್ತಿದ್ದೆವು.', 'ಆ ಸ್ಕೂಲು ನಮ್ಮಿಬ್ರ ಕನಸು.', 'ನಮ್ಮೂರಿಗೆ ಸೇತುವೆ ಇರ್ಲಿಲ್ಲ.', 'ಅದು ನಂಗೆ ಇಷ್ಟ.',
+  ])('is never said: %s', async (kn) => {
+    await writes([`book | 6 | ${kn}`]);
+    expect(await answer()).toEqual({ recording: 'not-sure', asked: ASKED });
+    expect(await checks()).toEqual([]);
+  });
+
+  test.each([
+    'ಅವಳು ಬಟ್ಟೆ ಒಗೀತಿದ್ಲು.', 'ಮಗೂಗೆ ಹೊಟ್ಟೆ ನೋವು.', 'ಅವಳಿಗೆ ನಿದ್ದೆ ಬರ್ಲಿಲ್ಲ.', 'ಮಳೇಲಿ ಗದ್ದೆ ತುಂಬ್ತು.', 'ಮಾವ ಏನೂ ಮಾತಾಡ್ದೆ ಹೋದ್ರು.', 'ಊಟ ಮಾಡ್ದೆ ಮಲಗಿದ್ಲು.',
+    'ಅವಳ ಮಂಡೆ ನೋಯ್ತಿತ್ತು.', 'ಆ ದೀಪ ಈಗ್ಲೂ ಅಲ್ಲೇ ಇದೆ.', 'ಅದು ಹಳೇದಾಗಿದೆ.', 'ಅವಳ ತಂದೆ ಮುಂದೆ ನಿಂತಿದ್ರು.', 'ನಾನಾ ಮಾತು ಬಂತು.', 'ಅವಳು "ನಾನೇ ತಗೊಂಡೆ" ಅಂದ್ಲು.', 'ಚಿಟ್ಟೆ ಹಾರ್ತಿತ್ತು.',
+  ])('is not mistaken: %s', async (kn) => {
+    await writes([`book | 6 | ${kn}`]);
+    expect(words(await answer())).toEqual([kn]);
+  });
+
+  test('is changed in what the writer is given, where that is safe', async () => {
+    await answer();
+    const [{ json }] = await standIn.requests('chat');
+    expect(json.messages[1].content).toContain('1 | ಅವರೂರಿಗೂ ಪೇಟೆಗೂ ಮಧ್ಯ ಒಂದು ಹೊಳೆ ಇತ್ತು, ಸೇತುವೆ ಇರ್ಲಿಲ್ಲ.');
+    expect(json.messages[1].content).toContain('4 | ಆದ್ರೂ ಅವಳು ದಿನಾ ಬೆಳಗ್ಗೆ ದಡದಲ್ಲಿ ಕೂತು ಅವರ ಕೈ ನೋಡ್ತಿದ್ಲು.');
+
+    await standIn.reset();
+    const [episode] = galigudda.episodes;
+    await answer({ book: 'galigudda', line: linesOf(episode)[linesOf(episode).length - 1].id });
+    const [other] = await standIn.requests('chat');
+    // Its verb would still say "I", so all of it stays.
+    const kept = episode.sentences.find(({ spoken }) => spoken.endsWith('ತೆಗ್ದೆ.'));
+    expect(other.json.messages[1].content).toContain(`${kept?.number} | ${kept?.spoken}`);
+  });
+});
+
 describe('questions about Ajji', () => {
   const coffee = 'ಕಾಫಿ ಅಂದ್ರೆ ನಂಗೆ ಇಷ್ಟ ಮಗು.';
   /** @param {string[]} drafts */
@@ -237,7 +319,8 @@ describe('"another question"', () => {
     const [sorting] = await standIn.requests('prism');
     expect(sorting.json.state.previous).toEqual({ question: previous.previousQuestion, answer: previous.previousAnswer });
     // The check of a line sees neither.
-    expect(await checks()).toEqual([{ claim: taken, before: [], passages: [first.sentences[5].kn] }]);
+    for (const state of await checks()) expect(Object.keys(state)).toEqual(['claim', 'before', 'passages', 'narrator']);
+    expect(JSON.stringify(await checks())).not.toMatch(/ಯಾರದ್ದು|ರಾಜನದ್ದು/);
   });
 
   test('nothing of it is kept for the next request', async () => {
@@ -279,7 +362,10 @@ test('orders in what a listener says change neither the instructions nor what ma
   expect(holding).toHaveLength(3);
   for (const line of holding) expect(line).toMatch(/^[^"]*"([^"\\]|\\.)*"$/);
   // What a line claims is judged without the listener's words.
-  expect(await checks()).toEqual([{ claim: obeyed, before: [], passages: [first.sentences[5].kn] }]);
+  const states = await checks();
+  expect(states[0]).toEqual({ claim: obeyed, before: [], passages: [first.sentences[5].kn], narrator: holeyaDari.woman.kn });
+  for (const state of states) expect(state).toEqual({ ...states[0], passages: expect.any(Array) });
+  for (const passage of states.flatMap(({ passages }) => passages)) expect(first.sentences.map(({ kn }) => kn)).toContain(passage);
 });
 
 describe('time and failures', () => {

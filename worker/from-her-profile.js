@@ -27,7 +27,8 @@ export const fromHerProfile = {
   written: [],
   isAllowed: (kn) => !namesHerFather(kn),
   // All of them, whatever the line cites: together they are everything that is true of her.
-  evidence: () => ({ facts: AJJI.facts }),
+  state: (kn, before) => ({ claim: kn, before, facts: AJJI.facts }),
+  otherCitations: () => [],
   checks: {
     whole: {
       question: {

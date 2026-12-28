@@ -1,39 +1,24 @@
 // Answers about the woman and her life. They are written from the spoken source and the life map, and
 // checked against the book's own words, which are also what the page tags show.
-import { PASS, wholeLine } from '../shared/checks.js';
-import { QUOTED, wordsOf } from '../shared/kannada.js';
+import { PASS, claimOf, wholeLine } from '../shared/checks.js';
+import { wordsOf } from '../shared/kannada.js';
 import { spokenLines } from '../shared/published.js';
 import { instructionsFor } from './answers.js';
+import { speaksAsHer, toldAboutHer } from './first-person.js';
 
 /** A line that cites more than this shows no page that supports it. */
 const MOST_CITED = 4;
-/** NOT TUNED: both questions are new, and were never tried on real lines. */
-const PASS_MANNER = 0.5;
+/** Every pair of these is tried, so ten requests to Prism for one line. */
+const MOST_LIKELY = 4;
+/** NOT TUNED: a plain line about a suicide scored 0.61 to 0.78. */
+const PASS_PLAIN = 0.5;
 
-/** Words with which somebody speaks of themselves. In a line about the woman, they would be hers. */
-const ONESELF = /^(ನಾನ[ುೂೇ]?|ನಾನ(ಾಗ|ಂತ)\p{Script=Kannada}*|ನನ್|ನ(ನ್ನ|ನಗ|ನ್ಗ|ಂಗ|ಮ್ಮ|ಮಗ|ಮ್ಗ)\p{Script=Kannada}*|ನಂದ[ುೂೇ]|ನಾವ[ುೂೇ])$/u;
-
-/** Whether Ajji would speak as the woman, outside a quote. Verb endings alone are left to Prism. @param {string} kn */
-function speaksAsHer(kn) {
-  const outside = kn.split(QUOTED).flatMap(wordsOf);
-  return (outside.length ? outside : wordsOf(kn)).some((word) => ONESELF.test(word));
-}
+/** "It is written in the book": the page tag says that already. */
+const ABOUT_THE_BOOK = /ಪುಸ್ತಕದ(?:ಲ್ಲಿ|ಾಗ)\s+(\S+\s+)?(ಬರ[ೆ್]ದಿದ|ಬರ[ೆ್]ದಿರ|ಹೇಳಿದ್ದಾ|ಹೇಳಿದಾ|ಇದೆ|ಇಲ್ಲ)/u;
 
 /** @type {import('./answers.js').Source['checks']} */
 const checks = {
   whole: { question: wholeLine, pass: PASS.whole },
-  // The words of the passages are often "I", so the question above passes a line that is too.
-  about: {
-    question: {
-      type: 'noul',
-      instructions: '`claim` is said by a storytelling grandmother about somebody in a book. In `passages` that person may say "I". Does the grandmother speak ABOUT the people in the claim, and not as one of them?',
-      criteria: {
-        true: 'Everybody in the claim is spoken of as he, she, they or by name, or says "I" only inside a quote',
-        false: 'The claim is told as "I" or "we", also if only the ending of its verb shows it',
-      },
-    },
-    pass: PASS_MANNER,
-  },
   plain: {
     question: {
       type: 'noul',
@@ -43,7 +28,7 @@ const checks = {
         false: 'It describes how it was done, what it looked like, wounds or bodies, or names a method of suicide',
       },
     },
-    pass: PASS_MANNER,
+    pass: PASS_PLAIN,
   },
 };
 
@@ -52,15 +37,21 @@ const instructions = (woman) =>
   instructionsFor(
     `A listener has interrupted you while you tell the true story of ${woman.kn} (${woman.en}) from her book, and you answer the question.`,
     `- Everything you say must be in the numbered BOOK SENTENCES you cite. Add no fact, reason, feeling, place, time or number. If they answer only a part of the question, say only that part.
-- In the BOOK SENTENCES, "I" is usually ${woman.kn}. Speak ABOUT her (ಅವಳು), never as her: ನಾನು ಹೋದೆ→ಅವಳು ಹೋದ್ಲು. Put somebody's own words in quotation marks and say whose they are.
-- Tell nothing about yourself, and give no opinion.
+- First find the sentences that answer the question, also a reason or a cause. Start with that answer, not with how things were or where it happened.
+- Cite the number of EVERY sentence a detail comes from. "That night" or "in the rain" also needs the sentence that says so. Leave such words out if you don't need them.
+- Each line says something new. If one line answers it all, write only that one.
+- Speak ABOUT ${woman.kn} (ಅವಳು), never as her: ನಾನು ಹೋದೆ→ಅವಳು ಹೋದ್ಲು, ನಮ್ಮೂರು→ಅವಳ ಊರು, ನಮ್ಮಿಬ್ಬರ→ಅವರಿಬ್ಬರ. If a BOOK SENTENCE says "I", that is usually ${woman.kn}. Put somebody's own words in quotation marks and say whose they are.
+- Tell it as something you know. Never mention the book, a page or what is written.
+- Tell nothing about yourself, give no opinion, and never tell the listener that the question is wrong.
 - If the question is about something painful, say in plain words what happened, gently, and no more. Never describe violence, abuse, wounds or a way of dying.
 - Use your own words. Don't repeat a sentence as it stands.`,
-    `book | numbers of the sentences, separated by commas | Kannada sentence
-Example of the form, from another story; never use what it says:
+    `book | numbers of the sentences, separated by commas | one Kannada sentence
+Two examples of the form, from another story; never use what they say:
 Question: "ಅವಳಿಗೆ ಕೊಡೆ ಯಾರು ಕೊಟ್ರು?"
 book | 512 | ಯಾರೂ ಕೊಡ್ಲಿಲ್ಲ ಮಗು, ಅಣ್ಣನ ಕೊಡೆನೇ ಎತ್ಕೊಂಡು ಹೋದ್ಲು.
-book | 513,514 | ಮಳೆ ಬಂದ್ರೆ ಅದ್ರಲ್ಲೇ ಮೂರು ಜನ ಹೋಗ್ತಿದ್ರು.`,
+book | 513,514 | ಮಳೆ ಬಂದ್ರೆ ಅದ್ರಲ್ಲೇ ಮೂರು ಜನ ಹೋಗ್ತಿದ್ರು.
+Question: "ಅವತ್ತು ಅಂಗಡಿ ಯಾಕೆ ಮುಚ್ಚಿತ್ತು?"
+book | 527 | ಅಂಗಡಿಯವನಿಗೆ ಜ್ವರ ಬಂದಿತ್ತು ಮಗು, ಅದಕ್ಕೇ ಮುಚ್ಚಿತ್ತು.`,
   );
 
 /**
@@ -75,20 +66,45 @@ export function fromTheBook(woman, episode, { sentences, lifeMap }) {
     type: 'book',
     instructions: instructions(woman),
     material: [
-      `BOOK SENTENCES (number | sentence):\n${sentences.map(({ number, spoken }) => `${number} | ${spoken}`).join('\n')}`,
+      `BOOK SENTENCES (number | sentence):\n${sentences.map(({ number, spoken }) => `${number} | ${toldAboutHer(spoken)}`).join('\n')}`,
       ...(lifeMap.length ? [`PEOPLE, PLACES AND EVENTS, only to help you understand the sentences. They have no number, so say nothing that is only here:\n${lifeMap.map(({ kn }) => `- ${kn}`).join('\n')}`] : []),
     ].join('\n\n'),
     name: woman,
     written: sentences.map(({ kn }) => kn),
-    isAllowed: (kn) => !speaksAsHer(kn),
-    evidence(numbers) {
-      const passages = cited(numbers).map(({ kn }) => kn);
-      return passages.length && passages.length <= MOST_CITED ? { passages } : null;
+    isAllowed: (kn) => !speaksAsHer(kn) && !ABOUT_THE_BOOK.test(kn),
+    state(kn, before, numbers) {
+      const passages = cited(numbers).map((sentence) => sentence.kn);
+      if (!passages.length || passages.length > MOST_CITED) return null;
+      return { claim: claimOf(kn, passages), before: before.map((line) => claimOf(line, passages)), passages, narrator: woman.kn };
     },
+    otherCitations: (kn, numbers) => citationsFor(kn, numbers, sentences),
     checks,
     line: (kn, en, numbers) => ({ type: 'book', kn, en, passages: cited(numbers).map((sentence) => passageOf(episode, sentence)) }),
   };
 }
+
+/**
+ * What a line may come from when the sentences it cites don't support it: the writer often has the right
+ * words and the wrong number. One or two of the sentences most like it, or next to those it cites.
+ * @param {string} kn @param {number[]} numbers @param {import('./episodes.js').Material['sentences']} sentences
+ */
+function citationsFor(kn, numbers, sentences) {
+  const starts = new Set(startsOf(kn));
+  const likely = sentences
+    .map(({ number, spoken }) => {
+      const shared = new Set(startsOf(toldAboutHer(spoken)).filter((start) => starts.has(start))).size;
+      const near = numbers.includes(number) ? 2 : numbers.some((one) => Math.abs(one - number) === 1) ? 1 : 0;
+      return { number, score: 2 * shared + near };
+    })
+    .filter(({ score }) => score)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MOST_LIKELY)
+    .map(({ number }) => number)
+    .sort((a, b) => a - b);
+  return likely.flatMap((one, i) => [[one], ...likely.slice(i + 1).map((other) => [one, other])]);
+}
+/** How its words begin: their endings differ from sentence to sentence. @param {string} kn */
+const startsOf = (kn) => wordsOf(kn).flatMap((word) => (word.length >= 3 ? [word.slice(0, 4)] : []));
 
 /**
  * What a page tag opens. If a line of the episode shows the same sentence, its translation was approved
