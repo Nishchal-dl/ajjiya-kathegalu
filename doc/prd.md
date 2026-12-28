@@ -90,7 +90,7 @@ The first time a listener picks a book, one screen comes before the story:
 
 - Ajji asks the listener three questions: at the end of the first act, just before the moment, and after the last scene.
 - The listener can reply by voice, and she reacts briefly. If they don't, the episode moves on.
-- A reaction is one or two asides about what the listener said. It holds no book facts and never says whether a guess about the moment is right.
+- A reaction is one or two asides about what the listener said. It holds no book facts, never says whether a guess about the moment is right, and never mentions Ajji's own past or family. In a test the model invented memories for her and the aside check passed some of them, so check this before launch.
 - If the reply is really a question, she answers it as one. If the reaction fails its check, a recorded general one plays.
 - The screen turns maroon, which always means it is the listener's turn to speak.
 - She waits 10 seconds, or 20 after the closing question, with no visible countdown. A "carry on" button skips the wait.
@@ -157,8 +157,8 @@ The earlier reply is chosen like this:
 
 - It comes from the last episode they finished in the same book: the reply to the closing question first, then the one at the end of act 1. A guess about the moment is never used.
 - Prism skips a reply that is empty, painful or private. Each reply is mentioned at most once.
-- Ajji mentions it in one or two asides, in her own words. Prism checks that they add nothing the listener didn't say and hold no book facts.
-- If no reply is suitable, or the check fails, she uses only the name.
+- The greeting is a fixed line with the listener's name, not written live. After it, Ajji mentions the reply in one or two asides, in her own words. She never mentions her own past or family. Prism checks that these asides add nothing the listener didn't say and hold no book facts.
+- If no reply is suitable, or the check fails, she uses only the fixed greeting.
 
 The full decision is in [What Ajji remembers about a listener](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/15).
 
@@ -222,8 +222,8 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 - The review page shows each flagged line beside its passage, with the doubtful word highlighted. A person can pass it after checking the page. They still read every book line, because a check can miss a false one.
 - The program flags a line that repeats a long run of the book's own words. Without this, "true to the page" rewards copying.
 - Emotion tags are added after a script passes, on at most one line in five. A person reviews each one.
-- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada. They reword anything that sounds translated or bookish, asking "would someone at home say this?" An everyday English word can be the homely one: "ನರ್ಸ್", not "ದಾದಿ".
-- **Word list:** those corrections go into one list for all books, which Claude is given each time it writes.
+- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada. They reword anything that sounds translated or bookish, asking "would someone at home say this?" An everyday English word can be the homely one: "ನರ್ಸ್", not "ದಾದಿ"; "ಮ್ಯಾಥ್ಸ್" (Maths), not "ಲೆಕ್ಕ"; "ಸೈನ್ಸ್" (science), not "ವಿಜ್ಞಾನ". "ಮಗು" never comes straight after a name.
+- **Word list:** those corrections go into one list for all books, which Claude is given each time it writes. The live answers use it too.
 - **Good enough to voice** means no false line is left, no scene needs rewriting from scratch, and the person rewords at most 1 line in 10. Reading and fixing a script should take them at most 45 minutes. The first full episode records the real numbers, and if it misses them this decision is looked at again.
 - Every draft and score is kept, so the results document can show how an episode improved. The app shows no scores.
 
@@ -232,7 +232,7 @@ The full decision is in [How a script gets good enough to voice](https://github.
 ### Running it
 
 - **Commands:** one per step, run on a laptop. Any step can be rerun alone, and none starts if an earlier approval is missing.
-- **Claude's steps:** Claude writes and rechecks scripts in Claude Code on the laptop, not through an Anthropic key. One command prepares the material for a scene, Claude writes the script file, and the next command loads and checks it.
+- **Claude's steps:** Claude writes and rechecks scripts, and prepares the spoken source sentences, in Claude Code on the laptop, not through an Anthropic key. One command prepares the material for a scene, Claude writes the script file, and the next command loads and checks it.
 - **Review page:** a person chooses moments, checks plans and approves scripts on a page that runs only on the laptop. Scripts are read one act at a time. Captions, emotion tags and passage checks come in a second pass, and nothing is voiced until both are approved.
 - **Books:** the project owner supplies each book's file. It is always in Kannada. Its settings say whether it was written in Kannada or translated, by whom and from which language, whether the edition is shortened, and whether it is a scan or text. No step assumes a particular book or fetches text from the web.
 - **Translations:** the supplied Kannada edition is the only source, so "true to the page" means true to that edition. The pipeline never compares it with the original. If the owner learns of a difference, they cut the lines that rely on it or keep them with an edition note. Ajji never quietly corrects the book.
@@ -259,6 +259,7 @@ The full decision is in [How reading pages work](https://github.com/Nishchal-dl/
 ### Material for live answers
 
 - Every episode also publishes all the source sentences its plan uses, not only the passages its script cites, with machine-made English translations. A person has not checked these, and the passage says so.
+- Claude puts each of these sentences into spoken Kannada, for Ajji to answer from. A person doesn't have to read them all. They are never shown to the listener.
 - **Shared recordings** are written, approved and voiced once for every book, with three or four versions of each: thinking, not in the book, coming later, off topic, couldn't hear, not sure, "I won't go into that", "I am an AI character", and general reactions. The words of the name screen are shared recordings too, in one version each: her introduction and "ಮಗು it is". There are about eight bridging lines, and the same one never plays twice in a row.
 
 ### Recording
@@ -275,15 +276,16 @@ The full decision is in [How audio is split and followed by the text](https://gi
 
 1. **Hear:** Saaras turns the question into text. A short recorded "wait, child" covers the wait.
 2. **Sort:** Prism decides what the question is about, and whether the book's sentences answer it before or after the listener's place in the story.
-3. **Respond:** if the book doesn't answer it, a shared recording plays. Otherwise Sarvam 105B writes two to four lines.
-4. **Check:** Prism checks that each book line is supported, that asides hold no book fact, that the lines answer the question, and that none gives graphic detail. Failed lines are dropped. If none are left, she says she isn't sure enough to say, or, if the listener only wanted graphic detail, that she won't go into it.
+3. **Respond:** if the book doesn't answer it, a shared recording plays. Otherwise Sarvam's conversational 105B model writes three short answers at once, each of two to four book lines, with no asides.
+4. **Check:** Prism checks that each book line is supported, that the lines answer the question, and that none gives graphic detail. The program also counts copied runs and bookish words. It keeps the best of the three answers and drops any line that failed. If none are left, she says she isn't sure enough to say, or, if the listener only wanted graphic detail, that she won't go into it.
 5. **Speak:** Bulbul voices the lines that passed, and a bridging line leads back to the story.
 
-- **What she answers from:** this episode's source sentences and the book's life map, up to the listener's place. The writer is never given anything later, so it can't give it away.
-- **Questions about Ajji** are answered from her profile and checked against it.
+- **What she answers from:** the spoken version of this episode's source sentences and the book's life map, up to the listener's place. Her lines are checked against the book's own words, which are also what a page tag shows. The writer is never given anything later, so it can't give it away.
+- **Homely wording:** the model is given homely examples and the word list. Her character comes through in the shared recordings and bridging lines, because her own remarks in live answers sometimes made no sense.
+- **Questions about Ajji** are answered from her profile and checked against it. These are the only live answers made of asides.
 - **Waiting:** after 10 seconds she apologises and goes on.
 
-The full decision is in [How asking Ajji a question works](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/14).
+The full decisions are in [How asking Ajji a question works](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/14) and [How Ajji's live answers sound spoken, not bookish](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/41).
 
 ## Showing that it works
 
@@ -333,7 +335,7 @@ The full decisions are in [How harness scores and the side-by-side appear](https
 - **Stack:** JavaScript on Cloudflare: Workers, D1 and R2. The app is one page built with Preact and Vite, with types written in comments and checked automatically. The review page uses the same tools.
 - **Playback logic:** what happens next (finish the line, listen, answer, carry on) lives in its own module with no screen code, so it can be tested alone.
 - **Made ahead:** the pipeline runs on a laptop. Episode playback uses saved files and makes no live Sarvam calls. The personal opening is voiced beforehand and saved.
-- **Live:** only the listener's name, questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B (answer), Bulbul (voice). These are ordinary requests, not WebSockets.
+- **Live:** only the listener's name, questions, replies and the personal opening call Sarvam: Saaras (speech to text), Prism (sorting and checking), Sarvam 105B's conversational model (answers, reactions and openings), Bulbul (voice). These are ordinary requests, not WebSockets.
 - **Audio:** mono MP3 at a constant 64 kbps, about 10 MB per episode, sent from R2 through the Worker. Line clips stay as WAV until they are joined.
 - **API key:** a Worker secret when deployed and a git-ignored `.env` file locally. It never reaches the browser or the repo.
 - **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
@@ -391,7 +393,7 @@ A published book is a small book file plus two files per episode, so a phone nev
 | --- | --- | --- |
 | Book file | App, Worker | Book details and edition, episode names and content notes, links to the current episode files |
 | Episode file | App | Acts, scenes and their lines (type, Kannada, caption, passages), Ajji's questions, content note, edition notes, teaser or farewell, audio links, line times, reading pages with their Kannada and English text and photo links |
-| Answer file | Worker only | The episode's source sentences with translations, and the life map |
+| Answer file | Worker only | The episode's source sentences with their spoken versions and translations, and the life map |
 
 | R2 path | Holds |
 | --- | --- |
@@ -476,7 +478,6 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 
 - Which Bulbul voice is Ajji
 - Which Kannada books go on the shelf, and in what order
-- How Ajji's live answers sound spoken rather than bookish: see [its ticket](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/41)
 
 ## Done when
 
