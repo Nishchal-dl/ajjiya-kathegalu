@@ -56,3 +56,29 @@ export const contrast = {
     false: '`opening` does not show how she was, or shows her much as she is in `ending`, or the two have nothing to do with each other',
   },
 };
+
+/**
+ * Does a caption add nothing, and does it say what the line says? Both are asked together about one
+ * caption. State: `line`, in Kannada; `caption`; `before`, the lines just before it; `speaker`, who "I"
+ * is. Not measured on the real service yet.
+ */
+export const captionQuestions = {
+  added: /** @type {PrismQuestion} */ ({
+    type: 'noul',
+    instructions:
+      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Does the caption say NOTHING that the line does not say?',
+    criteria: {
+      true: 'Everything in the caption is in the line, in other words or as a name in place of a pronoun',
+      false: 'The caption adds something: a detail, a reason, a feeling, an explanation, or a fact that the line does not hold',
+    },
+  }),
+  same: /** @type {PrismQuestion} */ ({
+    type: 'noul',
+    instructions:
+      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Where the line says "I", outside quoted words, it is `speaker`. Does the caption mean the SAME as the line?',
+    criteria: {
+      true: 'A listener who reads only the caption understands the same thing: who, what, when, how many, and whether it is so',
+      false: 'The caption changes the meaning or leaves out something that matters, such as "I live alone" turned into "I am the only one"',
+    },
+  }),
+};
