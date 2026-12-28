@@ -8,11 +8,12 @@ import { inKannada } from '../plain-lines.js';
 import { addReviewTime, reviewTime } from '../review-time.js';
 import { actApproval, ASIDES, editsIn, jobs, JOBS, LINE_TYPES, lineApproval, openScript, readChanges, readScript, saveLine, scriptFile, TARGET } from '../script.js';
 import { episodeSources } from '../sources.js';
-import { addWord, Word } from '../word-list.js';
+import { addWord, Word as WordShape } from '../word-list.js';
 import { action } from './action.js';
 
 /** @typedef {import('../books.js').Book} Book */
 /** @typedef {import('../script.js').Script} Script */
+/** @typedef {import('../word-list.js').Word} Word */
 /** @typedef {import('../script.js').ScriptLine} ScriptLine */
 /** @typedef {import('../script.js').OpenScript} OpenScript */
 /** @typedef {Awaited<ReturnType<typeof show>>['data']} ScriptData */
@@ -29,6 +30,23 @@ async function open(book, number) {
   if (!view) throw new Refusal(`The plan of episode ${episode} is not approved, or has changed since. Run: node pipeline plan ${book.name} ${episode}`);
   if (!(await readScript(book, episode))) throw new Refusal(`Episode ${episode} has no script yet. Run: node pipeline prepare-draft ${book.name} ${episode}`);
   return { episode, view };
+}
+
+/**
+ * One or two words that a person last put in place of others in this line, which the word list could
+ * hold for good. Putting right what the program flagged is no matter of taste, so that is none.
+ * @param {string} id @param {import('../script.js').Change[]} changes @param {Word[]} list @returns {{ say: string, not: string } | null}
+ */
+function correctionOf(id, changes, list) {
+  const last = changes.findLast((c) => c.what === 'line' && c.line === id);
+  if (last?.what !== 'line' || last.by !== 'person' || !last.was || !last.now) return null;
+  const words = (/** @type {string} */ kn) => kn.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}\u200C\u200D]+$/gu, '')).filter(Boolean);
+  const [old, now] = [words(last.was.kn), words(last.now.kn)];
+  while (old.length && now.length && old[0] === now[0]) [old.shift(), now.shift()];
+  while (old.length && now.length && old.at(-1) === now.at(-1)) [old.pop(), now.pop()];
+  if (!old.length || !now.length || old.length > 2 || now.length > 2) return null;
+  const not = old.join(' ');
+  return last.flagged.some((flagged) => flagged.includes(not)) || list.some((w) => w.not === not) ? null : { not, say: now.join(' ') };
 }
 
 /** @param {Book} book @param {number | null} number */
@@ -58,6 +76,7 @@ async function show(book, number) {
           print: fingerprint(view.contentOf(line)),
           /** What was made for other words than it has now. */
           outdated: kinds.filter((_, i) => made[i].outdated.includes(line.id)),
+          correction: correctionOf(line.id, changes, view.words),
         })),
       })),
       notices: view.notices,
@@ -119,7 +138,7 @@ const change = (input, change) =>
     const { episode, view } = await open(book, number);
     const after = structuredClone(view.script);
     const line = await change(after, view, given, (g) => checked(book, episode, view, g));
-    await saveLine(book, episode, view.script, after, line, 'person');
+    await saveLine(book, episode, view, after, line, 'person');
   });
 
 /** Saves what is not about one line. @param {Book} book @param {number | null} number @param {(script: Script, view: OpenScript) => void} change */
@@ -206,7 +225,7 @@ export default {
       }),
     ),
 
-    word: action(Word, (book, word) => addWord(book.root, word)),
+    word: action(WordShape, (book, word) => addWord(book.root, word)),
 
     /** Counts time spent reading an act. */
     time: action(v.strictObject({ act: v.string(), seconds: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MOST_AT_ONCE)) }), async (book, { act, seconds }, number) => {

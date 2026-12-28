@@ -222,7 +222,8 @@ function ScriptPart({ part, isWaiting, isPartly, only, numbers, shared }) {
 function LineRow({ line, number, part, isAgain, isPartly, shared, add, children }) {
   const { data, act, sentences, mark } = shared;
   const [isOpen, setOpen] = useState(false);
-  const [corrected, setCorrected] = useState(/** @type {{ say: string, not: string } | null} */ (null));
+  /** Just after a change: whether the word list should hold it. */
+  const [isAsking, setAsking] = useState(false);
   const notices = data.notices.filter((n) => n.line === line.id);
   const open = (/** @type {boolean} */ to) => {
     setOpen(to);
@@ -243,9 +244,7 @@ function LineRow({ line, number, part, isAgain, isPartly, shared, add, children 
             cancel={() => open(false)}
             save={async (now) => {
               if (!(await act('edit', { line: line.id, ...now }))) return;
-              const correction = correctionIn(line.kn, now.kn);
-              // Putting right what the program flagged is no matter of taste.
-              setCorrected(correction && !notices.some((n) => n.level === 'decide' && n.words?.includes(correction.not)) ? correction : null);
+              setAsking(true);
               open(false);
             }}
           />
@@ -279,11 +278,11 @@ function LineRow({ line, number, part, isAgain, isPartly, shared, add, children 
             ))}
           </ul>
         )}
-        {corrected && (
+        {isAsking && !isOpen && line.correction && (
           <div class="near">
-            <p>You changed <span lang="kn">{corrected.not}</span> to <span lang="kn">{corrected.say}</span>. Should she always say it so?</p>
-            <WordForm start={corrected} act={act} done={() => setCorrected(null)} />
-            <button class="plain" onClick={() => setCorrected(null)}>No, only here</button>
+            <p>You changed <span lang="kn">{line.correction.not}</span> to <span lang="kn">{line.correction.say}</span>. Should she always say it so?</p>
+            <WordForm start={line.correction} act={act} done={() => setAsking(false)} />
+            <button class="plain" onClick={() => setAsking(false)}>No, only here</button>
           </div>
         )}
       </div>
@@ -296,15 +295,6 @@ function LineRow({ line, number, part, isAgain, isPartly, shared, add, children 
       {children && <div class="added">{children}</div>}
     </li>
   );
-}
-
-/** The few words that were changed for others, if that is all that was changed. @param {string} before @param {string} after */
-function correctionIn(before, after) {
-  const words = (/** @type {string} */ kn) => kn.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}\u200C\u200D]+$/gu, '')).filter(Boolean);
-  const [old, now] = [words(before), words(after)];
-  while (old.length && now.length && old[0] === now[0]) [old.shift(), now.shift()];
-  while (old.length && now.length && old.at(-1) === now.at(-1)) [old.pop(), now.pop()];
-  return old.length && now.length && old.length <= 2 && now.length <= 2 ? { not: old.join(' '), say: now.join(' ') } : null;
 }
 
 /** Marks what the program found. It ignores joining marks and punctuation between words. @param {string} kn @param {string[]} found */

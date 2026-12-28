@@ -1,7 +1,4 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterAll, beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { madeFor, saveMade } from '../../pipeline/made-for-lines.js';
 import { openScript } from '../../pipeline/script.js';
 import { passagesOf } from '../../pipeline/sources.js';
@@ -25,24 +22,35 @@ const note = { text: { kn: 'ಮನೆಯೊಳಗಿನ ಹಿಂಸೆ', en: 'V
 const words = { kn: 'ಹೊಳೆಯ ಹುಡುಗಿ', en: 'The girl by the river' };
 const translation = { translator: { kn: 'ವನಮಾಲಾ ಕಡಲೂರು', en: 'Vanamala Kadaluru' }, from: { kn: 'ಇಂಗ್ಲಿಷ್', en: 'English' } };
 
-/** Books that have come this far once are copied, not made again. @type {Map<string, Promise<string>>} */
-const made = new Map();
-afterAll(async () => {
-  for (const folder of made.values()) await rm(await folder, { recursive: true, force: true });
-});
+/** What the model says, in every test. @param {{ marked?: boolean }} [given] */
+function answers({ marked = false } = {}) {
+  shop.sarvam.reply('chat', modelReplies({ part: (scans) => [...usualReplies.part(scans), ...(marked && scans.includes(14) ? ['CONTENT | 14.2-14.3 | domestic-violence | He beats her'] : [])] }), { always: true });
+}
 
 /**
  * A book whose first episode has an approved plan and its sentences in English.
  * @param {{ marked?: boolean, translated?: boolean, moments?: string[], excuse?: import('../../shared/published.js').Both | null }} [given]
  */
-async function planned({ marked = false, translated = false, moments = ['26.4'], excuse = null } = {}) {
-  const key = JSON.stringify([marked, translated, moments, excuse]);
-  if (made.has(key)) return cp(await /** @type {Promise<string>} */ (made.get(key)), shop.root, { recursive: true });
+async function planned(given = {}) {
+  answers(given);
+  await shop.startFrom(`planned ${JSON.stringify(given)}`, () => makePlanned(given));
+}
+
+/** The same book, with a script that has nothing wrong with it. */
+async function drafted() {
+  answers();
+  await shop.startFrom('drafted', async () => {
+    await planned();
+    expect(await draft()).toMatchObject({ code: 0 });
+  });
+}
+
+/** @param {NonNullable<Parameters<typeof planned>[0]>} given */
+async function makePlanned({ marked = false, translated = false, moments = ['26.4'], excuse = null }) {
   const { settings, text } = longLife(45);
   await shop.put('books/life/settings.json', { ...settings, edition: { ...settings.edition, translation: translated ? translation : null, shortened: translated } });
   await shop.put('books/word-list.json', { words: [{ say: 'ನರ್ಸ್', not: 'ದಾದಿ', en: 'nurse' }] });
   await shop.put('work/life/source/life.txt', text);
-  shop.sarvam.reply('chat', modelReplies({ part: (scans) => [...usualReplies.part(scans), ...(marked && scans.includes(14) ? ['CONTENT | 14.2-14.3 | domestic-violence | He beats her'] : [])] }), { always: true });
   await shop.run('read life');
   await shop.run('check-pages life', { answers: ['yes'] });
   await shop.run('map life --yes');
@@ -60,9 +68,6 @@ async function planned({ marked = false, translated = false, moments = ['26.4'],
   await settlePlan();
   const { code, said } = await shop.run('translate life 1 --yes');
   expect({ code, said }).toMatchObject({ code: 0 });
-  const folder = await mkdtemp(join(tmpdir(), 'ajji-planned-'));
-  made.set(key, cp(shop.root, folder, { recursive: true }).then(() => folder));
-  await made.get(key);
 }
 
 /** @param {ReviewPage} page @param {string} what */
@@ -196,6 +201,26 @@ describe('loading a draft', () => {
     expect((await draft()).said).toContain('as draft 2');
   });
 
+  test('nothing is loaded when the words it cites are no longer on their page', async () => {
+    await planned();
+    await shop.run('prepare-draft life 1');
+    await shop.put(`${WORK}/answer.txt`, asAnswer(goodScript((await material()).input)));
+    const page = 'work/life/unconfirmed/pages/0010.json';
+    const record = await shop.json(page);
+    record.paragraphs[0].sentences[1].kn = 'ಈ ಮಾತನ್ನು ಒಬ್ಬರು ತಿದ್ದಿದ್ದಾರೆ.';
+    await shop.put(page, record);
+    expect(await shop.run('load-draft life 1')).toMatchObject({ code: 1, said: expect.stringContaining("load-draft can't start: plan is out of date") });
+    // Planning again and approving that does not make the answer true to the new words.
+    await shop.run('plan life 1 --yes --replace', { stop: AbortSignal.abort(), port: 0 });
+    await settlePlan();
+    expect(await shop.run('translate life 1 --yes')).toMatchObject({ code: 0 });
+    const { code, said } = await shop.run('load-draft life 1');
+    expect({ code, said }).toMatchObject({ code: 1, said: expect.stringContaining('has not been prepared, or has changed since') });
+    expect(await shop.files(EPISODE)).not.toContain(`${EPISODE}/script.json`);
+    await shop.run('prepare-draft life 1');
+    expect((await material()).input).toContain('10.2 | ಈ ಮಾತನ್ನು ಒಬ್ಬರು ತಿದ್ದಿದ್ದಾರೆ.');
+  });
+
   test('the moment must cite its own sentence, and each part must hold what the episode needs', async () => {
     await planned({ marked: true, translated: true });
     const { said } = await draft({ given: { moment: '26.3' }, change: (lines) => lines.filter((l) => l.kind !== 'STOPS') });
@@ -276,10 +301,24 @@ describe('what the program flags', () => {
   });
 });
 
+describe('her father', () => {
+  test('Ajji mentioning him waits for a person, and a book line about somebody\'s father does not', async () => {
+    await planned();
+    await draft({ change: all(swap('1.1', 0, { kn: 'ಅವಳು ಬರೀತಾಳೆ, “ನನ್ನ ಅಪ್ಪ ಊರಲ್ಲಿಲ್ಲ”.' }), swap('1.1', 1, { kind: 'ASIDE', ids: undefined, kn: 'ನಮ್ಮಪ್ಪನೂ ಹೀಗೇ ಇದ್ರು, ಮಗು.' })) });
+    const page = await review();
+    const { data, approvals } = await page.look();
+    const [quote, aside] = linesOf(data, '1.1');
+    expect(found(data, aside.id, 'decide')).toEqual(['Ajji never mentions her father.']);
+    expect(found(data, quote.id, 'decide')).toEqual([]);
+    expect(approvals[act(data, 1)].problems).toEqual(['Reword or accept 1 flagged line.']);
+    const now = await page.save('edit', edited(aside, { kn: 'ನಮ್ಮೂರಲ್ಲೂ ಹೀಗೇ ಇದ್ರು, ಮಗು.' }));
+    expect(now.approvals[act(data, 1)].problems).toEqual([]);
+  });
+});
+
 describe('drafting again', () => {
   test('one scene, with the lines around it, leaves every other line and ID alone', async () => {
-    await planned();
-    await draft();
+    await drafted();
     const before = await script();
     const { data } = await (await review()).look();
     expect(await shop.run('prepare-draft life 1 --only 2.9')).toMatchObject({ code: 1, said: expect.stringContaining('There is no part "2.9"') });
@@ -297,8 +336,7 @@ describe('drafting again', () => {
   });
 
   test('edits and approved acts survive a rerun, and --replace keeps the old script', async () => {
-    await planned();
-    await draft();
+    await drafted();
     const page = await review();
     const { data } = await page.look();
     const [line] = linesOf(data, '2.3');
@@ -324,8 +362,7 @@ describe('drafting again', () => {
   });
 
   test('when the plan changes, only the scenes it changed are out of date', async () => {
-    await planned();
-    await draft();
+    await drafted();
     const before = await script();
     const plan = await reviewPage(shop, 'review', 'plan/life/1');
     const { data } = await plan.look();
@@ -356,8 +393,7 @@ describe('reviewing', () => {
   /** @type {any} */
   let data;
   beforeEach(async () => {
-    await planned();
-    await draft();
+    await drafted();
     page = await review();
     data = (await page.look()).data;
   });
@@ -428,6 +464,34 @@ describe('reviewing', () => {
       ['person', two.id, 'book', 'aside'],
       ['person', one.id, 'book', null],
     ]);
+  });
+
+  test('deleting a line leaves the approval of every other line, and the record keeps its words', async () => {
+    await approve(page, act(data, 1));
+    const [, line] = linesOf(data, '1.2');
+    const now = await page.save('remove', { line: line.id });
+    expect(linesOf(now.data, '1.2').map((/** @type {any} */ l) => l.id)).toEqual(linesOf(data, '1.2').filter((/** @type {any} */ l) => l !== line).map((/** @type {any} */ l) => l.id));
+    expect(now.data.parts.filter((/** @type {any} */ p) => p.act === 1).flatMap((/** @type {any} */ p) => p.lines).every((/** @type {any} */ l) => l.state === 'approved')).toBe(true);
+    // The act is another one without it, so it is approved again.
+    expect(now.approvals[act(data, 1)]).toMatchObject({ state: 'changed', problems: [] });
+    expect((await approve(page, act(data, 1))).approvals[act(data, 1)].state).toBe('approved');
+    expect((await shop.json(`${EPISODE}/script-changes.json`)).at(-1)).toMatchObject({ by: 'person', line: line.id, was: { kn: line.kn }, now: null });
+    expect(await page.save('remove', { line: line.id })).toMatchObject({ status: 409 });
+  });
+
+  test('a reworded word is offered for the word list, unless the program had flagged it', async () => {
+    const [plain, flagged] = linesOf(data, '1.1');
+    const correction = async (/** @type {any} */ line, /** @type {string} */ kn) => linesOf((await page.save('edit', edited(line, { kn }))).data, '1.1').find((/** @type {any} */ l) => l.id === line.id).correction;
+    expect(plain.correction).toBeNull();
+    expect(await correction(plain, 'ಅವಳು ಗಣಿತ ಕಲೀತಾಳೆ.')).toBeNull();
+    expect(await correction(plain, 'ಅವಳು ಮ್ಯಾಥ್ಸ್ ಕಲೀತಾಳೆ.')).toEqual({ not: 'ಗಣಿತ', say: 'ಮ್ಯಾಥ್ಸ್' });
+    // Never one that is in the list already.
+    await page.save('word', { say: 'ಮ್ಯಾಥ್ಸ್', not: 'ಗಣಿತ', en: 'maths' });
+    expect(linesOf((await page.look()).data, '1.1')[0].correction).toBeNull();
+
+    await correction(flagged, 'ಕೇಳು ಮಗಳೇ, ಅವಳು ಬಂದ್ಲು.');
+    expect(await correction(flagged, 'ಕೇಳು ಮಗು, ಅವಳು ಬಂದ್ಲು.')).toBeNull();
+    expect((await shop.json(`${EPISODE}/script-changes.json`)).at(-1).flagged).toEqual(['ಮಗಳೇ']);
   });
 
   test('an act that lost something it needs can not be approved', async () => {

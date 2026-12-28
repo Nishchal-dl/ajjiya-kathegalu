@@ -305,7 +305,8 @@ const Changes = v.array(
     /** Claude drafted these parts. `draft` is the number of its file. */
     v.strictObject({ what: v.literal('draft'), at: v.string(), by: v.literal('claude'), draft: v.number(), parts: v.array(v.string()) }),
     /** One line was changed, added (`was` is null) or taken out (`now` is null). */
-    v.strictObject({ what: v.literal('line'), at: v.string(), by: v.picklist(['claude', 'person']), line: permanentId, was: Said, now: Said }),
+    // `flagged`: the words in `was` that were waiting to be reworded or accepted.
+    v.strictObject({ what: v.literal('line'), at: v.string(), by: v.picklist(['claude', 'person']), line: permanentId, was: Said, now: Said, flagged: v.array(v.string()) }),
   ]),
 );
 
@@ -325,14 +326,15 @@ function saidIn(script, id) {
 
 /**
  * Saves a script in which one line was changed, and writes down by whom.
- * @param {Book} book @param {number} episode @param {Script} before @param {Script} after @param {string} line @param {'claude' | 'person'} by
+ * @param {Book} book @param {number} episode @param {OpenScript} open The script before. @param {Script} after @param {string} line @param {'claude' | 'person'} by
  */
-export async function saveLine(book, episode, before, after, line, by) {
+export async function saveLine(book, episode, { script: before, notices }, after, line, by) {
   const [was, now] = [saidIn(before, line), saidIn(after, line)];
   if (JSON.stringify(was) === JSON.stringify(now)) return;
   if (by === 'person') for (const side of [was, now]) if (side && after.parts[side.part]) after.parts[side.part].edited = true;
   // The record first: a script never holds a change that nobody is down for.
-  await addChange(book, episode, { what: 'line', at: new Date().toISOString(), by, line, was, now });
+  const flagged = notices.filter((n) => n.line === line && n.level === 'decide' && !n.accepted).map((n) => n.words ?? was?.kn ?? '');
+  await addChange(book, episode, { what: 'line', at: new Date().toISOString(), by, line, was, now, flagged });
   await writeJson(book.at(scriptFile(episode)), after);
 }
 
