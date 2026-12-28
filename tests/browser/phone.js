@@ -40,7 +40,7 @@ export const preparePhone = (page, rate = 0.25) =>
     // The line just before the wanted one plays at its own speed, so that the wanted one is never missed.
     phone.setSpeed = () => {
       const left = phone.hurryTo - phone.place();
-      const speed = left > 1 ? 4 : left === 1 ? 1 : rate;
+      const speed = left > 3 ? 8 : left > 1 ? 4 : left === 1 ? 1 : rate;
       if (phone.sound && phone.sound.playbackRate !== speed) phone.sound.playbackRate = speed;
     };
     new MutationObserver(phone.setSpeed).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] });
