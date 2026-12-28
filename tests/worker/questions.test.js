@@ -56,6 +56,29 @@ describe('each kind of question gets its recording', () => {
   });
 });
 
+describe('a question with "you" in it', () => {
+  const father = 'ಅಜ್ಜಿ, ನಿಮ್ಮ ಅಪ್ಪ ಏನ್ ಕೆಲಸ ಮಾಡ್ತಿದ್ರು?';
+  /** Whether her profile, and not the book, was used. @param {string} question @param {any} found */
+  const askedOfHer = async (question, found) => {
+    await standIn.reply('hear', { value: question });
+    await standIn.reply('prism', { value: found });
+    await ask();
+    const [draft] = await standIn.requests('chat');
+    return JSON.stringify(draft?.json ?? '').includes('She likes coffee.');
+  };
+
+  test('is about Ajji, even when it looks more like one about the story', async () => {
+    expect(await askedOfHer(father, { about: { story: 0.85, ajji: 0.08 }, told: 0.3, later: 0.03 })).toBe(true);
+  });
+
+  test.each([
+    ['nobody says "you"', 'ಅವಳ ಅಪ್ಪ ಏನ್ ಕೆಲಸ ಮಾಡ್ತಿದ್ರು?', { about: { story: 0.85, ajji: 0.08 }, told: 0.3, later: 0.03 }],
+    ['the book clearly answers it', father, { about: { story: 0.85, ajji: 0.08 }, told: 0.95, later: 0.03 }],
+  ])('is about the story when %s', async (_, question, found) => {
+    expect(await askedOfHer(question, found)).toBe(false);
+  });
+});
+
 describe('a recording in which nobody can be heard', () => {
   // The first is what the real service made of two seconds of silence.
   test.each(['ಹ್ಞೂ.', '', ' … ', 'ಹ್ಮ್… ಹ್ಮ್ಮ್', 'ಹಾಂ, ಉಂ.', 'ಅಜ್ಜಿ, ಅಜ್ಜಿ…', 'Hmm.'])('is not sorted: "%s"', async (transcript) => {

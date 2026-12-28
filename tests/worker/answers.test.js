@@ -143,7 +143,7 @@ describe('which lines are said', () => {
   test('a line that is graphic is dropped, and no other page can save it', async () => {
     const graphic = 'ಅವನ ಕೈಯಿಂದ ರಕ್ತ ಸುರೀತಿತ್ತು.';
     await writes([[...GOOD, `book | 6 | ${graphic}`]]);
-    await finds(graphic, { whole: 0.1, plain: 0.3 });
+    await finds(graphic, { whole: 0.1, graphic: 0.94 });
     expect(words(await answer())).toEqual(said);
     expect((await checks()).filter(({ claim }) => claim === graphic)).toHaveLength(1);
   });
@@ -235,7 +235,7 @@ describe('which lines are said', () => {
   test('when graphic detail was wanted she confirms in one plain line, or says that she will not go into it', async () => {
     await standIn.reply('prism', { value: { graphic: 0.9 } });
     await writes([GOOD, GOOD, GOOD]);
-    for (const kn of said) await finds(kn, { plain: 0.1 });
+    for (const kn of said) await finds(kn, { graphic: 0.94 });
     expect(await answer()).toEqual({ recording: 'wont-say', asked: ASKED });
 
     await standIn.reset();
@@ -276,12 +276,19 @@ describe('a second round of drafts', () => {
   }, 15_000);
 });
 
-test('whoever writes the captions sees what each line comes from, and nothing still to come', async () => {
+test('whoever writes the captions sees what each line comes from, with "she" for the "I" of the book', async () => {
   await writes([GOOD]);
   await answer();
   const request = (await standIn.requests('chat')).at(-1);
-  const [five, six] = [first.sentences[4].en, first.sentences[5].en];
+  const [five, six] = [first.sentences[4].en, first.sentences[5].en.replace('My uncle', 'her uncle')];
+  expect(six).toContain('her uncle');
   expect(request?.json.messages[1].content).toBe(`1 | ${said[0]}\nfrom: ${six}\n2 | ${said[1]}\nfrom: ${five}\nfrom: ${six}`);
+});
+
+test('a caption that speaks as the woman is left out, unless it quotes somebody', async () => {
+  await writes([GOOD], '1 | My uncle hurt his hand, child.\n2 | He said, "I will not go."');
+  const { lines } = await answer();
+  expect(lines?.map((/** @type {any} */ { line }) => line.en)).toEqual([null, 'He said, "I will not go."']);
 });
 
 test("an answer never needs more calls than Cloudflare's free plan allows", async () => {

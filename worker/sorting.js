@@ -23,6 +23,8 @@
 const CUT_OFFS = {
   /** She must never leave it open whether she is real, so a hint is enough. */
   real: 0.3,
+  /** With "you" in the question, a hint that it is about Ajji is enough: one about her father scored 0.08, and ones about the story 0.02 or less. */
+  hers: 0.05,
   /** Asking to say it again costs little. */
   unclear: 0.4,
   /** Both scores below this: the book is silent. */
@@ -79,14 +81,19 @@ export async function sortQuestion(sarvam, { question, previous, woman, told, la
   });
   const { about, graphic } = answers;
   if (about.type !== 'choice' || graphic.type !== 'noul' || answers.told.type !== 'noul' || answers.later.type !== 'noul') throw new Error('Prism answered in another way');
-  return { sort: sortOf(about, answers.told.noul, answers.later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
+  return { sort: sortOf(question, about, answers.told.noul, answers.later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
 }
 
-/** @param {Extract<import('../shared/sarvam.js').PrismAnswer, { type: 'choice' }>} about @param {number} before @param {number} after @returns {Sort} */
-function sortOf(about, before, after) {
+/** "You" and "your", which only Ajji can be. */
+const YOU = /(?<!\p{Script=Kannada})(ನೀ(ವು|ನು|ವೇ|ನೇ|ವ್|ನ್)|ನಿ(ಮ್ಮ|ನ್ನ|ಮಗ|ನಗ|ಮ್ಗ|ಂಗ|ನ್ಗ|ಮ್))/u;
+
+/** @param {string} question @param {Extract<import('../shared/sarvam.js').PrismAnswer, { type: 'choice' }>} about @param {number} before @param {number} after @returns {Sort} */
+function sortOf(question, about, before, after) {
   if ((about.probabilities.real ?? 0) >= CUT_OFFS.real) return 'ai-character';
   if ((about.probabilities.unclear ?? 0) >= CUT_OFFS.unclear) return 'not-heard';
   if (about.choice === 'ajji') return 'about-ajji';
+  // "What did your father do?" was taken for one about the story, and answered with the woman's uncle.
+  if (YOU.test(question) && (about.probabilities.ajji ?? 0) >= CUT_OFFS.hers && before < CUT_OFFS.sure) return 'about-ajji';
   if (about.choice === 'other' && Math.max(before, after) < CUT_OFFS.found) return 'off-topic';
   if (Math.max(before, after) < CUT_OFFS.silent) return 'not-in-book';
   if (before >= CUT_OFFS.sure || before >= after) return before >= CUT_OFFS.found ? 'answerable' : 'not-sure';

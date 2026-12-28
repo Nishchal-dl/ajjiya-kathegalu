@@ -354,6 +354,12 @@ function prismAnswer({ type, criteria }, wanted) {
   if (type === 'noul') return { type, noul: wanted ?? 0.97 };
   if (type === 'choice') {
     const options = Object.keys(criteria);
+    // All the probabilities, for an answer that isn't clear.
+    if (typeof wanted === 'object' && wanted) {
+      const probabilities = Object.fromEntries(options.map((o) => [o, wanted[o] ?? 0.01]));
+      const choice = options.reduce((a, b) => (probabilities[b] > probabilities[a] ? b : a));
+      return { type, choice, confidence: probabilities[choice], probabilities };
+    }
     const choice = wanted ?? options[0];
     const rest = 0.02 / Math.max(1, options.length - 1);
     return { type, choice, confidence: 0.96, probabilities: Object.fromEntries(options.map((o) => [o, o === choice ? 0.98 : rest])) };

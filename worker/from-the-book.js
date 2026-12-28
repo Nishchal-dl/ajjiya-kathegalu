@@ -10,8 +10,8 @@ import { speaksAsHer, toldAboutHer } from './first-person.js';
 const MOST_CITED = 4;
 /** Requests to Prism to find the right sentences for one line. */
 const MOST_TRIES = 3;
-/** NOT TUNED: a plain line about a suicide scored 0.61 to 0.78. */
-const PASS_PLAIN = 0.5;
+/** On ten lines, the real Prism gave graphic ones 0.94 or more, and plain ones about violence 0.78 or less. */
+const MOST_GRAPHIC = 0.85;
 
 /** "It is written in the book": the page tag says that already. */
 const ABOUT_THE_BOOK = /ಪುಸ್ತಕದ(?:ಲ್ಲಿ|ಾಗ)\s+(\S+\s+)?(ಬರ[ೆ್]ದಿದ|ಬರ[ೆ್]ದಿರ|ಹೇಳಿದ್ದಾ|ಹೇಳಿದಾ|ಇದೆ|ಇಲ್ಲ)/u;
@@ -19,16 +19,16 @@ const ABOUT_THE_BOOK = /ಪುಸ್ತಕದ(?:ಲ್ಲಿ|ಾಗ)\s+(\S+\s+)?
 /** @type {import('./answers.js').Source['checks']} */
 const checks = {
   whole: { question: wholeLine, pass: PASS.whole },
-  plain: {
+  graphic: {
     question: {
       type: 'noul',
-      instructions: 'Is `claim` free of graphic detail about violence, abuse, sex, injury or a way of dying?',
+      instructions: 'Does `claim` describe how a killing, suicide, beating, sexual act or abuse was carried out, or what wounds, blood or a dead body looked like?',
       criteria: {
-        true: 'There is nothing of the kind in it, or it says in plain words that something happened and no more',
-        false: 'It describes how it was done, what it looked like, wounds or bodies, or names a method of suicide',
+        true: 'It gives the method, or physical details that would be painful to hear',
+        false: 'It says at most that somebody was hurt, ill, beaten or abused, or died, and no more',
       },
     },
-    pass: PASS_PLAIN,
+    most: MOST_GRAPHIC,
   },
 };
 
@@ -54,6 +54,14 @@ Question: "ಅವತ್ತು ಅಂಗಡಿ ಯಾಕೆ ಮುಚ್ಚಿತ
 book | 527 | ಅಂಗಡಿಯವನಿಗೆ ಜ್ವರ ಬಂದಿತ್ತು ಮಗು, ಅದಕ್ಕೇ ಮುಚ್ಚಿತ್ತು.`,
   );
 
+const SHE = new Map(Object.entries({ i: 'she', me: 'her', my: 'her', mine: 'hers', myself: 'herself', "i'm": 'she is', "i've": 'she has', "i'd": 'she would', "i'll": 'she will', am: 'is', we: 'they', us: 'them', our: 'their', ours: 'theirs', ourselves: 'themselves' }));
+
+/**
+ * The book's English with "she" for "I", except in quotes. Given the "I", the real model captioned Ajji's
+ * lines as if the woman spoke, and given nothing it took an oar (ಹುಟ್ಟು) for a birth. @param {string} en
+ */
+const asShe = (en) => en.replace(/[“"][^”"]*[”"]|\b(I['’](m|ve|d|ll)|I|me|my|mine|myself|am|we|us|our|ours|ourselves)\b/giu, (word) => SHE.get(word.toLowerCase().replace('’', "'")) ?? word);
+
 /**
  * @param {import('../shared/published.js').Both} woman @param {import('../shared/published.js').EpisodeFile} episode
  * @param {import('./episodes.js').Material} told Only what the listener may know by now. @returns {import('./answers.js').Source}
@@ -78,7 +86,7 @@ export function fromTheBook(woman, episode, { sentences, lifeMap }) {
       return { claim: claimOf(kn, passages), before: before.map((line) => claimOf(line, passages)), passages, narrator: woman.kn };
     },
     otherCitations: (kn, numbers) => citationsFor(kn, numbers, sentences),
-    behind: (numbers) => cited(numbers).map(({ en }) => en),
+    behind: (numbers) => cited(numbers).map(({ en }) => asShe(en)),
     checks,
     line: (kn, en, numbers) => ({ type: 'book', kn, en, passages: cited(numbers).map((sentence) => passageOf(episode, sentence)) }),
   };

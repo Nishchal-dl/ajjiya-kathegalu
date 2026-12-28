@@ -24,7 +24,7 @@ import wordList from '../books/word-list.json';
  * @property {string[]} written The book's own words, which she must not copy.
  * @property {(kn: string) => boolean} isAllowed Whatever only this kind must not say.
  * @property {(kn: string, before: string[], numbers: number[]) => Record<string, unknown> | null} state What Prism judges a line by. Null when it cites nothing that exists.
- * @property {Record<string, { question: PrismQuestion, pass: number }>} checks About that state. All must pass.
+ * @property {Record<string, { question: PrismQuestion, pass?: number, most?: number }>} checks About that state. All must score at least `pass`, or at most `most`.
  * @property {(kn: string, numbers: number[]) => number[][]} otherCitations What else may support a line that its own numbers don't, the likeliest first.
  * @property {(numbers: number[]) => string[]} behind What a line comes from, in English, for whoever translates it.
  * @property {(kn: string, en: string | null, numbers: number[]) => VoicedLine['line']} line
@@ -109,7 +109,7 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
   const missing = sounds.indexOf(null);
   const said = missing < 0 ? best : best.slice(0, missing);
   if (!said.some(({ answers }) => answers !== false)) throw failure();
-  const english = captionsIn(captions ?? '');
+  const english = captionsIn(captions ?? '', source.type);
   return said.map(({ kn, numbers }, i) => ({
     line: source.line(kn, english.get(i + 1) ?? null, numbers),
     mp3: sounds[i],
@@ -231,7 +231,7 @@ async function checked(sarvam, source, { question, previous }, lines, spare, orN
 
   /** @param {Record<string, number>} found */
   function failed(found) {
-    return Object.keys(checks).filter((id) => found[id] < checks[id].pass);
+    return Object.keys(checks).filter((id) => found[id] < (checks[id].pass ?? 0) || found[id] > (checks[id].most ?? 1));
   }
 }
 
@@ -272,22 +272,26 @@ function bestOf(drafts, { written }) {
 }
 
 /** @param {DraftLine[]} lines @param {Source} source @returns {ReturnType<typeof messagesFor>} */
-const captionMessages = (lines, { name, behind }) => [
+const captionMessages = (lines, { type, name, behind }) => [
   {
     role: 'system',
     content: `You write the English captions of what a warm Kannada grandmother says aloud. Put each numbered sentence into one short, plain spoken English sentence. Say exactly what it says: add nothing and leave nothing out. ಮಗು, when she speaks to the listener, is "child". ${name.kn} is written ${name.en}.
-Under a sentence, "from" shows what it comes from. Use it only to choose the right meaning of her words. Never put anything into the caption that is only there. If "from" says "I", that is ${name.en}, and the caption keeps the person of the Kannada sentence.
+Under a sentence, "from" shows what it comes from. Use it only to choose the right meaning of her words. Never put anything into the caption that is only there. ${type === 'book' ? `ಅವಳು is "she": the grandmother tells of ${name.en}, and never speaks as her.` : 'The grandmother speaks of herself, so ನಾನು is "I" and ನನ್ನ is "my", although "from" calls her "she".'}
 OUTPUT: one line for each numbered sentence and nothing else: number | English sentence`,
   },
   { role: 'user', content: lines.flatMap(({ kn, numbers }, i) => [`${i + 1} | ${kn}`, ...behind(numbers).map((en) => `from: ${en}`)]).join('\n') },
 ];
 
-/** By the number of the line. @param {string} text @returns {Map<number, string>} */
-const captionsIn = (text) =>
+/** In a caption of a line about the book, these would make Ajji speak as the woman, unless she quotes her. */
+const AS_HER = /\b(I|me|my|mine|we|us|our|ours)\b/iu;
+const QUOTE = /[“"][^”"]*[”"]/gu;
+
+/** By the number of the line. @param {string} text @param {Source['type']} type @returns {Map<number, string>} */
+const captionsIn = (text, type) =>
   new Map(
     text.split('\n').flatMap((line) => {
       const [, number, en] = /^\W*(\d)\s*\|\s*(.*[a-z].*)$/iu.exec(line.trim()) ?? [];
-      return en && en.length <= 400 && !lengthOf(en) ? [[Number(number), en.trim()]] : [];
+      return en && en.length <= 400 && !lengthOf(en) && !(type === 'book' && AS_HER.test(en.replace(QUOTE, ''))) ? [[Number(number), en.trim()]] : [];
     }),
   );
 
