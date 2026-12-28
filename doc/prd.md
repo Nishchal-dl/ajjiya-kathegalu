@@ -183,7 +183,9 @@ The full decision is in [What the later books need](https://github.com/Nishchal-
 - **Her life (fiction):** Kaveri, 72, from Nanjangud and living in Mysuru. A retired government high school teacher with a BA and MA, who studied Kannada and English. Her father is never mentioned.
 - **Her arc (fiction, optional):** she thinks her own life isn't worth writing down. A book can weaken one of her excuses until she writes a page about herself. The pattern is the same for any book, and an episode works without it.
 
-The full profile is in [Who Ajji is](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/8).
+- **Her voice:** Suchitra (`suchitra_kn_narration`) at pace 0.85 and natural pitch, chosen by ear. Episodes use Bulbul v4 Pro, which takes emotion tags. Anything voiced live uses v4 Flash, which doesn't, so tags are removed first. If Pro is unavailable, episodes use Flash too. Chaitra (`chaitra_kn_narration`) on Flash is the backup if Suchitra can't be used.
+
+The full profile is in [Who Ajji is](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/8), and the voice decision in [Pick Ajji's voice](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/6).
 
 ## The book pipeline
 
@@ -476,7 +478,6 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 
 ## Open
 
-- Which Bulbul voice is Ajji
 - Which Kannada books go on the shelf, and in what order
 
 ## Done when
