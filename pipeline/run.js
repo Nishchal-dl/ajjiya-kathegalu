@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { realClock, SARVAM_ADDRESS, SarvamError } from '../shared/sarvam.js';
 import { bookNames, openBook } from './books.js';
 import { Refusal } from './files.js';
+import { openReview } from './review/server.js';
 import { printSpending, printStatus, refuseUnlessReady } from './status.js';
 import { steps as allSteps } from './steps.js';
 
@@ -16,6 +17,8 @@ import { steps as allSteps } from './steps.js';
  * @property {(question: string) => Promise<string>} ask
  * @property {import('../shared/sarvam.js').Clock} clock
  * @property {Record<string, boolean | undefined>} flags
+ * @property {AbortSignal} [stop] Ends a command that would otherwise run until it is stopped, such as the review page.
+ * @property {number} [port] Where the review page is served.
  * @property {Pick<Parameters<typeof import('../shared/sarvam.js').createSarvam>[0], 'timeouts' | 'retryWaits'>} sarvam
  */
 
@@ -35,6 +38,11 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
       if (!books.length) print(`There are no books in ${join(root, 'books')} yet.`);
       for (const book of books) await printStatus(print, await openBook(root, book), steps);
       printSpending(print, root);
+      return 0;
+    }
+    if (name === 'review') {
+      if (rest.length) throw new Refusal('Usage: node pipeline review');
+      await openReview({ ...given, clock, sarvam, flags: {} });
       return 0;
     }
     const step = steps.find((s) => s.name === name);
@@ -82,6 +90,8 @@ const usageOf = (step) =>
 const usage = (steps) =>
   [
     ...steps.flatMap((step) => [usageOf(step), `    ${step.summary}`, ...Object.entries(step.options).map(([name, does]) => `    --${name}: ${does}`)]),
+    'node pipeline review',
+    '    Open the review page for every book',
     'node pipeline status [book]',
     '    Show what is done, waiting for a person, out of date and next',
   ].join('\n');

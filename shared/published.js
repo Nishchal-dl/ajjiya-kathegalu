@@ -56,13 +56,13 @@ export const Edition = v.strictObject({
   shortened: v.boolean(),
 });
 
-const ContentNote = v.strictObject({
+/** What an episode is marked for. */
+export const contentSubjects = /** @type {const} */ (['sexual-content', 'sexual-violence', 'domestic-violence', 'self-harm', 'graphic-violence']);
+/** @typedef {typeof contentSubjects[number]} ContentSubject */
+export const ContentNote = v.strictObject({
   /** One short line naming the subjects, never the moment. */
   text: Both,
-  subjects: v.pipe(
-    v.array(v.picklist(['sexual-content', 'sexual-violence', 'domestic-violence', 'self-harm', 'graphic-violence'])),
-    v.minLength(1),
-  ),
+  subjects: v.pipe(v.array(v.picklist(contentSubjects)), v.minLength(1)),
 });
 
 const BookFile = v.pipe(
