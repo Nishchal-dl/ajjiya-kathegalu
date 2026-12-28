@@ -4,6 +4,8 @@
 //   https://docs.sarvam.ai/api/getting-started/pricing
 //   https://docs.sarvam.ai/doc-ai/resources/pricing
 //   https://docs.sarvam.ai/doc-ai/parse/overview
+//   https://docs.sarvam.ai/api/getting-started/rate-limits
+// The pricing page leaves out Saaras v4 (its price here is from elsewhere in the documentation) and v4 Pro.
 // Prices are rupees without GST, on the pay-as-you-go plan. When you check them again, change `checked`.
 
 /**
