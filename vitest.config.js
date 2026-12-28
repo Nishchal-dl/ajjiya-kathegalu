@@ -8,7 +8,7 @@ export default defineConfig({
     projects: [
       { test: { name: 'playback', include: ['tests/playback/**/*.test.js'] } },
       // Commands write real files and one test starts a program, which is slow on a busy laptop.
-      { test: { name: 'pipeline', include: ['tests/pipeline/**/*.test.js'], testTimeout: 30_000 } },
+      { test: { name: 'pipeline', include: ['tests/pipeline/**/*.test.js'], testTimeout: 30_000, hookTimeout: 30_000 } },
       {
         plugins: [
           cloudflareTest(async ({ inject }) => ({

@@ -14,11 +14,13 @@ const HOME = 'work/life/unconfirmed';
 
 /** A book that has been read and checked. @param {number} pages @param {Partial<typeof usualReplies>} [says] */
 async function book(pages, says) {
-  const { settings, text } = longLife(pages);
-  await shop.put('books/life/settings.json', settings);
-  await shop.put('work/life/source/life.txt', text);
-  await shop.run('read life');
-  await shop.run('check-pages life', { answers: ['yes'] });
+  await shop.startFrom(`${pages} pages`, async () => {
+    const { settings, text } = longLife(pages);
+    await shop.put('books/life/settings.json', settings);
+    await shop.put('work/life/source/life.txt', text);
+    await shop.run('read life');
+    await shop.run('check-pages life', { answers: ['yes'] });
+  });
   answers(says);
 }
 
@@ -232,8 +234,13 @@ describe('the fit check', () => {
 
 describe('the review page', () => {
   beforeEach(async () => {
-    await book(45, { part: (scans) => [...usualReplies.part(scans), ...(scans.includes(20) ? ['CONTENT | 20.2-20.3 | domestic-violence | Her uncle beats her'] : [])] });
-    await shop.run('map life --yes');
+    /** @type {Partial<typeof usualReplies>} */
+    const says = { part: (scans) => [...usualReplies.part(scans), ...(scans.includes(20) ? ['CONTENT | 20.2-20.3 | domestic-violence | Her uncle beats her'] : [])] };
+    await shop.startFrom('a life map', async () => {
+      await book(45, says);
+      await shop.run('map life --yes');
+    });
+    answers(says);
   });
 
   test('lists events in order with their pages and English, and only suggests moments and content notes', async () => {

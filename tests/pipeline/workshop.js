@@ -5,12 +5,16 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import { PDFDocument } from 'pdf-lib';
-import { onTestFinished } from 'vitest';
+import { afterAll, onTestFinished } from 'vitest';
 import { runPipeline } from '../../pipeline/run.js';
 import { startStandIn } from '../stand-in/index.js';
 
 /** @typedef {Awaited<ReturnType<typeof workshop>>} Workshop */
 /** @typedef {Partial<Parameters<typeof runPipeline>[1]>} Given */
+
+/** Folders that several tests of a file begin with, held in memory. @type {Map<string, Promise<[path: string, bytes: Uint8Array][]>>} */
+const starts = new Map();
+afterAll(() => starts.clear());
 
 /** A page's width gives its image number away, so a page that is sent or matched wrongly shows. */
 const WIDTH = 400;
@@ -63,6 +67,24 @@ export async function workshop() {
         ...given,
       });
       return { code, said: lines.join('\n'), asked };
+    },
+    /**
+     * Makes the folder with `make`, or copies what it made for an earlier test of this file. Whatever
+     * the test wants of the stand-in or the review page it must set up itself, after this.
+     * @param {string} name @param {() => Promise<unknown>} make
+     */
+    async startFrom(name, make) {
+      const start = starts.get(name);
+      if (!start) {
+        await make();
+        const all = Promise.all((await shop.files('.')).map(async (path) => /** @type {[string, Uint8Array]} */ ([path, await readFile(join(root, path))])));
+        starts.set(name, all);
+        await all;
+        return;
+      }
+      const files = await start;
+      for (const folder of new Set(files.map(([path]) => dirname(path)))) await mkdir(join(root, folder), { recursive: true });
+      await Promise.all(files.map(([path, bytes]) => writeFile(join(root, path), bytes)));
     },
     /** @param {string} path @param {unknown} data */
     async put(path, data) {
