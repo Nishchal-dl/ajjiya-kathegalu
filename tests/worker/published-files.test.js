@@ -101,7 +101,7 @@ describe('private files', () => {
     const answers = fileLike(/^private\//).key;
     await env.FILES.put('openings/abc/1.mp3', 'opening');
     await env.FILES.put('backup/holeya-dari/1/clips.zip', 'clips');
-    for (const path of [
+    const paths = [
       `/files/${answers}`,
       `/files/${answers.replace('private/', '')}`,
       `/files/../${answers}`,
@@ -114,9 +114,9 @@ describe('private files', () => {
       '/files/live/books.json',
       '/api/books/../../private',
       '/files/',
-    ]) {
-      expect([path, (await ask(path)).status]).toEqual([path, 404]);
-    }
+    ];
+    const statuses = await Promise.all(paths.map(async (path) => [path, (await ask(path)).status]));
+    expect(statuses).toEqual(paths.map((path) => [path, 404]));
   });
 
   test('are not even named in what the app is sent', async () => {
