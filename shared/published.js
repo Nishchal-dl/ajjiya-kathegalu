@@ -1,6 +1,7 @@
 // The files a published book is made of: one book file, and for each episode an episode file for the
-// app and an answer file only the Worker reads. This is the only definition of their shape: the types
-// come from it, and `published()` is the one check, used before anything is written to R2.
+// app and an answer file only the Worker reads. Then the list of shared recordings, for all books. This
+// is the only definition of their shape: the types come from it, and `published()` is the one check,
+// used before anything is written to R2.
 //
 // `file` values are full R2 keys. Anything under `public/` is served at the address `fileUrl()` gives.
 import * as v from 'valibot';
@@ -11,12 +12,16 @@ export const FORMAT = 1;
 /** @typedef {v.InferOutput<typeof EpisodeFile>} EpisodeFile */
 /** @typedef {v.InferOutput<typeof AnswerFile>} AnswerFile */
 /** @typedef {v.InferOutput<typeof BookList>} BookList */
+/** @typedef {v.InferOutput<typeof RecordingList>} RecordingList */
+/** @typedef {keyof RecordingList['recordings']} RecordingKind */
+/** @typedef {v.InferOutput<typeof SharedRecording>} SharedRecording */
 /** @typedef {v.InferOutput<typeof Line>} Line */
 /** @typedef {v.InferOutput<typeof Passage>} Passage */
 /** @typedef {v.InferOutput<typeof Edition>} Edition */
 /** @typedef {v.InferOutput<typeof ContentNote>} ContentNote */
 /** @typedef {v.InferOutput<typeof Both>} Both */
 /** @typedef {v.InferOutput<typeof Recording>} Recording */
+/** @typedef {v.InferOutput<typeof LifeMapEntry>} LifeMapEntry */
 /**
  * A book as the app receives it: the book file without the private file names.
  * @typedef {Omit<BookFile, 'episodes'> & { episodes: Omit<BookFile['episodes'][number], 'answerFile'>[] }} BookForApp
@@ -284,9 +289,58 @@ const AnswerFile = v.strictObject({
   }),
 });
 
+// ---------- shared recordings
+
+/** One version of a shared recording. All of it is an aside of Ajji's. */
+const SharedRecording = v.strictObject({
+  kn: text,
+  /** Its caption. */
+  en: text,
+  file: key('public', 'mp3'),
+  /** How long it is. */
+  seconds: v.pipe(v.number(), v.gtValue(0)),
+});
+/** @param {number} fewest @param {number} most */
+const versions = (fewest, most) =>
+  v.pipe(
+    v.array(SharedRecording),
+    v.minLength(fewest, `needs at least ${fewest} version${fewest > 1 ? 's' : ''}`),
+    v.maxLength(most, `has more than ${most} version${most > 1 ? 's' : ''}`),
+    v.check((all) => new Set(all.map((one) => one.kn)).size === all.length, 'versions must differ'),
+  );
+
+/** `live/recordings.json`: Ajji's words recorded once for all books, in every version. */
+const RecordingList = v.strictObject({
+  format: v.literal(FORMAT),
+  recordings: v.strictObject({
+    /** Played as soon as a question is sent. */
+    thinking: versions(3, 4),
+    'not-in-book': versions(3, 4),
+    'coming-later': versions(3, 4),
+    'off-topic': versions(3, 4),
+    /** She couldn't hear, and asks to say it again. */
+    'not-heard': versions(3, 4),
+    /** Not sure enough to say. It must not say that the book is silent. */
+    'not-sure': versions(3, 4),
+    /** "I won't go into that", for graphic detail. */
+    'wont-say': versions(3, 4),
+    'ai-character': versions(3, 4),
+    /** Something went wrong: she is sorry and goes on. */
+    apology: versions(3, 4),
+    /** A general one, for any reply. */
+    reaction: versions(3, 4),
+    /** Bridging lines. */
+    bridging: versions(6, 10),
+    /** The name screen: who she is, and the question what to call the listener. */
+    introduction: versions(1, 1),
+    /** The name screen: settling on ಮಗು. */
+    'settling-on-child': versions(1, 1),
+  }),
+});
+
 // ---------- using the files
 
-const kinds = { books: BookList, book: BookFile, episode: EpisodeFile, answer: AnswerFile };
+const kinds = { books: BookList, book: BookFile, episode: EpisodeFile, answer: AnswerFile, recordings: RecordingList };
 
 /**
  * Returns the file if it is a valid published file of this kind, and throws listing every problem if not.
@@ -313,6 +367,7 @@ export const spokenLines = (episode) => [...mainLines(episode), ...episode.endin
 /** R2 keys in `live/`, the only files that are ever replaced. */
 export const liveKeys = {
   books: 'live/books.json',
+  recordings: 'live/recordings.json',
   /** @param {string} book */
   book: (book) => `live/book/${book}.json`,
 };
