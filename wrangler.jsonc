@@ -8,8 +8,9 @@
   // Everything that is not a request to the Worker gets the one page of the app.
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/files/*"]
+    "run_worker_first": ["/api/*", "/files/*", "/l/*"]
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "ajjiya-kathegalu-local", "database_id": "local", "migrations_dir": "worker/migrations" }

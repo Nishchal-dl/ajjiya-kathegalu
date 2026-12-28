@@ -48,6 +48,17 @@ export const text = {
   editionNote: { kn: 'ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ವ್ಯತ್ಯಾಸ ಇದೆ', en: 'This edition differs here' },
   close: { kn: 'ಮುಚ್ಚು', en: 'Close' },
 
+  copyLink: { kn: 'ನಿನ್ನ ಖಾಸಗಿ ಲಿಂಕ್ ನಕಲು ಮಾಡು', en: 'Copy your private link' },
+  linkCopied: { kn: 'ಲಿಂಕ್ ನಕಲಾಯ್ತು', en: 'The link is copied' },
+  linkNotCopied: { kn: 'ಲಿಂಕ್ ನಕಲು ಮಾಡೋಕೆ ಆಗ್ಲಿಲ್ಲ', en: 'The link could not be copied' },
+
+  herOwnWords: { kn: 'ಅವರದೇ ಮಾತುಗಳು', en: 'Her own words' },
+  translatedByMachine: { kn: 'ಕನ್ನಡದಿಂದ ಯಂತ್ರ ಮಾಡಿದ ಅನುವಾದ', en: 'Translated from Kannada by machine' },
+  inEnglish: { kn: 'EN: ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಓದು', en: 'Read in English' },
+  showPhoto: { kn: 'ಪುಟದ ಫೋಟೋ ನೋಡು', en: 'See a photo of the page' },
+  showWords: { kn: 'ಅಕ್ಷರದಲ್ಲಿ ಓದು', en: 'Read it as text' },
+  pagePhoto: { kn: 'ಮುದ್ರಿತ ಪುಟದ ಫೋಟೋ', en: 'Photo of the printed page' },
+
   loading: { kn: 'ತಾಳು, ಬರ್ತಿದೆ…', en: 'Wait, it is coming…' },
   notFound: { kn: 'ಈ ಕಥೆ ಇಲ್ಲಿ ಇಲ್ಲ.', en: 'This story is not here.' },
   connectionDropped: { kn: 'ಸಂಪರ್ಕ ಕಡಿದುಹೋಯ್ತು.', en: 'The connection dropped.' },
