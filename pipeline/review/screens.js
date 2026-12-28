@@ -5,6 +5,7 @@
 //   POST /api/<screen>/<book>[/<episode>]/<action>   saves one decision, and answers like GET
 //   POST /api/<screen>/<book>[/<episode>]/approve    { what, print } from the GET: approves what was shown
 import choose from './choose.js';
+import plan from './plan.js';
 
 /** @typedef {import('../books.js').Book} Book */
 /**
@@ -23,10 +24,10 @@ import choose from './choose.js';
  * @typedef {object} Screen
  * @property {string} name
  * @property {string} title
- * @property {boolean} [forEpisode]
+ * @property {(book: Book) => Promise<number[]>} [episodes] Only for a screen about one episode: those it can show now.
  * @property {(book: Book, episode: number | null) => Promise<{ data: object, approvable: Record<string, Approvable> }>} show `approvable` is by the name each approval has in `approvals.json`.
  * @property {Record<string, Action>} actions
  */
 
 /** @type {Screen[]} */
-export const screens = [choose];
+export const screens = [choose, plan];

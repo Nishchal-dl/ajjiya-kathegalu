@@ -1,8 +1,8 @@
 import { request as rawRequest } from 'node:http';
-import { beforeEach, describe, expect, onTestFinished, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { steps } from '../../pipeline/steps.js';
-import { lifeMapReplies, longLife, usualReplies } from '../invented-books/long-life.js';
-import { workshop } from './workshop.js';
+import { modelReplies, longLife, usualReplies } from '../invented-books/long-life.js';
+import { reviewPage, workshop } from './workshop.js';
 
 /** @type {import('./workshop.js').Workshop} */
 let shop;
@@ -25,45 +25,18 @@ async function book(pages, says) {
 /** @param {Partial<typeof usualReplies>} [says] */
 function answers(says) {
   shop.sarvam.reset();
-  shop.sarvam.reply('chat', lifeMapReplies(says), { always: true });
+  shop.sarvam.reply('chat', modelReplies(says), { always: true });
 }
 
 const lifeMap = () => shop.json(`${HOME}/life-map.json`);
 const prompts = () => shop.sarvam.requests('chat').map((r) => r.json.messages[1].content);
 
 /** The review page, opened by its command. */
-async function review(command = 'choose life') {
-  const stop = new AbortController();
-  /** @type {(address: string) => void} */
-  let opened;
-  const address = new Promise((resolve) => (opened = resolve));
-  const ended = shop.run(command, { stop: stop.signal, port: 0, print: (line) => /http:\S+?(?=\/#)/.exec(line)?.[0] && opened(/** @type {any} */ (/http:\S+?(?=\/#)/.exec(line))[0]) });
-  onTestFinished(async () => {
-    stop.abort();
-    await ended;
-  });
-  const at = /** @type {string} */ (await Promise.race([address, ended.then(({ code }) => Promise.reject(new Error(`It ended with ${code}`)))]));
-  return {
-    address: at,
-    /** @param {string} [path] */
-    async look(path = 'choose/life') {
-      const response = await fetch(`${at}/api/${path}`);
-      return { status: response.status, ...(await response.json()) };
-    },
-    /** @param {string} action @param {unknown} input @param {Record<string, string>} [headers] */
-    async save(action, input, headers = {}) {
-      const response = await fetch(`${at}/api/choose/life/${action}`, {
-        method: 'POST',
-        headers: { Origin: at, 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify(input),
-      });
-      return { status: response.status, ...(await response.json()) };
-    },
-  };
-}
+const review = (command = 'choose life') => reviewPage(shop, command, 'choose/life');
 /** @typedef {Awaited<ReturnType<typeof review>>} Review */
 
 const core = { what: 'She takes the oar', before: 'She obeys', after: 'She decides', question: 'Will she cross?' };
+const hook = { kn: 'ಹೊಳೆ ದಾಟದ ಹುಡುಗಿ', en: 'The girl who never crossed the river' };
 
 /** @param {Review} page @param {string[]} sentences */
 async function chooseAll(page, sentences) {
@@ -73,6 +46,7 @@ async function chooseAll(page, sentences) {
     await page.save('core', { episode, core });
     await page.save('content', { episode, note: null });
   }
+  await page.save('hook', { hook });
 }
 
 /** @param {Review} page */
@@ -81,9 +55,9 @@ async function approve(page) {
   return page.save('approve', { what: 'episode-list', print: approvals['episode-list'].print });
 }
 
-/** A step like the next ticket's, which needs the approved list. */
+/** Any step for one episode that needs the approved list. */
 const withPlanning = {
-  steps: [...steps, /** @type {import('../../pipeline/steps.js').Step} */ ({ name: 'plan', summary: '', needs: ['choose'], forEpisode: true, options: {}, run: ({ print }) => print('planning'), status: () => ({ state: 'to do' }) })],
+  steps: [...steps.filter((s) => s.name !== 'plan'), /** @type {import('../../pipeline/steps.js').Step} */ ({ name: 'plan', summary: '', needs: ['choose'], forEpisode: true, options: {}, run: ({ print }) => print('planning'), status: () => ({ state: 'to do' }) })],
 };
 
 describe('the life map', () => {
@@ -267,7 +241,9 @@ describe('the review page', () => {
     expect(data.lifeMap.timeline[0]).toMatchObject({ en: 'She goes to the well and talks (1)', pages: [11], bookOrder: 1 });
     expect(data.lifeMap.moments).toHaveLength(3);
     expect(data.lifeMap.content).toEqual([{ subject: 'domestic-violence', en: 'Her uncle beats her', sentences: ['20.2', '20.3'], pages: [30] }]);
-    expect(data.choices).toEqual({ episodes: [], excuse: null });
+    expect(data.choices).toEqual({ episodes: [], excuse: null, hook: null, contentNote: null });
+    expect(data.lifeMap.hooks).toHaveLength(2);
+    expect(data.lifeMap.notes).toHaveLength(5);
     expect(approvals['episode-list'].state).toBe('none');
   });
 
@@ -285,6 +261,7 @@ describe('the review page', () => {
       'Episode 1: decide the content note.',
       'Episode 2: confirm the before and after and the big question.',
       'Episode 2: decide the content note.',
+      'Confirm the one line for the shelf.',
     ]);
     expect(await approve(page)).toMatchObject({ status: 409 });
 
@@ -324,6 +301,26 @@ describe('the review page', () => {
     // Exactly what was approved is approved again.
     await page.save('core', { episode: 2, core });
     expect((await plan(1)).code).toBe(0);
+  });
+
+  test("the shelf's line and the book's content note are approved with the list", async () => {
+    const page = await review();
+    await chooseAll(page, ['13.4', '26.4']);
+    // No marked episode, so no note.
+    expect(await page.save('content-note', { text: { kn: 'ಹಿಂಸೆ', en: 'Violence' } })).toMatchObject({ status: 409 });
+    /** @param {number} episode @param {string[]} subjects */
+    const marked = (episode, subjects) => page.save('content', { episode, note: { text: { kn: 'ಹಿಂಸೆ', en: 'Violence' }, subjects } });
+    expect((await marked(1, ['self-harm'])).approvals['episode-list'].problems).toEqual(["Confirm the book's content note."]);
+    await page.save('content-note', { text: { kn: 'ಆತ್ಮಹತ್ಯೆ', en: 'Suicide' } });
+    expect((await approve(page)).approvals['episode-list'].state).toBe('approved');
+    expect((await shop.json(`${HOME}/episodes.json`)).contentNote).toEqual({ text: { kn: 'ಆತ್ಮಹತ್ಯೆ', en: 'Suicide' }, subjects: ['self-harm'] });
+
+    // The note must name what the episodes have now.
+    expect((await marked(2, ['domestic-violence'])).approvals['episode-list']).toMatchObject({ state: 'changed', problems: [expect.stringContaining('other subjects')] });
+    await page.save('content-note', { text: { kn: 'ಹಿಂಸೆ, ಆತ್ಮಹತ್ಯೆ', en: 'Violence, suicide' } });
+    await approve(page);
+    expect(await page.save('hook', { hook: { kn: 'In English', en: 'In English' } })).toMatchObject({ status: 400 });
+    expect((await page.save('hook', { hook: { ...hook, en: 'Another line' } })).approvals['episode-list'].state).toBe('changed');
   });
 
   test('approves what the person was shown, not what changed meanwhile', async () => {

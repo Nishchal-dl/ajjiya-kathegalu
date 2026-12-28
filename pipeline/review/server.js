@@ -91,7 +91,7 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
 
     const screen = screens.find((s) => s.name === name);
     if (!screen || !bookName || !(await bookNames(root)).includes(bookName)) throw new WrongRequest(404, 'There is no such screen or book.');
-    const episode = screen.forEpisode ? Number(rest.shift()) : null;
+    const episode = screen.episodes ? Number(rest.shift()) : null;
     if (episode !== null && !(Number.isInteger(episode) && episode > 0)) throw new WrongRequest(404, 'There is no such episode.');
     const [action, ...more] = rest;
     if (more.length || saves !== (action !== undefined)) throw new WrongRequest(404, 'There is nothing here.');
@@ -115,8 +115,14 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
   const listBooks = async () =>
     Promise.all(
       (await bookNames(root)).map(async (name) => {
-        const { settings } = await openBook(root, name);
-        return { name, title: settings.title, screens: screens.filter((s) => !s.forEpisode).map((s) => ({ name: s.name, title: s.title })) };
+        const book = await openBook(root, name);
+        /** @type {{ path: string, title: string }[]} */
+        const links = [];
+        for (const s of screens) {
+          if (!s.episodes) links.push({ path: `${s.name}/${name}`, title: s.title });
+          else for (const n of await s.episodes(book)) links.push({ path: `${s.name}/${name}/${n}`, title: `${s.title} ${n}` });
+        }
+        return { name, title: book.settings.title, links };
       }),
     );
 

@@ -1,5 +1,5 @@
 // An invented life long enough to fill episodes, made by rule: each page tells one event in eight
-// sentences. `sarvam` answers what the life map asks about it. No line comes from a real book.
+// sentences. `modelReplies()` answers whatever the pipeline asks Sarvam about it. No line comes from a real book.
 
 const things = ['ದೋಣಿ', 'ಬಾವಿ', 'ಹೊಲ', 'ಮಗ್ಗ', 'ಅಂಗಡಿ', 'ಗುಡ್ಡ', 'ಸಂತೆ', 'ಮಳೆ', 'ದೀಪ'];
 const inEnglish = ['the boat', 'the well', 'the field', 'the loom', 'the shop', 'the hill', 'the fair', 'the rain', 'the lamp'];
@@ -44,13 +44,42 @@ export const usualReplies = {
   names: (_prompt) => ['NONE'],
   /** @param {string} _prompt @returns {string[]} */
   order: (_prompt) => ['NONE'],
+  /** Hooks and notes for the shelf. @returns {string[]} */
+  shelf: () => [
+    'HOOK | ಹೊಳೆ ದಾಟೋಕೆ ಬಿಡದ ಊರಿನ ಹುಡುಗಿ | The girl whose village would not let her cross the river',
+    'HOOK | ಬಾವಿ ಹತ್ತಿರ ಮಾತಾಡೋಕೆ ಹೆದರದವಳು | The one who was not afraid to talk at the well',
+    'NOTE | sexual-content | ಲೈಂಗಿಕ ವಿಷಯ | Sexual content',
+    'NOTE | sexual-violence | ಲೈಂಗಿಕ ಹಿಂಸೆ | Sexual violence',
+    'NOTE | domestic-violence | ಮನೆಯೊಳಗಿನ ಹಿಂಸೆ | Violence at home',
+    'NOTE | self-harm | ಆತ್ಮಹತ್ಯೆ | Suicide',
+    'NOTE | graphic-violence | ಭೀಕರ ಸಾವು | A violent death',
+  ],
+  /** Each event's score. `n` is its page. @param {number} n @param {'before' | 'after'} side @returns {number | null} */
+  score: (n, side) => (side === 'before' ? (n % 3 ? 7 : 3) : n % 4 ? 2 : 8),
+  /** @param {{ number: number, ids: string[] }[]} scenes */
+  cards: (scenes) => scenes.map(({ number, ids }) => `CARD | ${number} | by ${inEnglish[Number(ids[0].split('.')[0]) % things.length]} | ${ids[0]} | She talks with the old neighbour (${ids[0]}) | ${ids[0]}, ${ids[1]}`),
+  /** @returns {string[]} */
+  titles: () => ['TITLE | ರಂಗಜ್ಜನ ಮಾತು | What Rangajja said', 'ACT | 1 | ಬಾವಿಯ ದಾರಿ | The way to the well', 'ACT | 2 | ಸಂತೆಯ ದಿನ | Fair day', 'ACT | 3 | ದೀಪದ ಬೆಳಕು | By lamplight', 'ACT | 4 | ಹೊಸ ಹೊಲ | The new field'],
+  /** @param {string[]} ids */
+  english: (ids) => ids.map((id) => `EN | ${id} | This is what sentence ${id} says`),
 };
 
-/** Answers for the stand-in, whichever part of the book it is asked about. @param {Partial<typeof usualReplies>} [changed] */
-export function lifeMapReplies(changed = {}) {
+/** Answers for the stand-in, whatever it is asked about the book. @param {Partial<typeof usualReplies>} [changed] */
+export function modelReplies(changed = {}) {
   const say = { ...usualReplies, ...changed };
   return (/** @type {import('../stand-in/index.js').Received} */ { json }) => {
+    /** @type {string} */
     const prompt = json.messages[1].content;
+    const idsIn = (/** @type {string} */ text) => [...text.matchAll(/^(\d+\.\d+) \| /gm)].map((m) => m[1]);
+    if (prompt.includes('HOOK | ')) return { value: say.shelf().join('\n') };
+    if (prompt.includes('SCORE | ID')) {
+      const side = prompt.includes('happened after the moment') ? 'after' : 'before';
+      const events = [...prompt.matchAll(/^(E\d+) \| .*\((\d+)\)$/gm)].map(([, id, n]) => ({ id, score: say.score(Number(n), side) }));
+      return { value: events.flatMap(({ id, score }) => (score === null ? [] : [`SCORE | ${id} | ${score} | it bears on what she wants`])).join('\n') || 'NONE' };
+    }
+    if (prompt.includes('CARD | scene number')) return { value: say.cards(prompt.split(/^SCENE /m).slice(1).map((part) => ({ number: parseInt(part), ids: idsIn(part) }))).join('\n') };
+    if (prompt.includes('TITLE | in Kannada')) return { value: say.titles().join('\n') };
+    if (prompt.includes('EN | ID')) return { value: say.english(idsIn(prompt)).join('\n') || 'NONE' };
     const scans = [.../** @type {string} */ (prompt).matchAll(/^(\d+)\.1 \| /gm)].map((m) => Number(m[1]));
     const lines = prompt.includes('PERSON | IDs') ? say.part(scans) : prompt.includes('MOMENT | ID') ? say.moments(scans) : prompt.includes('order the book TELLS') ? say.order(prompt) : say.names(prompt);
     return { value: lines.join('\n') || 'NONE' };

@@ -1,11 +1,12 @@
 // The screen where a person chooses the moments of a book's episodes.
 import * as v from 'valibot';
 import { approvalsOf } from '../approvals.js';
-import { Core, EPISODE_LIST, episodeListContent, problemsIn, readChoices, saveChoices } from '../choices.js';
+import { Core, EPISODE_LIST, episodeListContent, markedSubjects, problemsIn, readChoices, saveChoices, Words } from '../choices.js';
 import { Refusal } from '../files.js';
 import { eventOf, fitCheck } from '../fit.js';
 import { bookSentences, readLifeMap } from '../life-map.js';
 import { fitOf } from '../steps/map.js';
+import { action } from './action.js';
 import { Both, ContentNote } from '../../shared/published.js';
 
 /** @typedef {import('../books.js').Book} Book */
@@ -14,9 +15,6 @@ import { Both, ContentNote } from '../../shared/published.js';
 /** @typedef {Awaited<ReturnType<typeof show>>['data']} ChooseData */
 
 const episode = v.number();
-
-/** @template {v.GenericSchema} S @param {S} input @param {import('./screens.js').Action<S>['run']} run @returns {import('./screens.js').Action<S>} */
-const action = (input, run) => ({ input, run });
 
 /** @param {Book} book */
 async function show(book) {
@@ -29,6 +27,8 @@ async function show(book) {
       lifeMap,
       sentences,
       choices,
+      /** What the book's content note must name. */
+      marked: markedSubjects(choices),
       fit,
       /** The same check on the chosen moments alone: do they get in each other's way? */
       chosenFit: fitCheck(lifeMap.timeline, chosen, [...words.keys()]),
@@ -75,6 +75,19 @@ export default {
       const choices = await readChoices(book);
       chosen(choices, number).content = { note };
       await saveChoices(book, choices);
+    }),
+
+    /** The one line about the book on the shelf. */
+    hook: action(v.strictObject({ hook: Words }), async (book, { hook }) => {
+      await saveChoices(book, { ...(await readChoices(book)), hook });
+    }),
+
+    /** The words of the book's content note. Its subjects are always those of its marked episodes. */
+    'content-note': action(v.strictObject({ text: Words }), async (book, { text }) => {
+      const choices = await readChoices(book);
+      const subjects = markedSubjects(choices);
+      if (!subjects.length) throw new Refusal('No episode has a content note, so the book needs none.');
+      await saveChoices(book, { ...choices, contentNote: { text, subjects } });
     }),
 
     excuse: action(v.strictObject({ excuse: v.nullable(Both) }), async (book, { excuse }) => {

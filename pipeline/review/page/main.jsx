@@ -4,6 +4,7 @@ import './style.css';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Choose } from './choose.jsx';
+import { Plan } from './plan.jsx';
 
 /** @template T @typedef {import('../server.js').Shown<T>} Shown */
 /**
@@ -12,7 +13,7 @@ import { Choose } from './choose.jsx';
  */
 
 /** By the names in `screens.js`. @type {Record<string, import('preact').ComponentType<ScreenProps<any>>>} */
-const screens = { choose: Choose };
+const screens = { choose: Choose, plan: Plan };
 
 /** @param {string} path @param {unknown} [input] */
 async function request(path, input) {
@@ -48,7 +49,7 @@ function Books() {
         <section key={book.name}>
           <h2 lang="kn">{book.title.kn}</h2>
           <p class="quiet">{book.title.en}</p>
-          {book.screens.map((/** @type {any} */ s) => <a key={s.name} href={`#/${s.name}/${book.name}`}>{s.title}</a>)}
+          <p class="row">{book.links.map((/** @type {any} */ l) => <a key={l.path} href={`#/${l.path}`}>{l.title}</a>)}</p>
         </section>
       ))}
     </main>
@@ -77,7 +78,7 @@ function Screen({ path }) {
     <>
       <header>
         <a href="#/">All books</a>
-        {shown && <h1><span lang="kn">{shown.book.title.kn}</span> <span class="quiet">{shown.book.title.en}</span></h1>}
+        {shown && <h1><span lang="kn">{shown.book.title.kn}</span> <span class="quiet">{shown.book.title.en}{shown.episode !== null && `, episode ${shown.episode}`}</span></h1>}
       </header>
       {error && <p class="error floating" role="alert">{error} <button class="plain" onClick={() => setError('')}>Close</button></p>}
       {shown && Component ? <Component shown={shown} act={act} /> : !error && <p class="loading">Loading…</p>}

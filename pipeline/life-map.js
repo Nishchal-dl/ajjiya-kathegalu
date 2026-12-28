@@ -2,9 +2,10 @@
 // pages, and passages that may need a content note. The words are machine-made English; the Kannada is
 // always the book's own, found by sentence ID, so it is never retyped.
 import * as v from 'valibot';
-import { contentSubjects } from '../shared/published.js';
+import { Both, contentSubjects } from '../shared/published.js';
 import { readJson, Refusal } from './files.js';
 import { readPages } from './steps/read.js';
+import { sentencesIn } from './timeline.js';
 
 /** @typedef {v.InferOutput<typeof LifeMap>} LifeMap */
 /** @typedef {LifeMap['people'][number]} Named */
@@ -51,6 +52,10 @@ const LifeMap = v.strictObject({
   ),
   /** Suggestions only, in the book's order. */
   content: v.array(v.strictObject({ subject: v.picklist(contentSubjects), en: text, ...sources })),
+  /** Suggested one-line hooks for the shelf. */
+  hooks: v.optional(v.array(Both), []),
+  /** Suggested words for a content note, one entry for each subject. */
+  notes: v.optional(v.array(v.strictObject({ subject: v.picklist(contentSubjects), ...Both.entries })), []),
 });
 
 export const LIFE_MAP = 'life-map.json';
@@ -65,9 +70,5 @@ export async function readLifeMap(book) {
   throw new Refusal(`${book.at(LIFE_MAP)} needs correcting:\n${problems.join('\n')}`);
 }
 
-/** Every sentence of the book, in order. @param {import('./books.js').Book} book @returns {Promise<BookSentence[]>} */
-export async function bookSentences(book) {
-  return (await readPages(book)).flatMap(({ page, scan, paragraphs }) =>
-    paragraphs.flatMap(({ kind, sentences }) => sentences.map(({ id, kn }, i) => ({ id, kn, page, scan, kind, starts: i === 0 }))),
-  );
-}
+/** Every sentence of the book, in order. @param {import('./books.js').Book} book */
+export const bookSentences = async (book) => sentencesIn(await readPages(book));

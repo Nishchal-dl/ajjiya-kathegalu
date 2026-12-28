@@ -4,7 +4,10 @@ import checkPages from './steps/check-pages.js';
 import choose from './steps/choose.js';
 import confirmRights from './steps/confirm-rights.js';
 import map from './steps/map.js';
+import plan from './steps/plan.js';
 import read from './steps/read.js';
+import { loadSpoken, prepareSpoken } from './steps/spoken.js';
+import translate from './steps/translate.js';
 
 /**
  * - `done`
@@ -26,4 +29,4 @@ import read from './steps/read.js';
  */
 
 /** @type {Step[]} */
-export const steps = [read, checkPages, confirmRights, map, choose];
+export const steps = [read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken];

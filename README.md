@@ -43,11 +43,18 @@ node pipeline check-pages <book>      # you check the page numbers at both ends 
 node pipeline confirm-rights <book>   # you confirm the rights, and the text moves from work/ to books/
 node pipeline map <book>              # lists people, places, events and possible moments, and says whether the book fits
 node pipeline choose <book>           # opens the review page, where you choose the moments and approve the list
+node pipeline plan <book> <n>           # scores the events, cuts them into acts and scenes, and opens the plan to shape and approve
+node pipeline translate <book> <n>      # puts the plan's sentences and the reading pages into English
+node pipeline prepare-spoken <book> <n> # writes instructions for Claude Code, which puts the sentences into spoken Kannada
+node pipeline load-spoken <book> <n>    # checks what Claude wrote, and loads it
 node pipeline review                  # the same page, for every book
 ```
 
 - **Fit check:** a book fits if three moments each have 12 scenes up to them, not shared with another counted moment, and 2 after. A scene is an event, or a few in a row, told in at least 8 sentences. The numbers and reasons are in `pipeline/fit.js`.
 - **Review page:** it runs only on your laptop, at the address the command prints, and saves into the book's files. An approval covers exactly what you saw, so changing anything cancels it.
+- **Plan:** a scene whose place or action has no source sentence, or an act 4 with fewer than two scenes, must be put right. Jumps in time and unclear order can be put right or accepted.
+- **Claude's work:** a `prepare-` command prints one line to give Claude Code. Claude writes `answer.txt`, and the `load-` command loads it only when all of it is right. A new pair of commands describes its work once: see `pipeline/claude-work.js`.
+- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 
 - A paid step shows its estimate and waits for `yes`, or takes `--yes`. It stops before ₹60 for an episode or ₹700 in all. Every paid request is in `books/spending.jsonl`.
