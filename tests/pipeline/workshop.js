@@ -1,0 +1,132 @@
+// Runs pipeline commands on invented books in a temporary folder, with the stand-in as Sarvam.
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { deflateSync, crc32 } from 'node:zlib';
+import { PDFDocument } from 'pdf-lib';
+import { onTestFinished } from 'vitest';
+import { runPipeline } from '../../pipeline/run.js';
+import { startStandIn } from '../stand-in/index.js';
+
+/** @typedef {Awaited<ReturnType<typeof workshop>>} Workshop */
+/** @typedef {Partial<Parameters<typeof runPipeline>[1]>} Given */
+
+/** A page's width gives its image number away, so a page that is sent or matched wrongly shows. */
+const WIDTH = 400;
+
+export async function workshop() {
+  const root = await mkdtemp(join(tmpdir(), 'ajji-pipeline-'));
+  const sarvam = await startStandIn();
+  onTestFinished(async () => {
+    await sarvam.close();
+    await rm(root, { recursive: true, force: true });
+  });
+  /** Moves on by itself whenever something waits. */
+  const clock = {
+    time: Date.parse('2026-12-29T10:00:00Z'),
+    waits: /** @type {number[]} */ ([]),
+    now: () => clock.time,
+    /** @param {number} ms */
+    async wait(ms) {
+      clock.waits.push(ms);
+      clock.time += ms;
+    },
+  };
+  const env = { SARVAM_ADDRESS: sarvam.address, SARVAM_API_KEY: 'test-key' };
+
+  const shop = {
+    root,
+    sarvam,
+    clock,
+    env,
+    /** @param {string[]} path */
+    path: (...path) => join(root, ...path),
+    /**
+     * Runs a command to its end.
+     * @param {string} command @param {{ answers?: string[] } & Given} [given]
+     */
+    async run(command, { answers = [], ...given } = {}) {
+      /** @type {string[]} */
+      const lines = [];
+      /** @type {string[]} */
+      const asked = [];
+      const code = await runPipeline(command.split(' '), {
+        root,
+        env,
+        clock,
+        print: (line) => void lines.push(line),
+        ask: async (question) => {
+          asked.push(question);
+          return answers.shift() ?? '';
+        },
+        ...given,
+      });
+      return { code, said: lines.join('\n'), asked };
+    },
+    /** @param {string} path @param {unknown} data */
+    async put(path, data) {
+      const full = join(root, path);
+      await mkdir(dirname(full), { recursive: true });
+      await writeFile(full, typeof data === 'string' || data instanceof Uint8Array ? data : JSON.stringify(data));
+    },
+    /** @param {string} path */
+    json: async (path) => JSON.parse(await readFile(join(root, path), 'utf8')),
+    /** Every page record of a book, in order. @param {string} folder */
+    async pages(folder) {
+      const names = (await readdir(join(root, folder))).sort();
+      return Promise.all(names.map((name) => shop.json(`${folder}/${name}`)));
+    },
+    /** Every file under a folder. @param {string} folder @returns {Promise<string[]>} */
+    async files(folder) {
+      if (!existsSync(join(root, folder))) return [];
+      const found = await readdir(join(root, folder), { recursive: true, withFileTypes: true });
+      return found.filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/')).sort();
+    },
+    /** @returns {Promise<any[]>} */
+    async spending() {
+      const text = existsSync(join(root, 'books/spending.jsonl')) ? await readFile(join(root, 'books/spending.jsonl'), 'utf8') : '';
+      return text.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+    },
+    /** Says what the stand-in sees on each image, however the pages are grouped. @param {(scan: number) => any} page */
+    print(page) {
+      sarvam.reply(
+        'parse',
+        async ({ file }) => ({ value: (await PDFDocument.load(/** @type {Uint8Array} */ (file?.bytes))).getPages().map((p) => page(p.getWidth() - WIDTH)) }),
+        { always: true },
+      );
+    },
+    /** The image numbers in each request Vision was sent. */
+    sent: () =>
+      Promise.all(
+        sarvam.requests('parse').map(async ({ file }) => (await PDFDocument.load(/** @type {Uint8Array} */ (file?.bytes))).getPages().map((p) => p.getWidth() - WIDTH)),
+      ),
+  };
+  return shop;
+}
+
+/** @param {number} count */
+export async function scanPdf(count) {
+  const pdf = await PDFDocument.create();
+  for (let n = 1; n <= count; n++) pdf.addPage([WIDTH + n, 600]);
+  return pdf.save();
+}
+
+/** A grey PNG, as wide as its image number says. @param {number} scan */
+export function scanImage(scan) {
+  const width = WIDTH + scan;
+  const size = Buffer.alloc(13);
+  size.writeUInt32BE(width, 0);
+  size.writeUInt32BE(2, 4);
+  size[8] = 8;
+  /** @param {string} type @param {Buffer} data */
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const ends = Buffer.alloc(8);
+    ends.writeUInt32BE(data.length, 0);
+    ends.writeUInt32BE(crc32(body), 4);
+    return Buffer.concat([ends.subarray(0, 4), body, ends.subarray(4)]);
+  };
+  const rows = deflateSync(Buffer.alloc((width + 1) * 2));
+  return Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', size), chunk('IDAT', rows), chunk('IEND', Buffer.alloc(0))]);
+}

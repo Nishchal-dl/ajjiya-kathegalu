@@ -1,0 +1,29 @@
+// The pipeline's steps, in order. A new step is a file in `steps/` and a line here: that gives it a
+// command, its place in `status`, and the refusal to start before the steps it needs are done.
+import checkPages from './steps/check-pages.js';
+import choose from './steps/choose.js';
+import confirmRights from './steps/confirm-rights.js';
+import map from './steps/map.js';
+import read from './steps/read.js';
+
+/**
+ * - `done`
+ * - `waiting`: for a person
+ * - `out of date`: what it worked from has changed since
+ * - `to do`
+ * @typedef {'done' | 'waiting' | 'out of date' | 'to do'} State
+ */
+/** @typedef {{ state: State, note?: string, episode?: number }} Status */
+/**
+ * @typedef {object} Step
+ * @property {string} name The command.
+ * @property {string} summary
+ * @property {string[]} needs Steps that must be done first, for the same episode if they have one.
+ * @property {boolean} [forEpisode] The command also takes an episode number.
+ * @property {Record<string, string>} options Its flags, each with what it does.
+ * @property {(context: import('./run.js').Context, book: import('./books.js').Book, episode: number | null) => Promise<void> | void} run
+ * @property {(book: import('./books.js').Book) => Promise<Status | Status[]> | Status | Status[]} status One for the book, or one for each episode.
+ */
+
+/** @type {Step[]} */
+export const steps = [read, checkPages, confirmRights, map, choose];

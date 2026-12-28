@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "node scripts/dev.js",
+    "dev:real": "node scripts/dev.js --real-sarvam",
+    "stand-in": "node scripts/stand-in.js",
     "build": "vite build",
     "seed": "node scripts/seed.js",
     "typecheck": "tsc",
@@ -22,6 +24,7 @@
     "@breezystack/lamejs": "1.2.7",
     "@fontsource/noto-sans-kannada": "6.0.0",
     "@fontsource/tiro-kannada": "6.0.1",
+    "pdf-lib": "^1.17.1",
     "preact": "11.3.0",
     "valibot": "1.6.0"
   },

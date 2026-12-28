@@ -5,4 +5,7 @@ dist/
 .wrangler/
 test-results/
 playwright-report/
+# Books' scans and unconfirmed text. This repo is public.
 work/
+books/*.lock
+*.part

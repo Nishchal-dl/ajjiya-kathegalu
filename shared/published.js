@@ -26,11 +26,11 @@ export const FORMAT = 1;
 
 const text = v.pipe(v.string(), v.regex(/\S/, 'must not be blank'));
 /** The same words in Kannada and in English. */
-const Both = v.strictObject({ kn: text, en: text });
+export const Both = v.strictObject({ kn: text, en: text });
 /** A permanent random ID: it stays with its act, scene or line through every edit. */
 const id = v.pipe(v.string(), v.regex(/^[a-z0-9]{12}$/, 'must be a random ID of 12 letters or digits'));
 /** A book's name in addresses. `api` and `files` would hide behind the Worker's own addresses. */
-const bookName = v.pipe(
+export const bookName = v.pipe(
   v.string(),
   v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be lower-case words joined by hyphens'),
   v.check((name) => !['api', 'files', 'assets', 'l'].includes(name), 'is an address the app itself uses'),
@@ -47,7 +47,7 @@ const key = (area, extension) =>
 // ---------- book file and list of books
 
 /** Which printed book the Kannada words come from. */
-const Edition = v.strictObject({
+export const Edition = v.strictObject({
   /** Which edition or printing, without the book's title. */
   name: Both,
   author: Both,
@@ -56,13 +56,13 @@ const Edition = v.strictObject({
   shortened: v.boolean(),
 });
 
-const ContentNote = v.strictObject({
+/** What an episode is marked for. */
+export const contentSubjects = /** @type {const} */ (['sexual-content', 'sexual-violence', 'domestic-violence', 'self-harm', 'graphic-violence']);
+/** @typedef {typeof contentSubjects[number]} ContentSubject */
+export const ContentNote = v.strictObject({
   /** One short line naming the subjects, never the moment. */
   text: Both,
-  subjects: v.pipe(
-    v.array(v.picklist(['sexual-content', 'sexual-violence', 'domestic-violence', 'self-harm', 'graphic-violence'])),
-    v.minLength(1),
-  ),
+  subjects: v.pipe(v.array(v.picklist(contentSubjects)), v.minLength(1)),
 });
 
 const BookFile = v.pipe(

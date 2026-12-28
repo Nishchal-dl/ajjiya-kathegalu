@@ -1,0 +1,106 @@
+/* The app's colours and fonts, from the Design section of doc/prd.md, laid out for a laptop. */
+:root {
+  --cotton: #f6f7f4;
+  --maroon: #7a1f2b;
+  --ink: #1e2440;
+  --grey: #555b70;
+  --rule: #c5c9d1;
+  --story: 'Tiro Kannada', 'Segoe UI', system-ui, serif;
+  /* The laptop's own font for English: this page is a tool, and Noto Sans Kannada is for its Kannada. */
+  --small: 'Segoe UI', system-ui, 'Noto Sans Kannada', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--cotton); color: var(--ink); font: 15px/1.5 var(--small); }
+h1, h2, h3 { line-height: 1.35; font-weight: 600; }
+h1 { font-size: 20px; }
+h2 { font-size: 20px; margin-bottom: 10px; }
+h3 { font-size: 16px; }
+[lang='kn'] { font-family: var(--story); font-size: 18px; line-height: 1.6; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+strong { font-weight: 600; }
+a { color: var(--maroon); }
+:focus-visible { outline: 3px solid #3b62c4; outline-offset: 2px; }
+
+header { display: flex; align-items: baseline; gap: 24px; padding: 14px 32px; border-bottom: 1.5px solid var(--rule); }
+header [lang='kn'] { font-size: 22px; font-weight: 400; }
+.quiet { color: var(--grey); font-weight: 400; font-size: 14px; }
+.where { color: var(--maroon); font-size: 14px; font-weight: 400; white-space: nowrap; }
+.loading, .books { padding: 32px; }
+.books { max-width: 720px; display: grid; gap: 28px; }
+.books h2 { margin: 0; font-size: 22px; font-weight: 400; }
+
+.choose { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); gap: 48px; max-width: 1360px; margin: 0 auto; padding: 28px 32px 64px; align-items: start; }
+.left, aside { display: grid; gap: 28px; min-width: 0; }
+aside { gap: 24px; }
+aside > h2 { margin: 0; }
+aside > section { border-top: 1.5px solid var(--rule); padding-top: 16px; display: grid; gap: 10px; }
+
+.fit { border: 1.5px solid var(--rule); border-left: 8px solid var(--ink); padding: 18px 22px; background: #fff; }
+.fit.no-fit { border-left-color: var(--maroon); }
+.fit.no-fit h2 { color: var(--maroon); }
+.fit h2 { font-size: 24px; margin-bottom: 4px; }
+summary { cursor: pointer; margin: 10px 0 6px; color: var(--maroon); }
+table { border-collapse: collapse; margin-top: 12px; width: 100%; }
+th, td { text-align: left; padding: 6px 16px 6px 0; border-top: 1px solid var(--rule); }
+th { font-weight: 600; border-top: 0; }
+.fails td:last-child { color: var(--maroon); }
+
+.targeting { position: sticky; top: 0; z-index: 1; background: var(--ink); color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; gap: 16px; }
+.targeting .plain { color: #fff; }
+
+.suggestions { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.suggestions li { background: #fff; border: 1.5px solid var(--rule); padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+.suggestions .small-button, .suggestions .chosen { margin-top: auto; }
+.suggestions .english { font-weight: 600; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; }
+dt { color: var(--grey); }
+dd { margin: 0; }
+
+.tools { display: flex; gap: 16px; margin-bottom: 8px; }
+.tools input { flex: 1; }
+.views { display: flex; }
+.views button { border: 1.5px solid var(--ink); background: none; color: var(--ink); font: inherit; padding: 8px 16px; cursor: pointer; }
+.views button + button { border-left: 0; }
+.views [aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+.events { margin-top: 10px; border-top: 1.5px solid var(--rule); }
+.events > li { border-bottom: 1px solid var(--rule); }
+.has-moment { background: #fff; box-shadow: inset 4px 0 var(--maroon); }
+.event { display: grid; grid-template-columns: 92px 1fr; gap: 12px; width: 100%; padding: 10px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.event:hover { background: #eceee8; }
+.event .english, .event .quiet { display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; border: 1px solid var(--grey); padding: 0 8px; margin-top: 4px; }
+.chip.strong { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.chip.warn { border-color: var(--maroon); color: var(--maroon); }
+.opened { padding: 2px 12px 14px 116px; }
+.book-page { margin-top: 20px; }
+.sentences li { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; padding: 8px 0; border-top: 1px solid var(--rule); }
+
+.button, .small-button { border: 0; border-radius: 30px; background: var(--maroon); color: #fff; font: 600 15px var(--small); cursor: pointer; padding: 8px 18px; justify-self: start; align-self: start; }
+.button { width: 100%; min-height: 52px; font-size: 17px; }
+.sentences .small-button { background: none; color: var(--maroon); box-shadow: inset 0 0 0 1.5px var(--maroon); font-weight: 400; font-size: 14px; padding: 5px 14px; }
+button:disabled { background: var(--rule); color: var(--grey); cursor: default; }
+.plain { border: 0; background: none; color: var(--maroon); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+.row { display: flex; gap: 20px; }
+.chosen, .done { color: var(--ink); font-weight: 600; }
+.done::before { content: '✓ '; }
+.state { font-size: 14px; }
+
+.episode.changing { outline: 3px solid var(--ink); outline-offset: 8px; }
+form { display: grid; gap: 10px; padding-top: 8px; }
+label { display: grid; gap: 3px; font-size: 14px; color: var(--grey); }
+label.check { display: flex; gap: 8px; align-items: baseline; color: var(--ink); font-size: 15px; }
+input:not([type='radio'], [type='checkbox']), textarea { width: 100%; font: 15px/1.45 var(--small); color: var(--ink); background: #fff; border: 1.5px solid var(--rule); padding: 7px 10px; }
+textarea { resize: vertical; field-sizing: content; min-height: 38px; }
+input[lang='kn'] { font: 17px/1.5 var(--story) !important; }
+fieldset { border: 0; padding: 0; display: grid; gap: 6px; }
+.subjects { padding-left: 24px; display: grid; gap: 6px; }
+.near { border-left: 3px solid var(--maroon); padding-left: 12px; font-size: 14px; }
+.hidden { position: absolute; clip-path: inset(50%); }
+.warning, .error { color: var(--maroon); }
+.error.floating { position: fixed; bottom: 20px; left: 50%; translate: -50%; z-index: 2; max-width: 720px; background: var(--maroon); color: #fff; padding: 14px 20px; }
+.error .plain { color: #fff; margin-left: 12px; }
+.approve { background: #fff; border: 1.5px solid var(--rule) !important; padding: 16px 18px !important; }
+.approve ul { list-style: disc; padding-left: 20px; }
+.approved { border-left: 8px solid var(--ink) !important; }
