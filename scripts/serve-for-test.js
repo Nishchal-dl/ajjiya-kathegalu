@@ -2,6 +2,7 @@
 import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { startStandIn } from '../tests/stand-in/index.js';
 import { seed } from './seed.js';
 import { finished, start } from './tools.js';
 
@@ -17,7 +18,8 @@ for (const name of (await readdir(tmpdir())).filter((n) => n.startsWith(PREFIX))
 
 const folder = await mkdtemp(join(tmpdir(), PREFIX));
 await seed(folder);
-const server = start('wrangler', ['dev', '--port', process.argv[2], '--inspector-port', '0', '--persist-to', folder, '--show-interactive-dev-session=false'], {
+const standIn = await startStandIn({ port: Number(process.argv[3]) });
+const server = start('wrangler', ['dev', '--port', process.argv[2], '--inspector-port', '0', '--persist-to', folder, '--show-interactive-dev-session=false', '--var', `SARVAM_ADDRESS:${standIn.address}`, '--var', 'SARVAM_API_KEY:test-key'], {
   env: { WRANGLER_REGISTRY_PATH: join(folder, 'registry') },
 });
 process.exit(await finished(server));
