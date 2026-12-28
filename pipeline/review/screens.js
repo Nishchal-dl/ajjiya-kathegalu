@@ -6,6 +6,7 @@
 //   POST /api/<screen>/<book>[/<episode>]/approve    { what, print } from the GET: approves what was shown
 import choose from './choose.js';
 import plan from './plan.js';
+import script from './script.js';
 
 /** @typedef {import('../books.js').Book} Book */
 /**
@@ -19,6 +20,7 @@ import plan from './plan.js';
  * @typedef {object} Approvable
  * @property {unknown} content Exactly what the approval covers. Any change to it cancels the approval.
  * @property {string[]} problems What must be put right first.
+ * @property {Record<string, unknown>} [parts] What is approved along with it under names of its own, such as `line:<id>`, so that a change to one part leaves the others approved.
  */
 /**
  * @typedef {object} Screen
@@ -30,4 +32,4 @@ import plan from './plan.js';
  */
 
 /** @type {Screen[]} */
-export const screens = [choose, plan];
+export const screens = [choose, plan, script];

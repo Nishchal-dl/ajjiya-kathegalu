@@ -5,19 +5,21 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Choose } from './choose.jsx';
 import { Plan } from './plan.jsx';
+import { Script } from './script.jsx';
 
 /** @template T @typedef {import('../server.js').Shown<T>} Shown */
 /**
  * What every screen's component gets. `act` saves a decision, or `approve`s; it returns whether that worked.
- * @template T @typedef {{ shown: Shown<T>, act: (action: string, input: unknown) => Promise<boolean> }} ScreenProps
+ * `tell` saves something the person need not see, even while the page is closing.
+ * @template T @typedef {{ shown: Shown<T>, act: (action: string, input: unknown) => Promise<boolean>, tell: (action: string, input: unknown) => Promise<void> }} ScreenProps
  */
 
 /** By the names in `screens.js`. @type {Record<string, import('preact').ComponentType<ScreenProps<any>>>} */
-const screens = { choose: Choose, plan: Plan };
+const screens = { choose: Choose, plan: Plan, script: Script };
 
-/** @param {string} path @param {unknown} [input] */
-async function request(path, input) {
-  const response = await fetch(`/api/${path}`, input === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }).catch(() => {
+/** @param {string} path @param {unknown} [input] @param {RequestInit} [more] */
+async function request(path, input, more) {
+  const response = await fetch(`/api/${path}`, input === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), ...more }).catch(() => {
     throw new Error('The review page has stopped. Start it again with node pipeline review, then reload.');
   });
   const reply = await response.json();
@@ -74,6 +76,8 @@ function Screen({ path }) {
       return false;
     }
   }
+  /** @param {string} action @param {unknown} input */
+  const tell = (action, input) => request(`${path}/${action}`, input, { keepalive: true }).then(() => {}, () => {});
   return (
     <>
       <header>
@@ -81,7 +85,7 @@ function Screen({ path }) {
         {shown && <h1><span lang="kn">{shown.book.title.kn}</span> <span class="quiet">{shown.book.title.en}{shown.episode !== null && `, episode ${shown.episode}`}</span></h1>}
       </header>
       {error && <p class="error floating" role="alert">{error} <button class="plain" onClick={() => setError('')}>Close</button></p>}
-      {shown && Component ? <Component shown={shown} act={act} /> : !error && <p class="loading">Loading…</p>}
+      {shown && Component ? <Component shown={shown} act={act} tell={tell} /> : !error && <p class="loading">Loading…</p>}
     </>
   );
 }

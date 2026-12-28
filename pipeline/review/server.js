@@ -162,10 +162,10 @@ async function approve(screen, book, episode, input) {
   const { what, print } = v.parse(Approve, input);
   const { approvable } = await screen.show(book, episode);
   if (!Object.hasOwn(approvable, what)) throw new WrongRequest(404, `There is no "${what}" to approve.`);
-  const { content, problems } = approvable[what];
+  const { content, problems, parts } = approvable[what];
   if (printOf(content) !== print) throw new Refusal('This has changed since the page showed it. Look at it again, then approve.');
   if (problems.length) throw new Refusal(`Not approved yet. ${problems.join(' ')}`);
-  await (await approvalsOf(book, episode)).approve(what, content);
+  await (await approvalsOf(book, episode)).approve(what, content, parts);
 }
 
 /** @param {unknown} error @returns {[status: number, message: string]} */

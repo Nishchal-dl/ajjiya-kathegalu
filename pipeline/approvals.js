@@ -19,9 +19,11 @@ export async function approvalsOf(book, episode = null) {
     state: (what, content) => (!Object.hasOwn(all, what) ? 'none' : all[what].print === printOf(content) ? 'approved' : 'changed'),
     /** When this was last approved, whether or not it has changed since. @param {string} what @returns {string | null} */
     at: (what) => (Object.hasOwn(all, what) ? all[what].at : null),
-    /** Only when a person has just said so. @param {string} what @param {unknown} content */
-    async approve(what, content) {
-      all[what] = { print: printOf(content), at: new Date().toISOString() };
+    /** Only when a person has just said so. `parts` are approved with it, each by its own name. @param {string} what @param {unknown} content @param {Record<string, unknown>} [parts] */
+    async approve(what, content, parts = {}) {
+      const at = new Date().toISOString();
+      all[what] = { print: printOf(content), at };
+      for (const [part, own] of Object.entries(parts)) if (all[part]?.print !== printOf(own)) all[part] = { print: printOf(own), at };
       await writeJson(path, all);
     },
     /** Forgets approvals, and keeps the old file in `folder`. @param {string[]} whats @param {string} folder */

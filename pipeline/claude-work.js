@@ -86,6 +86,13 @@ ${instructions.trim()}
 - If the command refuses the answer, it lists every line to put right. Correct those in the same file and run it again, until it says that the answer is loaded.
 ${earlier ? `- An answer to an earlier version of this material is in \`${earlier}\`. Reuse what still fits, after checking it against the material.\n` : ''}`;
 
+/** The answer is loaded and kept elsewhere, so the same work can be asked for afresh. @param {Book} book @param {Work<any>} work */
+export async function finishWork(book, work) {
+  const files = filesOf(book, work);
+  await rm(files.prepared, { force: true });
+  await rm(files.answer, { force: true });
+}
+
 /** How many faults to list: enough to work on, and few enough to read. */
 const MOST = 60;
 

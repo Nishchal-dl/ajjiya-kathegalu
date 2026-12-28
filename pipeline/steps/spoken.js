@@ -4,7 +4,7 @@ import { readChoices } from '../choices.js';
 import { loadWork, prepareWork, stateOf } from '../claude-work.js';
 import { BadLine, inKannada } from '../plain-lines.js';
 import { episodeSources, prepared, savePrepared } from '../sources.js';
-import { readWordList } from '../word-list.js';
+import { readWordList, wordTable } from '../word-list.js';
 
 /** @typedef {import('../books.js').Book} Book */
 /** @typedef {import('../life-map.js').BookSentence} BookSentence */
@@ -110,7 +110,7 @@ Ajji, a 72-year-old grandmother from Mysuru who tells this story aloud, will ans
 | --- | --- |
 | ನಾನು ಮರುದಿನ ಶಾಲೆಗೆ ಹೋಗಲು ಪ್ರಾರಂಭಿಸಿದೆನು. | ನಾನು ಮಾರನೇ ದಿನಾನೇ ಸ್ಕೂಲಿಗೆ ಹೋಗೋಕೆ ಶುರು ಮಾಡ್ದೆ. |
 | ಅವಳು ಪತ್ರವನ್ನು ಓದಿ ಮೌನವಾಗಿ ಕುಳಿತುಕೊಂಡಳು. | ಅವಳು ಪತ್ರ ಓದಿ ಸುಮ್ನೆ ಕೂತ್ಕೊಂಡ್ಲು. |
-${words.length ? `\n## Word list\n\nAlways use the word on the left.\n\n| Say | Not | Meaning |\n| --- | --- | --- |\n${words.map((w) => `| ${w.say} | ${w.not} | ${w.en} |`).join('\n')}\n` : ''}
+${words.length ? `\n${wordTable(words)}` : ''}
 ## The form of each line
 
 The input gives \`ID | the book's sentence\`, in the order the story is told, with an empty line between scenes. For each, write:

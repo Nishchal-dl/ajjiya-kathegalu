@@ -47,14 +47,22 @@ node pipeline plan <book> <n>           # scores the events, cuts them into acts
 node pipeline translate <book> <n>      # puts the plan's sentences and the reading pages into English
 node pipeline prepare-spoken <book> <n> # writes instructions for Claude Code, which puts the sentences into spoken Kannada
 node pipeline load-spoken <book> <n>    # checks what Claude wrote, and loads it
+node pipeline prepare-draft <book> <n>  # writes instructions for Claude Code, which writes the script; --only 2.3 for one scene
+node pipeline load-draft <book> <n>     # checks the script Claude wrote, and loads it; the same options
+node pipeline script <book> <n>         # opens the script, which you read, reword and approve one act at a time
 node pipeline review                  # the same page, for every book
 ```
 
 - **Fit check:** a book fits if three moments each have 12 scenes up to them, not shared with another counted moment, and 2 after. A scene is an event, or a few in a row, told in at least 8 sentences. The numbers and reasons are in `pipeline/fit.js`.
+- **Review time:** counted only while the script's page is in front, an act still needs approving, and you moved, scrolled or typed in the last two minutes.
 - **Review page:** it runs only on your laptop, at the address the command prints, and saves into the book's files. An approval covers exactly what you saw, so changing anything cancels it.
 - **Plan:** a scene whose place or action has no source sentence, or an act 4 with fewer than two scenes, must be put right. Jumps in time and unclear order can be put right or accepted.
 - **Claude's work:** a `prepare-` command prints one line to give Claude Code. Claude writes `answer.txt`, and the `load-` command loads it only when all of it is right. A new pair of commands describes its work once: see `pipeline/claude-work.js`.
-- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books.
+- **Script:** `episodes/<n>/script.json` holds every line by its permanent ID, `script-changes.json` who changed what, and `drafts/` everything Claude answered, unedited.
+  - **Refused when loading, and stops approval:** letters of another script, a citation the plan doesn't have, a missing or misplaced question, moment or spoken note, a second dramatised line in an act, one in a scene with adult content, and asides over 22% of the scenes.
+  - **Loaded, but waits until you reword or accept it:** four or more of the book's words in a row outside an introduced quote, gendered address, ಮಗು straight after a name, and Ajji mentioning her father.
+  - **Only pointed out:** bookish words, asides in scenes with adult content, and Ajji's questions in a marked episode.
+- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 
 - A paid step shows its estimate and waits for `yes`, or takes `--yes`. It stops before ₹60 for an episode or ₹700 in all. Every paid request is in `books/spending.jsonl`.
