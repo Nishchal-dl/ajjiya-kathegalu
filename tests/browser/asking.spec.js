@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { recordings } from '../invented-books/recordings.js';
 import { text } from '../../app/text.js';
+import { GIVE_UP_AFTER } from '../../shared/live.js';
 import { button, hearTo, hurryTo, line, mainLines, open } from './phone.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -44,6 +45,8 @@ async function askNow(page) {
   await page.getByRole('button', { name: text.askAjji.kn }).click();
   await expect(page.getByText(text.listening.kn)).toBeVisible();
 }
+/** As long as a short question. Under 0.4 seconds counts as a slip of the finger, which a fast computer can manage. @param {Page} page */
+const speak = (page) => page.waitForTimeout(1000);
 /** The Worker's answer to every question of this test. @param {Page} page @param {import('@playwright/test').Route['fulfill'] extends (r: infer R) => any ? R : never} answer */
 async function answers(page, answer) {
   const asked = { times: 0 };
@@ -74,13 +77,14 @@ test('a question is heard, answered with a recording, and followed by the story'
   expect(await ajji.boundingBox()).toEqual(place);
 
   const sent = page.waitForRequest('**/api/question');
+  await speak(page);
   await button(page, text.doneAsking).click();
   await expect(said(page)).toContainText(oneOf('thinking'));
   expect((await sent).headers()['content-type']).toMatch('multipart/form-data');
   expect(await phone(page)).toMatchObject({ open: 0, silent: false });
 
   // This one goes through the Worker to the stand-in: the book has an answer, and nobody writes it yet.
-  await expect(said(page)).toContainText(oneOf('not-sure'));
+  await expect(said(page)).toContainText(oneOf('not-sure'), { timeout: GIVE_UP_AFTER * 1000 });
   await expect(said(page).locator('.caption')).toHaveText(new RegExp(recordings['not-sure'].map(([, en]) => en).join('|')));
   expect(await ajji.boundingBox()).toEqual(place);
   await expect(said(page)).toContainText(oneOf('bridging'));
