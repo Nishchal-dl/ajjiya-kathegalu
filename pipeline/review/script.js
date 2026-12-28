@@ -1,5 +1,6 @@
 // The screen where a person reads an episode's script, one act at a time, rewords it and approves it.
 import * as v from 'valibot';
+import { checksOf, firstReview } from '../checks.js';
 import { readChoices } from '../choices.js';
 import { fingerprint, Refusal, writeJson } from '../files.js';
 import { newId } from '../ids.js';
@@ -24,7 +25,7 @@ import { action } from './action.js';
 const MOST_AT_ONCE = 60;
 
 /** @param {Book} book @param {number | null} number */
-async function open(book, number) {
+export async function open(book, number) {
   const episode = /** @type {number} */ (number);
   const view = await openScript(book, episode);
   if (!view) throw new Refusal(`The plan of episode ${episode} is not approved, or has changed since. Run: node pipeline plan ${book.name} ${episode}`);
@@ -49,12 +50,31 @@ function correctionOf(id, changes, list) {
   return last.flagged.some((flagged) => flagged.includes(not)) || list.some((w) => w.not === not) ? null : { not, say: now.join(' ') };
 }
 
+/** Every sentence a line may cite: those that have English. @param {Book} book @param {number} episode */
+export async function citable(book, episode) {
+  const sources = await episodeSources(book, episode);
+  return [...new Set([...(sources?.used ?? []), ...(sources?.pages ?? [])])].map(({ id, kn, page }) => ({ id, kn, page }));
+}
+
+/**
+ * Lines that wait for a decision on the settle screen, as something found about them. They stand in the
+ * way of approving their act, so approving it never passes over a doubt, and once settled there they
+ * don't come up here again.
+ * @param {import('../checks.js').CheckedLine[]} waiting @returns {import('../script.js').Notice[]}
+ */
+const doubts = (waiting) =>
+  waiting.flatMap(({ line, part, fails, doubtful }) => {
+    const text = !fails.length ? 'A dramatised line needs your decision.' : fails.includes('own') ? 'This may hold a fact of the book.' : 'Its passages may not support this.';
+    return (doubtful.length ? doubtful : [null]).map((words) => ({ level: /** @type {const} */ ('decide'), part: part.key, line: line.id, text, words, key: null, accepted: false }));
+  });
+
 /** @param {Book} book @param {number | null} number */
 async function show(book, number) {
   const { episode, view } = await open(book, number);
+  const checks = await checksOf(book, episode, view);
   const { plan, chosen, moment } = view.open;
   const kinds = /** @type {import('../made-for-lines.js').Kind[]} */ (Object.keys(KINDS));
-  const [made, changes, time, sources] = await Promise.all([Promise.all(kinds.map((kind) => madeFor(book, episode, view, kind))), readChanges(book, episode), reviewTime(book, episode), episodeSources(book, episode)]);
+  const [made, changes, time, sentences] = await Promise.all([Promise.all(kinds.map((kind) => madeFor(book, episode, view, kind))), readChanges(book, episode), reviewTime(book, episode), citable(book, episode)]);
   return {
     data: {
       acts: plan.acts.map(({ id, title }) => ({ id, title })),
@@ -79,18 +99,24 @@ async function show(book, number) {
           correction: correctionOf(line.id, changes, view.words),
         })),
       })),
-      notices: view.notices,
+      notices: [...view.notices, ...doubts(checks.waiting)],
+      review: { ...firstReview(view, checks), unchecked: checks.unchecked, waiting: checks.waiting.length, isScored: checks.isScored, isChecked: checks.isChecked },
       isMarked: chosen.content?.note != null,
       moment: { sentences: moment, what: chosen.core?.what ?? '' },
-      /** Every sentence a line may cite: those that have English. */
-      sentences: [...new Set([...(sources?.used ?? []), ...(sources?.pages ?? [])])].map(({ id, kn, page }) => ({ id, kn, page })),
+      sentences,
       asides: { ...view.asides, ...ASIDES },
       target: TARGET,
       edits: editsIn(view, changes),
       time,
       words: view.words,
     },
-    approvable: Object.fromEntries(plan.acts.map(({ id }, i) => [actApproval(id), view.approvableAct(i + 1)])),
+    approvable: Object.fromEntries(
+      plan.acts.map(({ id }, i) => {
+        const act = view.approvableAct(i + 1);
+        const waiting = checks.waiting.filter((l) => l.part.act === i + 1).length;
+        return [actApproval(id), { ...act, problems: [...act.problems, ...(waiting ? [`Settle ${waiting} checked line${waiting === 1 ? '' : 's'} first.`] : [])] }];
+      }),
+    ),
   };
 }
 
@@ -110,8 +136,7 @@ async function checked(book, episode, view, { kn, type, sentences, job }) {
   }
   if (type !== 'book') return { kn, type, sentences: [], job: job && jobs[job].type === type ? job : null };
   const ids = view.open.story.inBookOrder(view.open.story.whole(sentences.filter((id) => view.open.story.sentences.has(id))));
-  const sources = await episodeSources(book, episode);
-  const known = new Set([...(sources?.used ?? []), ...(sources?.pages ?? [])].map((s) => s.id));
+  const known = new Set((await citable(book, episode)).map((s) => s.id));
   const strange = [...sentences.filter((id) => !view.open.story.sentences.has(id)), ...ids.filter((id) => !known.has(id))];
   if (strange.length) throw new Refusal(`This episode's plan does not have ${strange.join(', ')}. Add ${strange.length === 1 ? 'it' : 'them'} to the plan first.`);
   if (!ids.length) throw new Refusal('A book line must cite at least one sentence of the book.');
@@ -138,7 +163,10 @@ const change = (input, change) =>
     const { episode, view } = await open(book, number);
     const after = structuredClone(view.script);
     const line = await change(after, view, given, (g) => checked(book, episode, view, g));
-    await saveLine(book, episode, view, after, line, 'person');
+    // The record says what was doubted, so that putting it right is not taken for a matter of taste.
+    const { waiting } = await checksOf(book, episode, view);
+    const notices = [...view.notices, ...doubts(waiting.filter((l) => l.fails.length))];
+    await saveLine(book, episode, { ...view, notices }, after, line, 'person');
   });
 
 /** Saves what is not about one line. @param {Book} book @param {number | null} number @param {(script: Script, view: OpenScript) => void} change */

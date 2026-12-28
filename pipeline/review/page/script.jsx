@@ -1,7 +1,7 @@
 // Reading an episode's script one act at a time: each line beside its passages, with what the program
 // found. Every change is saved at once, and changes the approval of that line only.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Approve } from './parts.jsx';
+import { Approve, marked } from './parts.jsx';
 
 /** @typedef {import('../script.js').ScriptData} ScriptData */
 /** @typedef {import('../script.js').ShownPart} Part */
@@ -10,11 +10,12 @@ import { Approve } from './parts.jsx';
 /** @typedef {import('../../script.js').Notice} Notice */
 /** @typedef {import('../../script.js').Job} Job */
 /** @typedef {{ kn: string, type: Line['type'], sentences: string[], job: Job | null }} Draft */
+/** What a line's form needs to know of the part it is in. @typedef {Pick<Part, 'key' | 'sentences' | 'jobs'>} FormPart */
 /** @typedef {{ data: ScriptData, act: Props['act'], sentences: Map<string, ScriptData['sentences'][number]>, mark: (form: string, isOpen: boolean) => void }} Shared */
 
 const acts = ['What she wants', 'It gets harder', 'Builds to the moment', 'What the moment changed'];
 /** @type {Record<Line['type'], string>} */
-const types = { book: 'Book line', dramatised: 'Dramatised line', aside: 'Aside' };
+export const types = { book: 'Book line', dramatised: 'Dramatised line', aside: 'Aside' };
 /** @type {Record<Job, string>} */
 const jobs = {
   translated: 'Says the book is a translation',
@@ -44,7 +45,7 @@ function actIn(data, number) {
 
 /** @param {Props} props */
 export function Script({ shown, act, tell }) {
-  const { data, approvals } = shown;
+  const { data, approvals, book, episode } = shown;
   const [number, setNumber] = useState(() => {
     const first = data.acts.findIndex((a) => approvals[`act:${a.id}`].state !== 'approved');
     return first < 0 ? 1 : first + 1;
@@ -95,6 +96,7 @@ export function Script({ shown, act, tell }) {
             approve={async () => { await time.send(); await act('approve', { what: `act:${id}`, print: approval.print }); }}
           />
           <Flagged data={data} number={number} />
+          <Checks review={data.review} path={`${book.name}/${episode}`} />
           <Numbers data={data} number={number} seconds={time.seconds} isApproved={isApproved} />
           <WordList data={data} act={act} />
         </aside>
@@ -111,7 +113,7 @@ const SEND_EVERY = 20;
  * Counts the seconds in which the page is in front and the person is there. See `review-time.js`.
  * @param {string} act @param {boolean} isRunning @param {number} before @param {Props['tell']} tell
  */
-function useReviewTime(act, isRunning, before, tell) {
+export function useReviewTime(act, isRunning, before, tell) {
   const [start] = useState(before);
   const [counted, setCounted] = useState(0);
   const now = useRef({ act, isRunning });
@@ -297,15 +299,8 @@ function LineRow({ line, number, part, isAgain, isPartly, shared, add, children 
   );
 }
 
-/** Marks what the program found. It ignores joining marks and punctuation between words. @param {string} kn @param {string[]} found */
-function marked(kn, found) {
-  if (!found.length) return kn;
-  const patterns = found.map((words) => words.split(' ').map((word) => [...word].map((c) => `${c}[\\u200B-\\u200D]*`).join('')).join('[^\\p{L}\\p{M}\\p{N}]+'));
-  return kn.split(new RegExp(`(${patterns.join('|')})`, 'u')).map((piece, i) => (i % 2 ? <mark key={i}>{piece}</mark> : piece));
-}
-
-/** @param {{ part: Part, start: Draft, shared: Shared, button: string, cancel: () => void, save: (line: Draft) => Promise<void> }} props */
-function LineForm({ part, start, shared: { data, sentences }, button, cancel, save }) {
+/** @param {{ part: FormPart, start: Draft, shared: { data: Pick<ScriptData, 'sentences'>, sentences: Shared['sentences'] }, button: string, cancel: () => void, save: (line: Draft) => Promise<void> }} props */
+export function LineForm({ part, start, shared: { data, sentences }, button, cancel, save }) {
   const [draft, setDraft] = useState(/** @type {Draft} */ ({ kn: start.kn, type: start.type, sentences: start.sentences, job: start.job }));
   const [isWide, setWide] = useState(!part.sentences.length);
   const [search, setSearch] = useState('');
@@ -367,6 +362,24 @@ function Flagged({ data, number }) {
           <button key={line.id} class="plain" onClick={() => document.getElementById(line.id)?.scrollIntoView({ block: 'center' })}>{lines.indexOf(line) + 1}</button>
         ))}
       </p>
+    </section>
+  );
+}
+
+/** What Prism's checks still ask of the person. @param {{ review: ScriptData['review'], path: string }} props */
+function Checks({ review: { isComplete, isScored, isChecked, waiting, acts }, path }) {
+  const command = <code>node pipeline score {path.replace('/', ' ')}</code>;
+  return (
+    <section>
+      <h3>{isComplete ? <span class="done">The first review is complete</span> : 'Checked against the book'}</h3>
+      {!isScored ? <p>No line has been checked yet. Run {command}</p> : (
+        <>
+          {waiting > 0 && <p class="warning">{count(waiting, 'line')} {waiting === 1 ? 'waits' : 'wait'} for your decision.</p>}
+          {!isChecked && <p>Some lines have changed since they were checked. When you have finished rewording, run {command}</p>}
+          {!waiting && isChecked && !isComplete && <p>Nothing is waiting. The review is complete once you approve act{acts.length === 1 ? '' : 's'} {acts.join(', ')}.</p>}
+          <p><a href={`#/settle/${path}`}>Flagged and dramatised lines</a></p>
+        </>
+      )}
     </section>
   );
 }

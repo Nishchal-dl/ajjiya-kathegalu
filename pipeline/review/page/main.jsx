@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Choose } from './choose.jsx';
 import { Plan } from './plan.jsx';
 import { Script } from './script.jsx';
+import { Settle } from './settle.jsx';
 
 /** @template T @typedef {import('../server.js').Shown<T>} Shown */
 /**
@@ -15,7 +16,7 @@ import { Script } from './script.jsx';
  */
 
 /** By the names in `screens.js`. @type {Record<string, import('preact').ComponentType<ScreenProps<any>>>} */
-const screens = { choose: Choose, plan: Plan, script: Script };
+const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle };
 
 /** @param {string} path @param {unknown} [input] @param {RequestInit} [more] */
 async function request(path, input, more) {

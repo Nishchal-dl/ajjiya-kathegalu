@@ -7,6 +7,7 @@
 import choose from './choose.js';
 import plan from './plan.js';
 import script from './script.js';
+import settle from './settle.js';
 
 /** @typedef {import('../books.js').Book} Book */
 /**
@@ -32,4 +33,4 @@ import script from './script.js';
  */
 
 /** @type {Screen[]} */
-export const screens = [choose, plan, script];
+export const screens = [choose, plan, settle, script];

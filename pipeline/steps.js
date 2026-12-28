@@ -7,7 +7,10 @@ import { loadDraft, prepareDraft } from './steps/draft.js';
 import map from './steps/map.js';
 import plan from './steps/plan.js';
 import read from './steps/read.js';
+import { loadRecheck, prepareRecheck } from './steps/recheck.js';
+import score from './steps/score.js';
 import script from './steps/script.js';
+import settle from './steps/settle.js';
 import { loadSpoken, prepareSpoken } from './steps/spoken.js';
 import translate from './steps/translate.js';
 
@@ -32,4 +35,4 @@ import translate from './steps/translate.js';
  */
 
 /** @type {Step[]} */
-export const steps = [read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken, prepareDraft, loadDraft, script];
+export const steps = [read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken, prepareDraft, loadDraft, score, prepareRecheck, loadRecheck, settle, script];
