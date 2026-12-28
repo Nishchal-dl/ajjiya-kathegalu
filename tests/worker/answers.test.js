@@ -246,6 +246,36 @@ describe('which lines are said', () => {
   });
 });
 
+describe('a second round of drafts', () => {
+  test('is written when nothing of the first can be said', async () => {
+    const invented = 'ಕಾಲೂ ಮುರೀತು.';
+    for (let i = 0; i < 3; i++) await standIn.reply('chat', { value: `book | 6 | ${invented}` });
+    await finds(invented, { whole: 0.1 });
+    await writes([GOOD]);
+    expect(words(await answer())).toEqual(said);
+    expect(await standIn.requests('chat')).toHaveLength(7);
+  });
+
+  test('is the last, and there is none after a good first', async () => {
+    expect(await answer()).toEqual({ recording: 'not-sure', asked: ASKED });
+    expect(await standIn.requests('chat')).toHaveLength(6);
+    await standIn.reset();
+    await writes([GOOD]);
+    await answer();
+    expect(await standIn.requests('chat')).toHaveLength(4);
+  });
+
+  test('that comes too late leaves her not sure, in time', async () => {
+    const invented = 'ಕಾಲೂ ಮುರೀತು.';
+    for (let i = 0; i < 3; i++) await standIn.reply('chat', { value: `book | 6 | ${invented}` });
+    await standIn.reply('chat', { fault: 'timeout' }, { always: true });
+    await finds(invented, { whole: 0.1 });
+    const started = Date.now();
+    expect(await answer()).toEqual({ recording: 'not-sure', asked: ASKED });
+    expect(Date.now() - started).toBeLessThan(9_000);
+  }, 15_000);
+});
+
 describe('"I" in a line about her', () => {
   test.each([
     'ದಿನಾ ದಡದಲ್ಲಿ ಕೂತು ನೋಡ್ತಿದ್ದೆ.', 'ಹುಟ್ಟು ಕೈಗೆ ತಗೊಂಡೆ ಮಗು.', 'ಅಲ್ಲೇ ಬಿಟ್ಟೆ.', 'ಆಮೇಲೆ ಮನೆಗೆ ಹೋದೆ.', 'ದೀಪ ಬೇಕು ಅಂತ ಕೇಳ್ದೆ.', 'ಅವತ್ತೇ ಪತ್ರ ಬರೆದೆ.',

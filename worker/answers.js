@@ -39,6 +39,8 @@ import wordList from '../books/word-list.json';
 
 const WRITER = 'sarvam-105b-conversations';
 const DRAFTS = 3;
+/** A second time only when nothing of the first can be said. A round took under a second. */
+const ROUNDS = 2;
 const MOST_LINES = 4;
 /** Letters and signs. A homely sentence has about 60. */
 const LONGEST_LINE = 200;
@@ -69,13 +71,21 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
   const failure = () => failures.find(({ kind }) => kind !== 'cancelled') ?? failures[0];
 
   const messages = messagesFor(source, asked);
-  const drafts = await Promise.all(
-    Array.from({ length: DRAFTS }, async () => {
-      const text = await orNull(sarvam.chat({ model: WRITER, messages, maxTokens: 500, temperature: 0.6, signal: decideBy }));
-      return text === null ? null : checked(sarvam, source, asked, linesIn(text, source.type), orNull, decideBy);
-    }),
-  );
-  let best = bestOf(drafts.filter((draft) => draft !== null), source);
+  const draft = async () => {
+    const text = await orNull(sarvam.chat({ model: WRITER, messages, maxTokens: 500, temperature: 0.6, signal: decideBy }));
+    return text === null ? null : checked(sarvam, source, asked, linesIn(text, source.type), orNull, decideBy);
+  };
+  /** @type {(DraftLine[] | null)[]} */
+  const drafts = [];
+  /** @type {DraftLine[] | null} */
+  let best = null;
+  for (let round = 0; round < ROUNDS && !best && !decideBy.aborted; round++) {
+    const written = await Promise.all(Array.from({ length: DRAFTS }, draft));
+    drafts.push(...written);
+    best = bestOf(written.filter((lines) => lines !== null), source);
+    // Nothing arrived, so asking again would only make the listener wait for the same failure.
+    if (written.every((lines) => lines === null)) break;
+  }
   if (!best) {
     // She may only say that she isn't sure if a whole draft was judged, or if nothing stood in the way of that.
     if (!failures.length || drafts.some((draft) => draft?.length && draft.every(({ passed, answers }) => passed === false || (passed && answers !== null)))) return null;
