@@ -180,34 +180,60 @@ describe('what the writer sees', () => {
 });
 
 describe('what she never says in a reaction', () => {
-  /** The program must refuse it: Prism would let everything through here. @param {string} kn @param {Parameters<typeof reply>[1] & { words?: string }} [how] */
-  const refused = async (kn, { words = REPLY, ...how } = {}) => {
-    expect((await reply(words, { ...how, draft: asides(kn) })).answer).toEqual(RECORDED);
-    expect(await checks()).toEqual([]);
-    expect(await standIn.requests('speak')).toEqual([]);
+  /**
+   * The program itself must refuse them all: Prism, which would let everything through here, is never
+   * asked. Each line is a draft of its own, and up to six are written for one reply.
+   * @param {string[]} said @param {Parameters<typeof reply>[1]} [how]
+   */
+  const refused = async (said, how) => {
+    for (let from = 0; from < said.length; from += 6) {
+      await standIn.reset();
+      for (const kn of said.slice(from, from + 6)) await standIn.reply('chat', { value: asides(kn) });
+      expect((await reply(REPLY, { ...how, draft: '' })).answer).toEqual(RECORDED);
+      expect((await checks()).map(({ state }) => state.line)).toEqual([]);
+      expect(await standIn.requests('chat')).toHaveLength(6);
+      expect(await standIn.requests('speak')).toEqual([]);
+    }
   };
 
-  test.each([
-    'ನಮ್ಮಮ್ಮನೂ ಹಾಗೇ ಹೇಳ್ತಿದ್ರು.', 'ನಾನು ಚಿಕ್ಕವಳಿದ್ದಾಗ…', 'ನನ್ನ ಗಂಡ…', 'ನನ್ನ ಗಂಡನ ಹಾಗೇ ಮಗು.', 'ಅಮ್ಮ ಹಾಗೇ ಅಂತಿದ್ರು.', 'ನಮ್ಮೂರಲ್ಲೂ ಹಾಗೇ.', 'ನಂಗೂ ಹಾಗೇ ಆಗಿತ್ತು ಮಗು.', 'ನಾನೂ ಹಾಗೇ ಮಗು.',
-    'ನಮ್ಮ ಸ್ಕೂಲಲ್ಲಿ ಒಬ್ಬ ಹುಡುಗ.', 'ಚಿಕ್ಕೋಳಿದ್ದಾಗ ಅದೇ ಆಟ.', 'ನಂಗೂ ಒಬ್ಬ ಟೀಚರ್.', 'ಆಗೆಲ್ಲಾ ಹಾಗೇ ಇತ್ತು.', 'ನಂಗೆ ಒಂದು ಮಾತು ನೆನಪಾಯ್ತು.', 'ನೀನು ಹೇಳಿದ ಹಾಗೇ ನಾನೂ ಮಾಡ್ತಿದ್ದೆ.', 'ನೀನು ಹೇಳ್ದಾಗ ನಮ್ಮಜ್ಜಿ ಕಣ್ಮುಂದೆ ಬಂದ್ರು.',
-    'ಮೊಮ್ಮಕ್ಕಳೂ ಹೀಗೇ ಅಂತಾರೆ.', 'ನಂಗೆ ಯಾರೋ ಹಾಗೇ ಅಂದ್ರು.', 'ಮದುವೆ ಆದ್ಮೇಲೆ ಎಲ್ಲಾ ಬಿಟ್ಬಿಟ್ಟೆ.', 'ನಂದೂ ಅದೇ ಕಥೆ.', 'ನನ್ನ ಮಗಳ ಥರಾನೇ.', 'ನಾನು ಟೀಚರ್ ಆಗಿದ್ದಾಗ…', 'ನಂಜನಗೂಡಲ್ಲೂ ಹಾಗೇ.', 'ನಮ್ಮಪ್ಪನೂ ಹಾಗೇ.', 'ಒಂದ್ಸಲ ನಾನೂ ಹಾಗೇ ಅತ್ತಿದ್ದೆ.', 'ಇಂಥೋರ್ನ ನೋಡಿದೀನಿ.', 'ನನಗೆ ಮದುವೆಯಾದಾಗ ಹದಿನಾರು.', 'ಒಂದ್ಸಲ ಹೀಗೇ ಆಯ್ತು ನಂಗೆ.',
-  ])('a memory or a relative of hers: %s', (kn) => refused(kn));
+  test('a memory, a relative or a habit of hers', () =>
+    refused([
+      'ನಮ್ಮಮ್ಮನೂ ಹಾಗೇ ಹೇಳ್ತಿದ್ರು.', 'ನಮ್ಮಪ್ಪನೂ ಹಾಗೇ.', 'ಅಮ್ಮ ಹಾಗೇ ಅಂತಿದ್ರು.', 'ನಂಗೂ ಹಾಗೇ ಆಗಿತ್ತು ಮಗು.', 'ಒಂದ್ಸಲ ನಾನೂ ಹಾಗೇ ಅತ್ತಿದ್ದೆ.', 'ನಂಗೆ ಯಾರೋ ಹಾಗೇ ಅಂದ್ರು.',
+      'ನೀನು ಹೇಳಿದ ಹಾಗೇ ನಾನೂ ಮಾಡ್ತಿದ್ದೆ.', 'ನೀನು ಹೇಳ್ದಾಗ ನಮ್ಮಜ್ಜಿ ಕಣ್ಮುಂದೆ ಬಂದ್ರು.', 'ಮೊಮ್ಮಕ್ಕಳೂ ಹೀಗೇ ಅಂತಾರೆ.', 'ಮದುವೆ ಆದ್ಮೇಲೆ ಎಲ್ಲಾ ಬಿಟ್ಬಿಟ್ಟೆ.', 'ನಂಗೆ ಒಂದು ಮಾತು ನೆನಪಾಯ್ತು.', 'ಇಂಥೋರ್ನ ನೋಡಿದೀನಿ.',
+      'ಆಗೆಲ್ಲಾ ಹಾಗೇ ಇತ್ತು.', 'ಒಂದ್ಸಲ ಹೀಗೇ ಆಯ್ತು ನಂಗೆ.',
+    ]));
 
-  test.each(['ನೀನು ಹೇಳಿದ್ದು ಸರಿ ಮಗು.', 'ನೋಡೋಣ, ನೀನು ಹೇಳಿದ ಹಾಗೇ ಇರ್ಬಹುದು.', 'ತಪ್ಪು ಮಗು, ಕೇಳು.', 'ಹತ್ರ ಬಂದೆ ಮಗು.', 'ನಿಜ ಮಗು.'])('whether a guess is right: %s', (kn) => refused(kn, { at: beforeMoment }));
+  test('one without a finished verb', () =>
+    refused([
+      'ನಾನು ಚಿಕ್ಕವಳಿದ್ದಾಗ…', 'ನನ್ನ ಗಂಡ…', 'ನನ್ನ ಗಂಡನ ಹಾಗೇ ಮಗು.', 'ನಮ್ಮೂರಲ್ಲೂ ಹಾಗೇ.', 'ನಾನೂ ಹಾಗೇ ಮಗು.', 'ನಮ್ಮ ಸ್ಕೂಲಲ್ಲಿ ಒಬ್ಬ ಹುಡುಗ.',
+      'ಚಿಕ್ಕೋಳಿದ್ದಾಗ ಅದೇ ಆಟ.', 'ನಂಗೂ ಒಬ್ಬ ಟೀಚರ್.', 'ನಂದೂ ಅದೇ ಕಥೆ.', 'ನನ್ನ ಮಗಳ ಥರಾನೇ.', 'ನಾನು ಟೀಚರ್ ಆಗಿದ್ದಾಗ…', 'ನಂಜನಗೂಡಲ್ಲೂ ಹಾಗೇ.',
+      'ನನಗೆ ಮದುವೆಯಾದಾಗ ಹದಿನಾರು.', 'ನನ್ನ ಬಾಲ್ಯ, ನನ್ನ ಹೊಳೆ…', 'ನಮ್ಯಜಮಾನ್ರೂ ಹಾಗೇ.',
+    ]));
 
-  test.each(['ನೀನು ಜಾಣೆ ಮಗು.', 'ನೀನು ಗಟ್ಟಿಗಿತ್ತಿ ಕಣೇ.', 'ನೀನು ಒಳ್ಳೆಯವಳು.', 'ಅದು courage ಮಗು.'])('a word for a man or a woman, or other letters: %s', (kn) => refused(kn));
+  test('whether a guess is right', () => refused(['ನೀನು ಹೇಳಿದ್ದು ಸರಿ ಮಗು.', 'ನೋಡೋಣ, ನೀನು ಹೇಳಿದ ಹಾಗೇ ಇರ್ಬಹುದು.', 'ತಪ್ಪು ಮಗು, ಕೇಳು.', 'ತುಂಬಾ ಹತ್ರ ಮಗು.', 'ನಿಜ ಮಗು.', 'ಎಂಥಾ ಊಹೆ ಮಗು!'], { at: beforeMoment }));
 
-  test('the sentences of the book', () => refused(first.sentences[0].spoken));
+  test('a word for a man or a woman, or other letters', () => refused(['ನೀನು ಜಾಣೆ ಮಗು.', 'ನೀನು ಗಟ್ಟಿಗಿತ್ತಿ ಕಣೇ.', 'ನೀನು ಒಳ್ಳೆಯವಳು.', 'ಅದು courage ಮಗು.']));
+
+  test('the sentences of the book', () => refused(first.sentences.slice(0, 2).map(({ spoken }) => spoken)));
 
   test('a line of any other type', async () => {
     expect((await reply(REPLY, { draft: 'book | 1 | ಹೊಳೆ ಉಕ್ಕಿ ಬಂತು.' })).answer).toEqual(RECORDED);
   });
 
-  test.each([
-    'ನೀನು ಹೇಳಿದ್ದು ಕೇಳಿ ನಂಗೆ ಖುಷಿ ಆಯ್ತು ಮಗು.', 'ಬೇಡ ಅಂದ್ರೂ ಬಿಡ್ಲಿಲ್ಲ ಅಲ್ವಾ ನೀನು!', 'ಮಾವನ ಮಾತು ಹಾಗೇ ಉಳಿಯುತ್ತೆ ಮಗು.', 'ನಂಗೂ ಬೇಜಾರಾಯ್ತು ಮಗು.', 'ನೀನು ಚೆನ್ನಾಗಿ ಹೇಳ್ದೆ ಮಗು.', 'ನಾನು ಇಲ್ಲೇ ಇದೀನಿ, ನಿಧಾನಕ್ಕೆ ಹೇಳು.',
-    'ನಿನಗೆ ಎಷ್ಟು ಕಷ್ಟ ಆಗಿತ್ತು ಪಾಪ.', 'ಅಕ್ಕರೆ ಇರೋ ಮಾತು ಅದು.', 'ಇದ್ರಲ್ಲಿ ನಾಚಿಕೆ ಏನೂ ಇಲ್ಲ ಮಗು.',
-  ])('but this is no memory: %s', async (kn) => {
-    expect((await reply(REPLY, { draft: asides(kn) })).answer).toMatchObject({ replied: true, lines: [{ line: { type: 'aside', kn } }] });
+  test('but these are no memories', async () => {
+    const kind = [
+      'ನೀನು ಹೇಳಿದ್ದು ಕೇಳಿ ನಂಗೆ ಖುಷಿ ಆಯ್ತು ಮಗು.', 'ಬೇಡ ಅಂದ್ರೂ ಬಿಡ್ಲಿಲ್ಲ ಅಲ್ವಾ ನೀನು!', 'ಮಾವನ ಮಾತು ಹಾಗೇ ಉಳಿಯುತ್ತೆ ಮಗು.',
+      'ನಂಗೂ ಬೇಜಾರಾಯ್ತು ಮಗು.', 'ನೀನು ಚೆನ್ನಾಗಿ ಹೇಳ್ದೆ ಮಗು.', 'ನಾನು ಇಲ್ಲೇ ಇದೀನಿ, ನಿಧಾನಕ್ಕೆ ಹೇಳು.',
+      'ನಿನಗೆ ಎಷ್ಟು ಕಷ್ಟ ಆಗಿತ್ತು ಪಾಪ.', 'ಅಕ್ಕರೆ ಇರೋ ಮಾತು ಅದು.', 'ಇದ್ರಲ್ಲಿ ನಾಚಿಕೆ ಏನೂ ಇಲ್ಲ ಮಗು.',
+    ];
+    for (let from = 0; from < kind.length; from += 3) {
+      const three = kind.slice(from, from + 3);
+      await standIn.reset();
+      for (const kn of three) await standIn.reply('chat', { value: asides(kn) });
+      const { answer } = await reply(REPLY);
+      expect((await checks()).map(({ state }) => state.line).sort()).toEqual([...three].sort());
+      expect(three).toContain(answer.lines[0].line.kn);
+    }
   });
 
   test.each(['fact', 'verdict', 'memory'])('whatever Prism finds a problem in: %s', async (problem) => {
@@ -234,9 +260,10 @@ describe('something painful', () => {
     expect((await standIn.requests('chat'))[0].json.messages[1].content).toContain('painful');
   });
 
-  test.each(['ಯಾವಾಗ ಆಯ್ತು ಮಗು?', 'ಅಳ್ಬೇಡ ಮಗು.', 'ನೀನು ಗಟ್ಟಿ ಆಗ್ಬೇಕು.', 'ಹೇಳಿದ್ದು ಖುಷಿ ಮಗು.'])('gets no question, advice or cheerful word: %s', async (kn) => {
-    expect((await reply(LOSS, { finds: painful, draft: asides(kn) })).answer).toEqual(RECORDED);
-    expect(await checks()).toEqual([]);
+  test('gets no question, advice or cheerful word', async () => {
+    for (const kn of ['ಯಾವಾಗ ಆಯ್ತು ಮಗು?', 'ಅಳ್ಬೇಡ ಮಗು.', 'ನೀನು ಗಟ್ಟಿ ಆಗ್ಬೇಕು.', 'ಹೇಳಿದ್ದು ಖುಷಿ ಮಗು.']) await standIn.reply('chat', { value: asides(kn) });
+    expect((await reply(LOSS, { finds: painful, draft: '' })).answer).toEqual(RECORDED);
+    expect((await checks()).map(({ state }) => state.line)).toEqual([]);
   });
 
   test.each(['advice', 'cheerful'])('gets nothing in which Prism finds it: %s', async (problem) => {

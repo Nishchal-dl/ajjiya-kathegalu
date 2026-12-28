@@ -1,6 +1,7 @@
 // What the browser specs share: a phone whose sound and lock screen a test can reach, and a way to
 // get to a line without sitting through the ones before it.
 import { expect } from '@playwright/test';
+import { text } from '../../app/text.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 /** @typedef {import('../invented-books/parts.js').InventedEpisode} Episode */
@@ -67,4 +68,21 @@ export async function hearTo(page, episode, place) {
   await hurryTo(page, place);
   await page.waitForFunction((place) => /** @type {any} */ (window).place() >= place, place, { timeout: 20_000 });
   await expect(line(page)).toContainText(allLines(episode)[place].kn);
+}
+
+/** The places of Ajji's three questions. @param {Episode} episode */
+export const questions = (episode) => mainLines(episode).flatMap((l, place) => (l.question ? [place] : []));
+
+/** Quickly to the wait after one of Ajji's questions, which then passes slowly. @param {Page} page @param {Episode} episode @param {number} place */
+export async function waitAfter(page, episode, place) {
+  await hearTo(page, episode, place);
+  await hurryTo(page, place + 1);
+  await page.waitForFunction((place) => {
+    if (!document.querySelector('.your-turn')) return false;
+    const phone = /** @type {any} */ (window);
+    phone.hurryTo = place;
+    phone.setSpeed();
+    return true;
+  }, place);
+  await expect(button(page, text.carryOn)).toBeVisible();
 }
