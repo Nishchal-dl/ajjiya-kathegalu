@@ -58,12 +58,14 @@ export async function publishedFiles(books = inventedBooks) {
     }
     live.push(json(liveKeys.book(details.book), JSON.stringify(published('book', { format: FORMAT, ...details, episodes: links }))));
   }
+  // Shorter than real ones. The versions of a kind differ, and the kinds share their sounds.
+  /** @type {ReturnType<typeof joinClips>[]} */
+  const sounds = [];
   const list = Object.fromEntries(
     await Promise.all(
       Object.entries(recordings).map(async ([kind, versions]) => {
         const recorded = versions.map(async ([kn, en], i) => {
-          // Shorter than real ones. Each sounds a little different.
-          const { mp3, seconds } = joinClips([{ line: '', samples: tone(180 + i * 15, 0.4), pause: 0 }], RATE);
+          const { mp3, seconds } = (sounds[i] ??= joinClips([{ line: '', samples: tone(180 + i * 15, 0.4), pause: 0 }], RATE));
           const file = await named(`public/recordings/${kind}-${i + 1}`, 'mp3', mp3);
           files.push({ key: file, body: mp3, contentType: 'audio/mpeg' });
           return { kn, en, file, seconds };
