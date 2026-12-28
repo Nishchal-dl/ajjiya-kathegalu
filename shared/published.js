@@ -316,8 +316,8 @@ export const liveKeys = {
 /** The address the Worker serves a public R2 key at. @param {string} key */
 export const fileUrl = (key) => key.replace(/^public\//, '/files/');
 
-/** @param {Line | undefined} line */
-const asks = (line) => (line?.type === 'aside' ? line.question : undefined);
+/** Which of Ajji's questions a line is, if it is one. @param {Line | undefined} line */
+export const asks = (line) => (line?.type === 'aside' ? line.question : undefined);
 
 /** @param {number[]} numbers */
 const increasing = (numbers) => numbers.every((n, i) => i === 0 || n > numbers[i - 1]);

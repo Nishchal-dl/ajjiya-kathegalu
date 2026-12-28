@@ -8,6 +8,9 @@ import { expect } from '@playwright/test';
 /** @param {Episode} episode */
 export const mainLines = (episode) => [...episode.opening, ...episode.acts.flatMap((a) => a.scenes.flatMap((s) => s.lines)), ...episode.closing];
 
+/** Both recordings. @param {Episode} episode */
+export const allLines = (episode) => [...mainLines(episode), ...episode.ending.lines];
+
 /** @param {Page} page */
 export const line = (page) => page.getByTestId('line');
 /** @param {Page} page @param {{ kn: string }} words */
@@ -62,5 +65,5 @@ export const hurryTo = (page, place) =>
 export async function hearTo(page, episode, place) {
   await hurryTo(page, place);
   await page.waitForFunction((place) => /** @type {any} */ (window).place() >= place, place, { timeout: 20_000 });
-  await expect(line(page)).toContainText(mainLines(episode)[place].kn);
+  await expect(line(page)).toContainText(allLines(episode)[place].kn);
 }

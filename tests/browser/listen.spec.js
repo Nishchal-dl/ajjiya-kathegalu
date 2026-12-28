@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { text } from '../../app/text.js';
-import { hearTo, mainLines, open, preparePhone } from './phone.js';
+import { allLines, button, hearTo, mainLines, open, preparePhone } from './phone.js';
 
 const [first, second] = holeyaDari.episodes;
-/** @param {typeof first} episode */
-const spoken = (episode) => [...mainLines(episode), ...episode.ending.lines];
 
 test('a listener picks a book from the shelf and hears an episode to its end', async ({ page }) => {
   await preparePhone(page, 2);
@@ -28,6 +26,7 @@ test('a listener picks a book from the shelf and hears an episode to its end', a
   await page.getByRole('main').evaluate((screen) => {
     const seen = /** @type {string[][]} */ ([]);
     const note = () => {
+      if (!screen.querySelector('[data-testid=line]')) return; // the last screen has no lines
       const pair = ['.kannada', '.caption'].map((part) => screen.querySelector(`[data-testid=line] ${part}`)?.textContent?.trim() ?? '');
       if (pair.join() !== seen.at(-1)?.join()) seen.push(pair);
     };
@@ -36,8 +35,11 @@ test('a listener picks a book from the shelf and hears an episode to its end', a
     Object.assign(window, { seen });
   });
   await page.getByRole('button', { name: text.play.kn }).click();
+  // Inside the episode she carries on by herself; the wait after the closing question is a long one.
+  await expect(page.getByTestId('line')).toContainText(first.closing[0].kn, { timeout: 30_000 });
+  await button(page, text.carryOn).click();
   await expect(page.getByRole('button', { name: text.listenAgain.kn })).toBeVisible({ timeout: 60_000 });
-  expect(await page.evaluate(() => /** @type {any} */ (window).seen)).toEqual(spoken(first).map((l) => [l.kn, l.en]));
+  expect(await page.evaluate(() => /** @type {any} */ (window).seen)).toEqual(allLines(first).map((l) => [l.kn, l.en]));
 });
 
 test('any episode opens at its own address, and pausing keeps its line', async ({ page }) => {

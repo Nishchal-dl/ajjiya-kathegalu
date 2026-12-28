@@ -104,7 +104,7 @@ test('tapping a heard line replays from it, and what was heard stays reachable',
 });
 
 test("the moment and Ajji's questions are nowhere in the page before she says them", async ({ page }) => {
-  await open(page, '/holeya-dari/1', 2);
+  await open(page, '/holeya-dari/1');
   const secret = mainLines(first).filter((l) => l.question || l.moment);
   expect(secret).toHaveLength(4);
   await page.evaluate((secret) => {
@@ -122,7 +122,9 @@ test("the moment and Ajji's questions are nowhere in the page before she says th
     Object.assign(window, { early });
   }, secret.map((l) => l.kn));
   await button(page, text.play).click();
-  await expect(line(page)).toContainText(first.ending.lines[1].kn, { timeout: 40_000 });
+  await hearTo(page, first, mainLines(first).length - 1);
+  await button(page, text.carryOn).click();
+  await hearTo(page, first, mainLines(first).length + 1);
   expect(await page.evaluate(() => /** @type {any} */ (window).early)).toEqual([]);
   await expect(page.getByText(secret[3].kn)).toHaveCount(1);
 });
