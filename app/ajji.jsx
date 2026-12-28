@@ -12,13 +12,13 @@ export const Ajji = ({ speaking }) => (
     {/* Ears with studs, face, hair parted in the middle. */}
     <circle cx="45" cy="72" r="7" fill="#B87D5B" />
     <circle cx="115" cy="72" r="7" fill="#B87D5B" />
-    <circle cx="44" cy="80" r="3" fill="#7A1F2B" />
-    <circle cx="116" cy="80" r="3" fill="#7A1F2B" />
+    <circle class="maroon" cx="44" cy="80" r="3" />
+    <circle class="maroon" cx="116" cy="80" r="3" />
     <path d="M46 62C46 36 60 26 80 26S114 36 114 62V74C114 95 98 108 80 108S46 95 46 74Z" fill="#B87D5B" />
     <path d="M42 68C38 36 56 20 80 20S122 36 118 68C113 52 100 42 80 37C60 42 47 52 42 68Z" fill="#A9AFBD" />
     <circle cx="80" cy="51" r="3.5" fill="#7A1F2B" />
     {/* The border of the saree, falling from her left shoulder. */}
-    <path d="M97 114L58 160H80L114 117Z" fill="#7A1F2B" />
+    <path class="maroon" d="M97 114L58 160H80L114 117Z" />
     <g fill="none" stroke="#1E2440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="64" cy="70" r="11" />
       <circle cx="96" cy="70" r="11" />

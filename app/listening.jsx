@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Ajji } from './ajji.jsx';
 import { useCaptions } from './captions.js';
+import { ContentNote } from './content-note.jsx';
 import { BackIcon, ForwardIcon, PauseIcon, PlayIcon } from './icons.jsx';
+import { LastScreen } from './last-screen.jsx';
 import { Lines } from './lines.jsx';
 import { loadEpisode, useLoaded } from './load.js';
 import { createLockScreen } from './lock-screen.js';
@@ -30,8 +32,8 @@ function Episode({ story }) {
   const { state, send, trouble } = usePlayback(story);
   const [captions, toggleCaptions] = useCaptions();
   const [following, setFollowing] = useState(true);
-  const { type } = currentLine(state);
-  const screen = usePhoneBarColour(type);
+  const ground = groundOf(state);
+  const screen = usePhoneBarColour(ground);
   if (trouble) return <ConnectionDropped />;
 
   /** Whatever makes her speak also brings the screen back to her. @param {PlaybackEvent} event */
@@ -41,17 +43,29 @@ function Episode({ story }) {
   };
   const open = state.passage && state.cues[state.passage.place].line;
   return (
-    <main ref={screen} class={type === 'book' ? 'listening' : 'listening ajjis-words'}>
+    <main ref={screen} class={`listening ${ground}`}>
       <KasutiBorder />
       <Top episode={story.episode} state={state} captions={captions} onCaptions={toggleCaptions} />
       <Ajji speaking={state.mode === 'playing'} />
-      <Lines lines={shownLines(state)} captions={captions} following={following} onFollow={setFollowing} send={ask} />
-      <Controls state={state} send={ask} />
+      {state.mode === 'ended' ? (
+        <LastScreen story={story} onListenAgain={() => ask({ type: 'play' })} />
+      ) : (
+        <>
+          <Lines lines={shownLines(state)} captions={captions} following={following} onFollow={setFollowing} send={ask} />
+          {state.mode === 'ready' ? <Start note={story.episode.contentNote} send={ask} /> : <Controls state={state} send={ask} />}
+        </>
+      )}
       {open?.type === 'book' && (
         <PassageSheet line={open} edition={story.book.edition} onClose={() => send({ type: 'closePassage' })} />
       )}
     </main>
   );
+}
+
+/** The colour behind everything. Maroon always means that it is the listener's turn. @param {State} state */
+function groundOf(state) {
+  if (state.mode === 'waiting') return 'your-turn';
+  return state.mode === 'ended' || currentLine(state).type === 'book' ? '' : 'ajjis-words';
 }
 
 /** @param {{ episode: EpisodeFile, state: State, captions: boolean, onCaptions: () => void }} props */
@@ -83,14 +97,38 @@ function Top({ episode, state, captions, onCaptions }) {
   );
 }
 
+/** The play button, with the warning before a marked episode. There is nothing to agree to. @param {{ note: EpisodeFile['contentNote'], send: (event: PlaybackEvent) => void }} props */
+function Start({ note, send }) {
+  return (
+    <div class={note ? 'controls marked' : 'controls'}>
+      <ContentNote note={note} />
+      <button class="button" onClick={() => send({ type: 'play' })}>
+        <PlayIcon />
+        {text.play.kn}
+      </button>
+      {note && (
+        <Link to="/" class="quiet">
+          {text.chooseAnother.kn}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /** @param {{ state: State, send: (event: PlaybackEvent) => void }} props */
 function Controls({ state, send }) {
-  if (state.mode === 'ready' || state.mode === 'ended') {
+  // The listener's turn: the mic for a reply belongs here, before "carry on".
+  if (state.mode === 'waiting') {
     return (
       <div class="controls">
-        <button class="button" onClick={() => send({ type: 'play' })}>
-          <PlayIcon />
-          {state.mode === 'ready' ? text.play.kn : text.listenAgain.kn}
+        <button class="icon-button" aria-label={text.previousLine.kn} onClick={() => send({ type: 'previousLine' })}>
+          <BackIcon />
+        </button>
+        <button class="button" onClick={() => send({ type: 'carryOn' })}>
+          {text.carryOn.kn}
+        </button>
+        <button class="icon-button" aria-label={text.pause.kn} onClick={() => send({ type: 'pause' })}>
+          <PauseIcon />
         </button>
       </div>
     );

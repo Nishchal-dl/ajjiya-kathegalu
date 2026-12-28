@@ -26,7 +26,9 @@ export function Lines({ lines, captions, following, onFollow, send }) {
 
   /** @param {ScrollBehavior} behavior */
   const centre = (behavior) => {
-    const box = /** @type {HTMLOListElement} */ (list.current);
+    const box = list.current;
+    // The list also changes size when it goes away, at the end of the episode.
+    if (!box) return;
     const line = /** @type {HTMLElement} */ (box.querySelector('[aria-current]'));
     // A line too long for the space starts at the top of it.
     const above = Math.max(8, (box.clientHeight - line.offsetHeight) / 2);

@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { text } from '../../app/text.js';
+import { allLines, button, hearTo, mainLines, open, preparePhone } from './phone.js';
 
 const [first, second] = holeyaDari.episodes;
-/** @param {typeof first} episode */
-const spoken = (episode) =>
-  [...episode.opening, ...episode.acts.flatMap((a) => a.scenes.flatMap((s) => s.lines)), ...episode.closing, ...episode.ending.lines];
 
 test('a listener picks a book from the shelf and hears an episode to its end', async ({ page }) => {
+  await preparePhone(page, 2);
   await page.goto('/');
   await expect(page.getByText(text.aboutAjji.kn)).toBeVisible();
   await expect(page.getByText(text.aboutAjji.en)).toBeVisible();
@@ -27,6 +26,7 @@ test('a listener picks a book from the shelf and hears an episode to its end', a
   await page.getByRole('main').evaluate((screen) => {
     const seen = /** @type {string[][]} */ ([]);
     const note = () => {
+      if (!screen.querySelector('[data-testid=line]')) return; // the last screen has no lines
       const pair = ['.kannada', '.caption'].map((part) => screen.querySelector(`[data-testid=line] ${part}`)?.textContent?.trim() ?? '');
       if (pair.join() !== seen.at(-1)?.join()) seen.push(pair);
     };
@@ -35,12 +35,15 @@ test('a listener picks a book from the shelf and hears an episode to its end', a
     Object.assign(window, { seen });
   });
   await page.getByRole('button', { name: text.play.kn }).click();
+  // Inside the episode she carries on by herself; the wait after the closing question is a long one.
+  await expect(page.getByTestId('line')).toContainText(first.closing[0].kn, { timeout: 30_000 });
+  await button(page, text.carryOn).click();
   await expect(page.getByRole('button', { name: text.listenAgain.kn })).toBeVisible({ timeout: 60_000 });
-  expect(await page.evaluate(() => /** @type {any} */ (window).seen)).toEqual(spoken(first).map((l) => [l.kn, l.en]));
+  expect(await page.evaluate(() => /** @type {any} */ (window).seen)).toEqual(allLines(first).map((l) => [l.kn, l.en]));
 });
 
 test('any episode opens at its own address, and pausing keeps its line', async ({ page }) => {
-  await page.goto('/holeya-dari/2');
+  await open(page, '/holeya-dari/2', 0.5);
   const line = page.getByTestId('line');
   await expect(line).toContainText(second.opening[0].kn);
 
@@ -53,7 +56,7 @@ test('any episode opens at its own address, and pausing keeps its line', async (
   await page.getByRole('button', { name: text.play.kn }).click();
   await expect(page.getByRole('button', { name: text.pause.kn })).toBeVisible();
   expect(paused).toContain(second.opening[1].kn);
-  await expect(line).toContainText(second.closing[0].kn, { timeout: 30_000 });
+  await hearTo(page, second, mainLines(second).indexOf(second.closing[0]));
 });
 
 test('an address with no episode leads back to the shelf', async ({ page }) => {

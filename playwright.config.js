@@ -9,6 +9,8 @@ const baseURL = `http://127.0.0.1:${process.env.AJJI_TEST_PORT}`;
 
 export default defineConfig({
   testDir: 'tests/browser',
+  // Every test stands alone, so those in one file also share the two workers.
+  fullyParallel: true,
   workers: 2,
   forbidOnly: Boolean(process.env.CI),
   use: { ...devices['Pixel 7'], baseURL, trace: 'retain-on-failure' },

@@ -101,6 +101,10 @@ h2 {
   margin-top: 8px;
 }
 
+.book > .content-note {
+  margin-top: 16px;
+}
+
 .book ul {
   margin-top: 12px;
   padding: 0;
@@ -134,6 +138,51 @@ h2 {
 /* Ajji's own words fill the screen with her indigo, so they are never taken for the book's. */
 .listening.ajjis-words {
   background: var(--ajji-ground);
+}
+
+/* The listener's turn. */
+.listening.your-turn {
+  --on-maroon: #ebd3d3;
+  background: var(--maroon);
+}
+
+.your-turn :is(h1, .kannada, .icon-button, .kasuti),
+.your-turn .line.ajjis-words .kannada {
+  color: var(--cotton);
+}
+
+.your-turn :is(.small, .caption, .page-tag, .captions-mark),
+.your-turn .line.ajjis-words :is(.small, .caption) {
+  border-color: var(--on-maroon);
+  color: var(--on-maroon);
+}
+
+.your-turn [aria-pressed='true'] .captions-mark {
+  border-color: var(--on-maroon);
+  background: var(--on-maroon);
+  color: var(--maroon);
+}
+
+.your-turn .line:not([aria-current], :has(:focus-visible)) {
+  opacity: 0.75;
+}
+
+.your-turn .stage {
+  border-color: rgb(235 211 211 / 0.4);
+}
+
+.your-turn .acts i {
+  background: rgb(235 211 211 / 0.35);
+}
+
+.your-turn .acts b,
+.your-turn :is(.button, .come-back) {
+  background: var(--cotton);
+  color: var(--maroon);
+}
+
+.your-turn :focus-visible {
+  outline-color: var(--cotton);
 }
 
 .kasuti {
@@ -237,6 +286,15 @@ h2 {
   display: block;
   height: 100%;
   background: var(--maroon);
+}
+
+/* The parts of her drawing that would vanish on maroon. */
+.ajji .maroon {
+  fill: var(--maroon);
+}
+
+.your-turn .ajji .maroon {
+  fill: var(--on-maroon);
 }
 
 /* One size and one place in every state. */
@@ -375,6 +433,101 @@ button.kannada {
   background: var(--maroon);
   color: var(--cotton);
   cursor: pointer;
+}
+
+/* Before a marked episode there is more to say, so there is less room for the lines. */
+.controls.marked {
+  flex-direction: column;
+  gap: 8px;
+  height: auto;
+  padding-top: 12px;
+  padding-bottom: 8px;
+  border-top: 1.5px solid var(--rule);
+}
+
+.quiet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--maroon);
+  font: 18px var(--story);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+.content-note {
+  width: 100%;
+  padding-left: 14px;
+  border-left: 3px solid var(--maroon);
+  font-size: 18px;
+}
+
+.helpline {
+  display: block;
+  padding: 8px 0;
+  color: var(--maroon);
+  font: 17px/1.5 var(--story);
+  text-decoration: none;
+}
+
+.helpline .number {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Last screen */
+.last {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  min-height: 0;
+  margin: 24px auto 0;
+  padding: 4px 24px 24px;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.last > * {
+  flex-shrink: 0;
+}
+
+.next-episode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--ink);
+  font-size: 23px;
+  text-decoration: none;
+}
+
+.next-episode .small {
+  color: var(--maroon);
+}
+
+/* The arrow hangs outside, so that the name stays in the middle. */
+.where-to {
+  position: relative;
+}
+
+.where-to .icon {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  color: var(--maroon);
+  transform: translateY(-50%);
 }
 
 /* A short phone: less of everything but the words. */

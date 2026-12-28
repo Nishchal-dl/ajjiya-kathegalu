@@ -6,7 +6,13 @@
 // An event without a handler changes nothing, so late news (a clock after pausing, a result after
 // cancelling) needs no special care. A new row of the spec's state table is a new handler here; a
 // wait or a recording is an action to start it and an event when it is over.
-import { mainLines } from '../shared/published.js';
+import { asks, mainLines } from '../shared/published.js';
+
+/**
+ * Seconds she waits after the closing question. Inside the episode the wait is the silence in the
+ * recording itself, so its length comes from the line times and the sound never has to start again.
+ */
+const CLOSING_WAIT = 20;
 
 /** @typedef {import('../shared/published.js').Line} Line */
 /** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
@@ -21,7 +27,7 @@ import { mainLines } from '../shared/published.js';
  * @property {boolean} secret Never shown before she says it: the moment, and Ajji's questions.
  */
 
-/** @typedef {'ready' | 'playing' | 'paused' | 'ended'} Mode */
+/** @typedef {'ready' | 'playing' | 'waiting' | 'paused' | 'ended'} Mode `waiting` is the listener's turn. */
 /**
  * @typedef {object} State
  * @property {Mode} mode
@@ -39,17 +45,21 @@ import { mainLines } from '../shared/published.js';
  *   | { type: 'clock', audio: AudioName, at: number }
  *   | { type: 'audioEnded', audio: AudioName }
  *   | { type: 'seek', audio: AudioName, at: number }
+ *   | { type: 'waitOver' }
+ *   | { type: 'carryOn' }
  *   | { type: 'replay', place: number }
  *   | { type: 'previousLine' }
  *   | { type: 'nextLine' }
  *   | { type: 'openPassage', place: number }
  *   | { type: 'closePassage' }} PlaybackEvent
  *   `at` is in seconds; `place` is a line's position in `cues`. `seek` means that something outside
- *   the app, such as the lock screen, moved the recording.
+ *   the app, such as the lock screen, moved the recording. `waitOver` answers the `wait` action.
  */
 /**
  * @typedef {{ type: 'playFrom', audio: AudioName, at: number }
- *   | { type: 'stop' }} Action
+ *   | { type: 'stop' }
+ *   | { type: 'wait', seconds: number }} Action
+ *   A `wait` leaves the recording alone. Any later action cancels it.
  */
 /** @typedef {{ state: State, actions: Action[] }} Step */
 
@@ -116,11 +126,34 @@ const lookingBack = {
   nextLine: (state) => (canGoForward(state) ? playLine(state, state.at + 1) : stay(state)),
   openPassage(state, { place }) {
     if (place > state.heard || state.cues[place]?.line.type !== 'book') return stay(state);
-    if (state.mode !== 'playing') return stay({ ...state, passage: { place, restart: false } });
+    if (state.mode !== 'playing' && state.mode !== 'waiting') return stay({ ...state, passage: { place, restart: false } });
     return { state: { ...state, mode: 'paused', passage: { place, restart: true } }, actions: [{ type: 'stop' }] };
   },
   closePassage: (state) => (state.passage?.restart ? playLine(state, state.at) : stay({ ...state, passage: null })),
 };
+
+/** What the recording and the phone do by themselves while it plays, silence included. @type {Handlers} */
+const soundOn = {
+  pause: (state) => ({ state: { ...state, mode: 'paused' }, actions: [{ type: 'stop' }] }),
+  clock(state, { audio, at }) {
+    const reached = state.cues.findLastIndex((cue) => cue.audio === audio && cue.start <= at);
+    // Only ever forwards: a player may land a hair before the line it was sent to.
+    if (audio !== state.cues[state.at].audio || reached < state.at) return stay(state);
+    const { line, end } = state.cues[reached];
+    const mode = asks(line) && at >= end ? 'waiting' : 'playing';
+    if (reached === state.at && (mode === state.mode || mode === 'playing')) return stay(state);
+    return mode === 'waiting' ? waitAfter(state, reached) : stay({ ...state, mode, at: reached, heard: Math.max(state.heard, reached) });
+  },
+  seek(state, { audio, at }) {
+    if (audio !== state.cues[state.at].audio) return stay(state);
+    const first = state.cues.findIndex((cue) => cue.audio === audio);
+    const reached = state.cues.findLastIndex((cue) => cue.audio === audio && cue.start <= at);
+    return playLine(state, Math.min(state.heard, Math.max(first, reached)));
+  },
+};
+
+/** @type {(state: State) => Step} */
+const carryOn = (state) => playLine(state, state.at + 1);
 
 /** @type {Record<Mode, Handlers>} */
 const rules = {
@@ -130,25 +163,24 @@ const rules = {
   },
   playing: {
     ...lookingBack,
-    pause: (state) => ({ state: { ...state, mode: 'paused' }, actions: [{ type: 'stop' }] }),
-    clock(state, { audio, at }) {
-      // Only ever forwards: a player may land a hair before the line it was sent to.
-      const reached = state.cues.findLastIndex((cue) => cue.audio === audio && cue.start <= at);
-      if (audio !== state.cues[state.at].audio || reached <= state.at) return stay(state);
-      return stay({ ...state, at: reached, heard: Math.max(state.heard, reached) });
-    },
-    seek(state, { audio, at }) {
-      if (audio !== state.cues[state.at].audio) return stay(state);
-      const first = state.cues.findIndex((cue) => cue.audio === audio);
-      const reached = state.cues.findLastIndex((cue) => cue.audio === audio && cue.start <= at);
-      return playLine(state, Math.min(state.heard, Math.max(first, reached)));
-    },
+    ...soundOn,
     audioEnded(state, { audio }) {
       if (audio !== state.cues[state.at].audio) return stay(state);
-      if (audio === 'main') return playLine(state, state.cues.findIndex((cue) => cue.audio === 'ending'));
+      // The main recording ends with the closing question.
+      if (audio === 'main') return waitAfter(state, state.cues.findLastIndex((cue) => cue.audio === 'main'));
       const last = state.cues.length - 1;
       return stay({ ...state, mode: 'ended', at: last, heard: last });
     },
+  },
+  // It ends by itself: with the clock inside the episode, with `waitOver` after the closing question.
+  // A reply would be one more way out of here.
+  waiting: {
+    ...lookingBack,
+    ...soundOn,
+    carryOn,
+    // Only the lock screen can ask for this, when it takes her silence for a pause.
+    play: carryOn,
+    waitOver: (state) => (endsRecording(state, state.at) ? carryOn(state) : stay(state)),
   },
   paused: {
     ...lookingBack,
@@ -172,6 +204,17 @@ function playLine(state, at) {
   };
 }
 
+/** Gives the listener the turn after one of Ajji's questions. @param {State} state @param {number} at @returns {Step} */
+function waitAfter(state, at) {
+  return {
+    state: { ...state, mode: 'waiting', at, heard: Math.max(state.heard, at) },
+    actions: endsRecording(state, at) ? [{ type: 'wait', seconds: CLOSING_WAIT }] : [],
+  };
+}
+
+/** @param {State} state @param {number} at */
+const endsRecording = ({ cues }, at) => cues[at + 1]?.audio !== cues[at].audio;
+
 /**
  * @param {AudioName} audio @param {Line[]} lines
  * @param {import('../shared/published.js').Recording} recording @param {EpisodeFile} episode
@@ -192,7 +235,7 @@ function cuesOf(audio, lines, recording, episode) {
       start: time.start,
       end: time.end,
       act: act < 0 ? null : act,
-      secret: line.id === episode.momentLine || (line.type === 'aside' && line.question !== undefined),
+      secret: line.id === episode.momentLine || asks(line) !== undefined,
     };
   });
 }

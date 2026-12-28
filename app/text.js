@@ -21,6 +21,7 @@ export const text = {
   play: { kn: 'ಕಥೆ ಕೇಳು', en: 'Play the story' },
   pause: { kn: 'ನಿಲ್ಲಿಸು', en: 'Pause' },
   listenAgain: { kn: 'ಮತ್ತೆ ಕೇಳು', en: 'Listen again' },
+  carryOn: { kn: 'ಮುಂದುವರಿಸು', en: 'Carry on' },
   previousLine: { kn: 'ಹಿಂದಿನ ಮಾತು', en: 'Previous line' },
   nextLine: { kn: 'ಮುಂದಿನ ಮಾತು', en: 'Next line' },
   replayFromHere: { kn: 'ಇಲ್ಲಿಂದ ಮತ್ತೆ ಕೇಳು', en: 'Listen again from here' },
@@ -33,6 +34,11 @@ export const text = {
   minutesLeft: (minutes) => ({ kn: `ಇನ್ನು ${kannadaNumber(minutes)} ನಿಮಿಷ`, en: `${minutes} min left` }),
   ajjisWords: { kn: 'ಅಜ್ಜಿಯ ಮಾತು', en: "Ajji's own words" },
   ajjiImagines: { kn: 'ಅಜ್ಜಿಯ ಕಲ್ಪನೆ', en: 'Ajji imagines this' },
+
+  chooseAnother: { kn: 'ಬೇರೆ ಕಂತು ಆರಿಸು', en: 'Choose another episode' },
+  helpline: { kn: 'ಟೆಲಿ-ಮಾನಸ್ ಸಹಾಯವಾಣಿ, ಉಚಿತ: 14416', en: 'Tele-MANAS, free helpline: 14416' },
+  readPages: { kn: 'ಪುಸ್ತಕದ ಪುಟಗಳನ್ನ ಓದು', en: 'Read the real pages' },
+  nextEpisode: { kn: 'ಮುಂದಿನ ಕಂತು', en: 'Next episode' },
 
   /** @param {number[]} pages */
   pages: (pages) => ({ kn: `ಪುಟ ${pages.map(kannadaNumber).join(', ')}`, en: `Page ${pages.join(', ')}` }),
