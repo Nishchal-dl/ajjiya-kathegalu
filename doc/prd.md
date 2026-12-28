@@ -283,7 +283,7 @@ The full decision is in [How asking Ajji a question works](https://github.com/Ni
 One English document in the repo, `doc/harness-results.md`, compares the harness version of an episode with a plain version. It is also the source for presentations. Nothing about it appears in the app.
 
 - **Episode:** the project owner picks any approved episode of any book before its plain version is made, and keeps that choice whatever the result. If more than one comparison is run, the document lists them all.
-- **Plain version:** the same model, source sentences, voice, pace and requested length, but one simple prompt and one attempt. It has no plan, checks, repairs, emotion tags or human edits, and is used at whatever length it comes out. It may contain unsupported claims, so it is always labelled as the plain version and never appears in the app. In the blind test, the label comes afterwards.
+- **Plain version:** the same model, source sentences, voice, pace and requested length, but one simple prompt and one attempt. It has no plan, checks, repairs, emotion tags or human edits, and is used at whatever length it comes out. It may contain unsupported claims, so it is always labelled as the plain version and never appears in the app.
 - **Command:** `pipeline compare <book> <episode>` makes the plain version, does the counts and writes the numbers and tables. A person writes the explanation, and a rerun never overwrites it.
 - **Recordings:** the document links to both full versions, and to a matching pair of clips of about a minute each, which the owner picks. Their Kannada text and English captions are printed in the document.
 
@@ -304,9 +304,21 @@ It also shows:
 
 It gives no overall quality score and no raw decimals. It links to the drafts and scores in the repo.
 
-The same two full recordings, exported as "A" and "B", are used for a blind listening test. Listeners don't see the document until afterwards. A next-day recall check and a fact check are also planned. People run the tests, and only real results are added.
+The document also has two parts that people fill in by hand. `pipeline compare` leaves blanks for them, a rerun never overwrites them, and only real results are added.
 
-The full decision is in [How harness scores and the side-by-side appear](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/17).
+**The owner's comparison.** For now the project owner is the only listener. They hear the plain version in full, then the harness version, and answer the same five questions for each:
+
+1. At what times did your attention drift?
+2. Which moment stayed with you?
+3. Which lines sounded translated or unnatural?
+4. Did anything sound untrue to the book?
+5. Would you play the next episode?
+
+They then say which version they prefer, and why. This is not a blind test: the owner approved and edited the harness script. The document says so and gives the preference as an opinion, not evidence. It also says that no next-day recall check or fact check was run. Those wait until other people listen.
+
+**Trying the app.** Three people other than the owner each open the preview on their own phone, listen to one episode and ask Ajji one question. The document gives, without names, how many took part and for each: the phone and browser, whether they finished, whether they needed help, whether their question got an answer, and where they got stuck. This is kept apart from the comparison.
+
+The full decisions are in [How harness scores and the side-by-side appear](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/17) and [What the listening tests need](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/34).
 
 ## Technical shape
 
