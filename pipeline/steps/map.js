@@ -150,7 +150,7 @@ const inWords = ({ fits, count }) =>
     : `the book DOES NOT FIT: ${count} of the ${NEEDS.moments} moments it needs have enough scenes around them`;
 
 /** @param {Book} book @param {BookSentence[]} sentences */
-const inputsOf = async (book, sentences) => fingerprint([book.settings.title, book.settings.woman, sentences]);
+export const inputsOf = async (book, sentences) => fingerprint([book.settings.title, book.settings.woman, sentences]);
 
 /** @param {import('../run.js').Context} context @param {Book} book */
 async function clearChoices({ print }, book) {
