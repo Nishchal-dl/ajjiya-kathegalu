@@ -73,7 +73,7 @@ The test of whether a book has enough **Moments**, each with enough **Scenes** a
 _Avoid_: Book review, suitability score
 
 **Harness version**:
-An episode as published, made with the full process of planning, checking, repair and a person's edits.
+An episode as published, made with the full process of planning, checking, fixing and a person's edits.
 _Avoid_: Good version, final version
 
 **Plain version**:

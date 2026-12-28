@@ -195,9 +195,9 @@ One pipeline loads every book. A second book must work without code changes. The
 | 2. Map | Builds a life map: people, places, timeline and candidate moments, with page references. Then a **fit check** counts the moments with enough scenes around them for four acts. With fewer than three, the review page says the book doesn't fit, and the owner chooses another | Sarvam 105B, program |
 | 3. Choose | Lists events and suggests moments and content notes. **A person chooses the moments, decides the content notes and approves the episode list** | Sarvam 105B |
 | 4. Plan | Scores every event in the book for how much it bears on the big question, and cuts the ones that do into acts and scenes, in the order they happened. It points out where the book jumps in time and where an event's order is unclear. **A person adds, removes and orders scenes, then approves the plan** | Program, Sarvam 105B |
-| 5. Draft | Writes six versions of each scene, directly in Kannada, and keeps the best | Sarvam 105B |
+| 5. Draft | Writes each scene once in spoken Kannada, straight from the approved plan and its source sentences | Claude |
 | 6. Score | Runs the checks below | Sarvam Prism, program, a person |
-| 7. Repair | Rewrites only the failed lines, for up to three rounds, then hands over for a manual fix | Sarvam 105B |
+| 7. Recheck | Compares each flagged line with the page and fixes only real errors. **A person then decides on every line still flagged** | Claude |
 | 8. Record | Voices each approved script once, line by line, and joins the audio. **A person listens once** | Bulbul |
 | 9. Publish | Sends approved episodes and their audio to the live app | Program |
 
@@ -211,21 +211,28 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 | Scene | Does each scene have a place and an action? | Prism | Rewrite that scene |
 | Order | Are events told in the order they happened? | A person, when approving the plan | Reorder the scenes |
 | Links | Are scenes joined by "but" or "so", not "and then"? | A person | Rewrite the joins |
-| True to the page | Does the cited passage support this claim? | Prism | Repair the line. If it still fails, a person decides |
+| True to the page | Does the cited passage support this claim? | Prism, twice: the whole line, then word by word | Claude rechecks the line, then a person decides |
+| Not copied | Is the line in Ajji's words, not the book's? | Program | Reword the line, unless it is a quote |
 | Clear labels | Are Ajji's asides and dramatised details marked? | Prism, and a person for every dramatised line | Add the label |
 | Adult content | Does the episode keep to the limits under [Adult content](#adult-content)? | A person | Rewrite the line, or choose another moment |
 
-- The pass mark is 0.8.
+- The pass mark is 0.8. For the word-by-word check it is 0.3 for the weakest word. That number was chosen after seeing one small test, so check it again on the first full episode.
 - "True to the page" gives Prism the lines just before the claim, and never assumes the claim is about the woman herself. Otherwise it fails many true lines.
-- "True to the page" must always pass. Prism sometimes fails a good line, so a person can pass one after checking it against the page. It can also pass a false line when one key word is wrong, so a person reads every book line.
+- A line is flagged if either "true to the page" check fails, and it is never rewritten automatically. The checks flag many true lines in natural spoken Kannada, so automatic rewriting would push the script back towards the book's language.
+- The review page shows each flagged line beside its passage, with the doubtful word highlighted. A person can pass it after checking the page. They still read every book line, because a check can miss a false one.
+- The program flags a line that repeats a long run of the book's own words. Without this, "true to the page" rewards copying.
 - Emotion tags are added after a script passes, on at most one line in five. A person reviews each one.
-- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada. They reword anything that sounds translated or bookish, asking "would someone at home say this?"
-- **Open:** in the one full-length test, the drafts and three repair rounds were not good enough to voice, and the script was rewritten by hand. How a script gets good enough is still to be decided.
+- A person reads the whole script for wording, because the checks miss clumsy or wrong Kannada. They reword anything that sounds translated or bookish, asking "would someone at home say this?" An everyday English word can be the homely one: "ನರ್ಸ್", not "ದಾದಿ".
+- **Word list:** those corrections go into one list for all books, which Claude is given each time it writes.
+- **Good enough to voice** means no false line is left, no scene needs rewriting from scratch, and the person rewords at most 1 line in 10. Reading and fixing a script should take them at most 45 minutes. The first full episode records the real numbers, and if it misses them this decision is looked at again.
 - Every draft and score is kept, so the results document can show how an episode improved. The app shows no scores.
+
+The full decision is in [How a script gets good enough to voice](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/35).
 
 ### Running it
 
 - **Commands:** one per step, run on a laptop. Any step can be rerun alone, and none starts if an earlier approval is missing.
+- **Claude's steps:** Claude writes and rechecks scripts in Claude Code on the laptop, not through an Anthropic key. One command prepares the material for a scene, Claude writes the script file, and the next command loads and checks it.
 - **Review page:** a person chooses moments, checks plans and approves scripts on a page that runs only on the laptop. Scripts are read one act at a time. Captions, emotion tags and passage checks come in a second pass, and nothing is voiced until both are approved.
 - **Books:** the project owner supplies each book's file. It is always in Kannada. Its settings say whether it was written in Kannada or translated, by whom and from which language, whether the edition is shortened, and whether it is a scan or text. No step assumes a particular book or fetches text from the web.
 - **Translations:** the supplied Kannada edition is the only source, so "true to the page" means true to that edition. The pipeline never compares it with the original. If the owner learns of a difference, they cut the lines that rely on it or keep them with an edition note. Ajji never quietly corrects the book.
@@ -233,7 +240,7 @@ Steps 5–7 are the **Storyworthy harness**, based on ideas from Matthew Dicks' 
 - **Page numbers:** each book's settings list which images match which printed pages, and which pages to skip.
 - **Passages:** Claude compares each cited passage with its page image, and a person confirms any correction.
 - **Edits:** a rerun never overwrites a person's edit or approval unless told to. Changing a line cancels its approval and marks its score, caption, tag and recording out of date.
-- **Failures:** a service error is retried three times, and a rerun continues without paying twice. A line that still fails after repair is rewritten, cut, or passed by a person with a reason.
+- **Failures:** a service error is retried three times, and a rerun continues without paying twice. A line still flagged after Claude's recheck is rewritten, cut, or passed by a person with a reason.
 - **Publishing:** only approved, up-to-date episodes go live. Audio is uploaded first and the book file replaced last, so text and audio always match.
 
 The full decision is in [How the pipeline runs](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/12).
@@ -283,7 +290,7 @@ The full decision is in [How asking Ajji a question works](https://github.com/Ni
 One English document in the repo, `doc/harness-results.md`, compares the harness version of an episode with a plain version. It is also the source for presentations. Nothing about it appears in the app.
 
 - **Episode:** the project owner picks any approved episode of any book before its plain version is made, and keeps that choice whatever the result. If more than one comparison is run, the document lists them all.
-- **Plain version:** the same model, source sentences, voice, pace and requested length, but one simple prompt and one attempt. It has no plan, checks, repairs, emotion tags or human edits, and is used at whatever length it comes out. It may contain unsupported claims, so it is always labelled as the plain version and never appears in the app.
+- **Plain version:** also written by Claude, with the same source sentences, voice, pace and requested length, but one simple prompt and one attempt. It has no plan, checks, fixes, emotion tags or human edits, and is used at whatever length it comes out. It may contain unsupported claims, so it is always labelled as the plain version and never appears in the app.
 - **Command:** `pipeline compare <book> <episode>` makes the plain version, does the counts and writes the numbers and tables. A person writes the explanation, and a rerun never overwrites it.
 - **Recordings:** the document links to both full versions, and to a matching pair of clips of about a minute each, which the owner picks. Their Kannada text and English captions are printed in the document.
 
@@ -296,8 +303,9 @@ Supported claims are counted again for both finished scripts, in the same way an
 
 It also shows:
 
-- How many lines failed after the first draft and after each repair round.
-- Three real lines before and after repair, each with its passage and what was wrong.
+- That Claude wrote both scripts, and what Sarvam did: reading pages, planning, checking and the voice.
+- How many lines were flagged in the first draft, how many of those Claude fixed, and how many a person changed.
+- Three real lines before and after a fix, each with its passage and what was wrong. If there are fewer than three, it shows those there are.
 - Every check, and whether Prism, the program or a person judged it.
 - Each version's length, and that a person edited the harness version but not the plain one.
 - That one episode is an example, not proof. If the plain version does as well or better on a count, the document says so.
@@ -329,7 +337,7 @@ The full decisions are in [How harness scores and the side-by-side appear](https
 - **Audio:** mono MP3 at a constant 64 kbps, about 10 MB per episode, sent from R2 through the Worker. Line clips stay as WAV until they are joined.
 - **API key:** a Worker secret when deployed and a git-ignored `.env` file locally. It never reaches the browser or the repo.
 - **Limits:** there is no limit per listener or per day. The Sarvam credits are the only cap. When they run out, the mic dims with a short note, and episodes still play.
-- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹35–50: about ₹11 for the voice (₹1 per 1,000 characters), ₹26 for writing, and up to ₹14 for reading scanned pages.
+- **Budget:** ₹1,000 of Sarvam credit for the whole project. Whole books are not translated, and scripts are final before they are voiced. The pipeline stops at ₹60 per episode and ₹700 overall, and ₹200 is kept for live use and testing. Every paid command shows its estimate first. An episode is estimated at ₹15–30: about ₹11 for the voice (₹1 per 1,000 characters), about ₹2 for checking, a little for planning and captions, and up to ₹14 for reading scanned pages. Claude's writing uses no Sarvam credit, but it does use the project owner's Claude plan.
 
 ### Repo layout
 
@@ -343,6 +351,7 @@ One package. The pipeline and the live answers share the same Prism checks and p
 | `shared/` | Book file format, Sarvam client, Prism checks, prices |
 | `books/<book>/` | `settings.json`, `pages/`, `life-map.json`, `episodes.json` (chosen moments) |
 | `books/<book>/episodes/<n>/` | `plan.json`, `script.json`, `reading-pages.json`, `approvals.json`, `drafts/`, `scores/` |
+| `books/word-list.json` | Homely words to use in place of bookish ones, for every book |
 | `books/spending.jsonl` | Every paid pipeline call |
 | `recordings/` | Scripts of the shared recordings |
 | `work/<book>/` (ignored by git) | Scan, page images, raw Sarvam responses, WAV clips |
@@ -467,7 +476,7 @@ Indian copyright generally lasts for [the author's life plus 60 years](https://c
 
 - Which Bulbul voice is Ajji
 - Which Kannada books go on the shelf, and in what order
-- How a script gets good enough to voice without being rewritten by hand
+- How Ajji's live answers sound spoken rather than bookish: see [its ticket](https://github.com/Nishchal-dl/ajjiya-kathegalu/issues/41)
 
 ## Done when
 
