@@ -1,0 +1,4 @@
+import {readJ} from './lib.mjs';import {copied} from './copy.mjs';import {parse} from './common.mjs';import fs from 'node:fs';
+for(const v of ['A','B'])for(const s of ['sisters','cars'])for(const [i,c] of readJ(v+'.json')[s].candidates.entries())console.log(v,s,i,'copied',copied(c.lines,s).toFixed(2),'lively',c.st.lively.toFixed(2),'clear',c.st.clear.toFixed(2),'pass',c.sc.filter(x=>x>=.8).length+'/'+c.sc.length,'asides',c.lines.filter(l=>l.type==='aside').length);
+const D=fs.readFileSync('out/D-first.txt','utf8').split(/^# \w+\n/m).slice(1).map(parse);['sisters','cars'].forEach((s,i)=>console.log('D',s,'copied',copied(D[i],s).toFixed(2)));
+const b=readJ('B.json');for(const s of ['sisters','cars']){const c=[...b[s].candidates].sort((x,y)=>copied(x.lines,s)-copied(y.lines,s))[0];console.log('\nleast copied B',s);console.log(c.lines.map((l,i)=>l.type[0]+' '+l.src+' '+c.sc[i].toFixed(2)+' '+l.kn).join('\n'))}

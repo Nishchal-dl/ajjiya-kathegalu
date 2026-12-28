@@ -1,0 +1,17 @@
+// PROTOTYPE. node ab.mjs A|B : six drafts per scene, keep the best, then three repair rounds of failed lines.
+import {writeJ,readJ,total} from './lib.mjs';import {chat,SC,src,WHAT,FREE,AJJI,FORMAT,parse,show,code,whole,style} from './common.mjs';
+const V=process.argv[2],W={effort:'none',max_tokens:1800},N=6;const res={};
+const drafts=s=>Promise.all(Array.from({length:N},async(_,i)=>{const temperature=.5+.06*i;try{
+ if(V==='A')return{o:await chat('A draft',[{role:'system',content:AJJI},{role:'user',content:`Write this scene. What happens: ${WHAT[s.id]}\n9 to 13 lines.\n\nSOURCE (id | the book's words):\n${src(s)}\n\n${FORMAT}\nSTOP after 13 lines.`}],{...W,temperature})};
+ const tell=await chat('B tell',[{role:'system',content:FREE},{role:'user',content:`First read the whole passage. Then put it away and TELL it to ಮಗು as one flowing scene, 9 to 13 short sentences, each picking up from the last. Do not go through the passage sentence by sentence; choose what matters and drop the rest.\nWhat happens: ${WHAT[s.id]}\n\nPASSAGE:\n${s.src.map(x=>x.text).join(' ')}\n\nOutput only the Kannada telling, one sentence per line.`}],{...W,temperature});
+ return{tell,o:await chat('B cite',[{role:'system',content:'You label the sentences of a finished script. Keep every sentence word for word, unless it holds a detail the source does not have: then remove only that detail.\n"book": says something about the woman, her life or her times; give the ids of ALL source sentences that support it.\n"aside": only the storyteller\'s own opinion, joke or talk to the listener.'},{role:'user',content:`SCRIPT:\n${tell}\n\nSOURCE (id | the book's words):\n${src(s)}\n\n${FORMAT}`}],{...W,temperature:.1})};}catch(e){return{o:'',e:e.message}}}));
+await Promise.all(SC.map(async s=>{const c=(await drafts(s)).map(x=>({...x,lines:parse(x.o).slice(0,14)}));const ok=c.filter(x=>x.lines.length>=7);console.log(V,s.id,'usable drafts',ok.length,'of',N);
+ for(const x of ok){x.sc=await Promise.all(x.lines.map((l,i)=>code(l).length?0:whole(x.lines,i)));x.st=await style(x.lines);x.v=x.sc.filter(y=>y>=.8).length/x.sc.length+.5*x.st.lively+.3*x.st.clear;}
+ ok.sort((a,b)=>b.v-a.v);let ls=structuredClone(ok[0].lines);const log=[];
+ for(let r=0;r<=3;r++){const sc=await Promise.all(ls.map((_,i)=>whole(ls,i))),bad=ls.map((l,i)=>({i,l,p:sc[i],why:[...code(l),...(sc[i]<.8?[l.type==='book'?'says something its cited sentences do not support':'slips in a fact; it must be only Ajji talking for herself']:[])]})).filter(b=>b.why.length);
+  log.push({round:r,failed:bad.length,of:ls.length,lines:structuredClone(ls),sc});if(!bad.length||r===3)break;
+  const fix=await Promise.all(bad.map(async b=>{const o=(await Promise.all([.5,.9].map(t=>chat(V+' repair',[{role:'system',content:AJJI},{role:'user',content:`THE SCENE SO FAR:\n${show(ls)}\n\nLine ${b.i+1} is wrong: it ${b.why.join('; it ')}.\nLine: ${b.l.kn}\n\nWrite ONE new line to replace it that fits between its neighbours. Say less rather than more.\nSOURCE:\n${src(s)}\n\n${FORMAT}\nOutput exactly one line.`}],{...W,max_tokens:300,temperature:t}).catch(()=>'')))).map(x=>parse(x)[0]).filter(x=>x&&!code(x).length);
+   const e=await Promise.all(o.map(l=>{const t=structuredClone(ls);t[b.i]=l;return whole(t,b.i)}));let z=-1;e.forEach((p,k)=>{if(z<0||p>e[z])z=k});return z>=0&&e[z]>b.p?{i:b.i,l:o[z]}:null;}));
+  for(const f of fix)if(f)ls[f.i]=f.l;}
+ res[s.id]={lines:ls,log,candidates:ok};console.log(V,s.id,'failed by round',log.map(x=>x.failed+'/'+x.of).join(' '),'₹'+total().toFixed(2));}));
+writeJ(V+'.json',res);

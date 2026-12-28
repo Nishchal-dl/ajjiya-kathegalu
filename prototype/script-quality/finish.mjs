@@ -1,0 +1,16 @@
+// PROTOTYPE. Tidy B (one sentence per line, no repeats), then score all four versions the same way -> out/all.json
+import fs from 'node:fs';import {writeJ,readJ,total} from './lib.mjs';import {chat,SC,src,AJJI,FORMAT,parse,show,code,whole,style} from './common.mjs';import {copied} from './copy.mjs';import {words} from './plant.mjs';
+const W={effort:'none',max_tokens:300},ids=['sisters','cars'],b2=readJ('B2.json'),A=readJ('A.json');
+const rep=(l,ls,i)=>{const w=t=>new Set(t.replace(/[.,!?]/g,'').split(/\s+/)),a=w(l.kn);return ls.some((x,k)=>{if(k===i)return false;const b=w(x.kn),c=[...a].filter(y=>b.has(y)).length;return a.size>3&&c/Math.min(a.size,b.size)>=.7;});};
+const split=l=>l.kn.split(/(?<=[.!?])\s+(?=\S)/).reduce((r,x)=>{if(r.length&&[...r.at(-1).kn].length<14)r.at(-1).kn+=' '+x;else r.push({...l,kn:x});return r;},[]);
+const B={};await Promise.all(SC.map(async s=>{let ls=b2[s.id].candidates[0].lines.flatMap(l=>l.type==='book'?split(l):[l]);const log=[];
+ for(let r=0;r<=3;r++){const sc=await Promise.all(ls.map((_,i)=>whole(ls,i))),bad=ls.map((l,i)=>({i,l,p:sc[i],r:rep(l,ls.slice(0,i+1),i)})).filter(x=>x.p<.8||x.r||code(x.l).length);log.push(bad.length+'/'+ls.length);if(!bad.length||r===3)break;
+  for(const x of bad){const o=(await Promise.all([.4,.7,1].map(t=>chat('B repair',[{role:'system',content:AJJI},{role:'user',content:`THE SCENE SO FAR:\n${show(ls)}\n\nLine ${x.i+1} is wrong: ${x.r?'it repeats another line':x.l.type==='book'?'its cited sentences do not support all of it':'it slips in a fact; it must be only Ajji talking for herself'}.\nLine: ${x.l.kn}\n\nWrite ONE new line in spoken Kannada to replace it. It must not repeat any other line. Say less rather than more.\nSOURCE:\n${src(s)}\n\n${FORMAT}\nOutput exactly one line.`}],{...W,temperature:t}).catch(()=>'')))).map(y=>parse(y)[0]).filter(y=>y&&!code(y).length&&!rep(y,ls,x.i));
+   const e=await Promise.all(o.map(l=>{const t=structuredClone(ls);t[x.i]=l;return whole(t,x.i)}));const z=e.indexOf(Math.max(...e));if(o.length&&(x.r?e[z]>=.8:e[z]>x.p))ls[x.i]=o[z];}}
+ console.log('B',s.id,log.join(' '));B[s.id]=ls;}));
+const rd=f=>{const p=fs.readFileSync('out/'+f,'utf8').split(/^# \w+\n/m).slice(1).map(parse);return Object.fromEntries(ids.map((k,i)=>[k,p[i]]));};
+const V={A:{sisters:A.sisters.lines,cars:A.cars.lines},B,C:rd('C.txt'),D:rd('D.txt')},out=[];
+await Promise.all(Object.entries(V).flatMap(([v,o])=>ids.map(async s=>{const ls=o[s];const r=await Promise.all(ls.map(async(l,i)=>({...l,whole:await whole(ls,i),words:l.type==='book'?await words(l.kn,l.src):null})));out.push({v,scene:s,lines:r,style:await style(ls),copied:copied(ls,s)});})));
+out.sort((a,b)=>(a.scene+a.v).localeCompare(b.scene+b.v));writeJ('all.json',out);
+for(const x of out){const f=x.lines.filter(l=>l.whole<.8||l.words&&l.words.min<.3);console.log(`\n${x.v} ${x.scene}: ${x.lines.length} lines, copied ${x.copied.toFixed(2)}, lively ${x.style.lively.toFixed(2)}, clear ${x.style.clear.toFixed(2)}, whole<.8: ${x.lines.filter(l=>l.whole<.8).length}, word<.3: ${x.lines.filter(l=>l.words&&l.words.min<.3).length}`);for(const l of f)console.log('  ',l.type[0],l.src+'',l.whole.toFixed(2),l.words?l.words.min.toFixed(2)+' '+l.words.worst:'','|',l.kn);if(x.v==='B')console.log(show(x.lines));}
+console.log('₹'+total().toFixed(2));
