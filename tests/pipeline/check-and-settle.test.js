@@ -117,7 +117,7 @@ describe('checking a script', () => {
     const page = (await shop.pages('work/life/unconfirmed/pages')).flatMap((p) => p.paragraphs.flatMap((/** @type {any} */ x) => x.sentences.map((/** @type {any} */ s, /** @type {number} */ i) => [`${p.scan}.${i + 1}`, s.kn])));
     expect(whole.find((s) => s.claim === first.kn)).toEqual({ narrator: 'ಸಾವಂತ್ರಿ ಹಳ್ಳಿಮನೆ', claim: first.kn, before: lines.slice(at - 3, at).map((/** @type {any} */ l) => l.kn), passages: first.sentences.map((/** @type {string} */ id) => new Map(page).get(id)) });
     const asks = words.find((j) => j.state.claim === LAWYER_ASKED);
-    expect(Object.values(asks.questions).map((/** @type {any} */ q) => q.instructions.match(/word "([^"]+)"/)[1])).toEqual(['ಅವಳು', 'ವಕೀಲಿ', 'ಓದೋಕೆ', 'ಹೊರಡ್ತಾಳೆ']);
+    expect(Object.values(asks.questions).map((/** @type {any} */ q) => q.instructions.match(/word "([^"]+)"/)[1])).toEqual(['ವಕೀಲಿ', 'ಓದೋಕೆ', 'ಹೊರಡ್ತಾಳೆ']);
     expect(whole.find((s) => s.claim === NIGHT).before).toContain(LAWYER_ASKED);
     expect(JSON.stringify([whole, words])).not.toContain(LAWYER);
 
@@ -126,6 +126,20 @@ describe('checking a script', () => {
     expect(await score()).toMatchObject({ code: 0, said: expect.stringContaining('have been checked as they are now') });
     expect(asked().all).toBe(before);
     expect((await shop.run('status life')).said).toMatch(/score 1 +done/);
+  });
+
+  test('does not ask about pronouns, or about the line that names the translator', async () => {
+    const translated = 'ಇದು ಇಂಗ್ಲಿಷಿಂದ ಬಂದ ಪುಸ್ತಕ.';
+    await planned({ translated: true });
+    const change = all(shorter, swap('1.2', 1, { kn: 'ಅವಳಣ್ಣ ಅವಳಿಗೇ ಅವರ ದೋಣಿ ಕೊಡ್ತಾನೆ.' }));
+    expect(await draft({ change, given: { special: [{ kind: 'TRANSLATED', part: 'opening', kn: translated }] } })).toMatchObject({ code: 0 });
+    prism({ own: { [translated]: 0.13 } });
+    expect(await score()).toMatchObject({ code: 0, said: expect.stringMatching(/^0 of /m) });
+    // "Her brother" is somebody, and "to her" and "their" are not.
+    const { questions } = asked().words.find((j) => j.state.claim.startsWith('ಅವಳಣ್ಣ'));
+    expect(Object.values(questions).map((/** @type {any} */ q) => q.instructions.match(/word "([^"]+)"/)[1])).toEqual(['ಅವಳಣ್ಣ', 'ದೋಣಿ', 'ಕೊಡ್ತಾನೆ']);
+    expect(asked().own.map((j) => j.state.line)).not.toContain(translated);
+    expect(await shop.run('score life 1')).toMatchObject({ code: 0, said: expect.stringContaining('have been checked as they are now') });
   });
 
   test('flags a line under 0.8 as a whole or with a word under 0.3, keeps every score, and changes nothing', async () => {
@@ -150,7 +164,7 @@ describe('checking a script', () => {
     ]);
     const run = await shop.json(`${EPISODE}/scores/1.json`);
     expect(run.lines).toHaveLength(data.scenes.flatMap((/** @type {any} */ s) => s.lines).length);
-    expect(run.lines.find((/** @type {any} */ l) => l.kn === LAWYER)).toMatchObject({ type: 'book', fails: ['word'], scores: { whole: 0.97, words: [['ಅವಳು', 0.97], ['ವಕೀಲಿ', 0.29], ['ಓದೋಕೆ', 0.3], ['ಹೊರಡ್ತಾಳೆ', 0.97]] } });
+    expect(run.lines.find((/** @type {any} */ l) => l.kn === LAWYER)).toMatchObject({ type: 'book', fails: ['word'], scores: { whole: 0.97, words: [['ವಕೀಲಿ', 0.29], ['ಓದೋಕೆ', 0.3], ['ಹೊರಡ್ತಾಳೆ', 0.97]] } });
     expect(run.scenes).toHaveLength(16);
     expect(run.contrast).toBe(0.97);
   });

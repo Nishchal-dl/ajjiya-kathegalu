@@ -1,5 +1,7 @@
 // What only the pipeline asks Prism about a script. The questions about one line that live answers need
-// too are in `shared/checks.js`, with the pass marks. None of these has been tried on the real service.
+// too are in `shared/checks.js`, with the pass marks. On a few invented lines, the
+// real service told right from wrong with each, except that an opening with only a greeting in it passed
+// as a contrast (0.82).
 
 /** @typedef {import('../shared/sarvam.js').PrismQuestion} PrismQuestion */
 

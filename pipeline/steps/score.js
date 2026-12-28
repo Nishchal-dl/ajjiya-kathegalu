@@ -100,8 +100,10 @@ export default {
  * @param {(name: string, state: unknown, questions: Record<string, PrismQuestion>) => (found: Map<string, any>) => Record<string, number>} ask
  * @returns {(found: Map<string, any>) => Scores}
  */
-function askAbout({ line: { type, kn, sentences }, asked, scores }, cite, ask) {
+function askAbout({ line: { type, kn, sentences, job }, asked, scores }, cite, ask) {
   const { claim, before, narrator } = asked;
+  // She must say who translated the book, which is a fact. The real Prism gave such a line 0.13.
+  if (job === 'translated') return () => ({ whole: null, words: null, own: null, around: null });
   if (type !== 'book') {
     const own = ask('own', { line: kn }, { own: type === 'aside' ? onlyHerOwn : onlyImagined });
     return (found) => ({ whole: null, words: null, own: own(found).own, around: null });
@@ -118,8 +120,14 @@ function askAbout({ line: { type, kn, sentences }, asked, scores }, cite, ask) {
   });
 }
 
-/** Each word once, exactly as the line has it, so that it can be marked there. A single letter says nothing by itself. @param {string} claim */
-const wordsToAsk = (claim) => [...new Set(claim.match(/[\p{L}\p{M}\p{N}\u200B-\u200D]+/gu) ?? [])].filter((word) => [...word].length > 1);
+/** "She", "to him", "theirs" and so on, but not "her brother", which names somebody. */
+const PRONOUN = /^[ಅಇ]ವ[ಳನರ](್ನ|ನ್ನ?[ುೂೇ]?|[ುೂೇ]|ಿಗ(ೆ|ೇ|ೂ|ೋಸ್ಕರ|ಾಗಿ)|ಿಂದ[ುೂೇ]?|ಲ್ಲಿ|ದ[ುೂೇ])?$/u;
+/**
+ * Each word once, exactly as the line has it, so that it can be marked there. A single letter says nothing
+ * by itself. Neither does a pronoun: the page says "I" or a name where she says "she", so the real Prism
+ * gave ಅವಳಿಗೇ 0.08 in a true line. Whom it means is for the whole-line check. @param {string} claim
+ */
+const wordsToAsk = (claim) => [...new Set(claim.match(/[\p{L}\p{M}\p{N}\u200B-\u200D]+/gu) ?? [])].filter((word) => [...word].length > 1 && !PRONOUN.test(word));
 
 /** @param {number} n @param {string} what */
 const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
