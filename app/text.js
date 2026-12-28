@@ -21,8 +21,26 @@ export const text = {
   play: { kn: 'ಕಥೆ ಕೇಳು', en: 'Play the story' },
   pause: { kn: 'ನಿಲ್ಲಿಸು', en: 'Pause' },
   listenAgain: { kn: 'ಮತ್ತೆ ಕೇಳು', en: 'Listen again' },
+  previousLine: { kn: 'ಹಿಂದಿನ ಮಾತು', en: 'Previous line' },
+  nextLine: { kn: 'ಮುಂದಿನ ಮಾತು', en: 'Next line' },
+  replayFromHere: { kn: 'ಇಲ್ಲಿಂದ ಮತ್ತೆ ಕೇಳು', en: 'Listen again from here' },
+  backToAjji: { kn: 'ಅಜ್ಜಿ ಇರುವಲ್ಲಿಗೆ', en: 'To where Ajji is' },
+  captions: { kn: 'EN: ಇಂಗ್ಲಿಷ್ ಅನುವಾದ', en: 'English captions' },
+  ajji: { kn: 'ಅಜ್ಜಿ', en: 'Ajji' },
+  /** @param {number} number */
+  act: (number) => ({ kn: `ಭಾಗ ${kannadaNumber(number)} / ೪`, en: `Act ${number} of 4` }),
+  /** @param {number} minutes */
+  minutesLeft: (minutes) => ({ kn: `ಇನ್ನು ${kannadaNumber(minutes)} ನಿಮಿಷ`, en: `${minutes} min left` }),
   ajjisWords: { kn: 'ಅಜ್ಜಿಯ ಮಾತು', en: "Ajji's own words" },
   ajjiImagines: { kn: 'ಅಜ್ಜಿಯ ಕಲ್ಪನೆ', en: 'Ajji imagines this' },
+
+  /** @param {number[]} pages */
+  pages: (pages) => ({ kn: `ಪುಟ ${pages.map(kannadaNumber).join(', ')}`, en: `Page ${pages.join(', ')}` }),
+  /** @param {number[]} pages */
+  seeInBook: (pages) => ({ kn: `ಪುಸ್ತಕದಲ್ಲಿ ನೋಡು, ಪುಟ ${pages.map(kannadaNumber).join(', ')}`, en: `See it in the book, page ${pages.join(', ')}` }),
+  inTheBook: { kn: 'ಪುಸ್ತಕದಲ್ಲಿ ಹೀಗಿದೆ', en: 'In the book' },
+  editionNote: { kn: 'ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ವ್ಯತ್ಯಾಸ ಇದೆ', en: 'This edition differs here' },
+  close: { kn: 'ಮುಚ್ಚು', en: 'Close' },
 
   loading: { kn: 'ತಾಳು, ಬರ್ತಿದೆ…', en: 'Wait, it is coming…' },
   notFound: { kn: 'ಈ ಕಥೆ ಇಲ್ಲಿ ಇಲ್ಲ.', en: 'This story is not here.' },
