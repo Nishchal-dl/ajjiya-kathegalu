@@ -17,6 +17,7 @@ import { steps as allSteps } from './steps.js';
  * @property {(question: string) => Promise<string>} ask
  * @property {import('../shared/sarvam.js').Clock} clock
  * @property {Record<string, boolean | undefined>} flags
+ * @property {Record<string, string | undefined>} values
  * @property {AbortSignal} [stop] Ends a command that would otherwise run until it is stopped, such as the review page.
  * @property {number} [port] Where the review page is served.
  * @property {Pick<Parameters<typeof import('../shared/sarvam.js').createSarvam>[0], 'timeouts' | 'retryWaits'>} sarvam
@@ -42,7 +43,7 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
     }
     if (name === 'review') {
       if (rest.length) throw new Refusal('Usage: node pipeline review');
-      await openReview({ ...given, clock, sarvam, flags: {} });
+      await openReview({ ...given, clock, sarvam, flags: {}, values: {} });
       return 0;
     }
     const step = steps.find((s) => s.name === name);
@@ -51,7 +52,7 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
       return name === undefined || name === 'help' || name === '--help' ? 0 : 1;
     }
 
-    const { values, positionals } = parse(step, rest);
+    const { flags, values, positionals } = parse(step, rest);
     const [bookName, number, ...extra] = positionals;
     const episode = step.forEpisode ? Number(number) : null;
     if (!bookName || extra.length || (episode === null ? number !== undefined : !Number.isInteger(episode) || episode < 1)) {
@@ -62,7 +63,7 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
     }
     const book = await openBook(root, bookName);
     await refuseUnlessReady(book, step, steps, episode);
-    await step.run({ ...given, clock, sarvam, flags: values }, book, episode);
+    await step.run({ ...given, clock, sarvam, flags, values }, book, episode);
     return 0;
   } catch (error) {
     if (error instanceof SarvamError) print(`STOPPED: ${explain(error)}`);
@@ -75,8 +76,15 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
 /** @param {import('./steps.js').Step} step @param {string[]} args */
 function parse(step, args) {
   try {
-    const options = Object.fromEntries(Object.keys(step.options).map((name) => [name, { type: /** @type {const} */ ('boolean') }]));
-    return parseArgs({ args, options, allowPositionals: true });
+    /** @param {'boolean' | 'string'} type @param {Record<string, string>} [named] */
+    const typed = (type, named = {}) => Object.keys(named).map((name) => [name, { type }]);
+    const { values, positionals } = parseArgs({ args, options: Object.fromEntries([...typed('boolean', step.options), ...typed('string', step.values)]), allowPositionals: true });
+    const given = Object.entries(values);
+    return {
+      flags: /** @type {Record<string, boolean>} */ (Object.fromEntries(given.filter(([, value]) => typeof value === 'boolean'))),
+      values: /** @type {Record<string, string>} */ (Object.fromEntries(given.filter(([, value]) => typeof value === 'string'))),
+      positionals,
+    };
   } catch (error) {
     throw new Refusal(`${/** @type {Error} */ (error).message}\nUsage: ${usageOf(step)}`);
   }
@@ -84,12 +92,12 @@ function parse(step, args) {
 
 /** @param {import('./steps.js').Step} step */
 const usageOf = (step) =>
-  ['node pipeline', step.name, '<book>', step.forEpisode && '<episode>', ...Object.keys(step.options).map((name) => `[--${name}]`)].filter(Boolean).join(' ');
+  ['node pipeline', step.name, '<book>', step.forEpisode && '<episode>', ...Object.keys(step.values ?? {}).map((name) => `[--${name} …]`), ...Object.keys(step.options).map((name) => `[--${name}]`)].filter(Boolean).join(' ');
 
 /** @param {import('./steps.js').Step[]} steps */
 const usage = (steps) =>
   [
-    ...steps.flatMap((step) => [usageOf(step), `    ${step.summary}`, ...Object.entries(step.options).map(([name, does]) => `    --${name}: ${does}`)]),
+    ...steps.flatMap((step) => [usageOf(step), `    ${step.summary}`, ...Object.entries({ ...step.values, ...step.options }).map(([name, does]) => `    --${name}: ${does}`)]),
     'node pipeline review',
     '    Open the review page for every book',
     'node pipeline status [book]',

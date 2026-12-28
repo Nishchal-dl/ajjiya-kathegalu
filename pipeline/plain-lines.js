@@ -2,6 +2,7 @@
 // The model invents source IDs and adds stray words, so every line is read by the caller's own checks.
 // A line that fails is dropped and counted; a reply with too many of them is asked for again.
 import { fingerprint, Refusal } from './files.js';
+import { otherLetters } from '../shared/kannada.js';
 import { SarvamError, usageOf } from '../shared/sarvam.js';
 
 /** What is wrong with one line. The model is told, if it is asked again. */
@@ -156,8 +157,8 @@ export function inEnglish(field, what) {
 /** @param {string} field @param {string} what */
 export function inKannada(field, what) {
   if (!/\p{Script=Kannada}/u.test(field)) throw new BadLine(`${what} must be in Kannada`);
-  const other = /(?=\p{L})[^\p{Script=Kannada}]\S*/u.exec(field);
-  if (other) throw new BadLine(`"${other[0]}" is not in Kannada letters`);
+  const other = otherLetters(field);
+  if (other) throw new BadLine(`"${other}" is not in Kannada letters`);
   return field;
 }
 

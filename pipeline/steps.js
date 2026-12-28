@@ -3,9 +3,11 @@
 import checkPages from './steps/check-pages.js';
 import choose from './steps/choose.js';
 import confirmRights from './steps/confirm-rights.js';
+import { loadDraft, prepareDraft } from './steps/draft.js';
 import map from './steps/map.js';
 import plan from './steps/plan.js';
 import read from './steps/read.js';
+import script from './steps/script.js';
 import { loadSpoken, prepareSpoken } from './steps/spoken.js';
 import translate from './steps/translate.js';
 
@@ -24,9 +26,10 @@ import translate from './steps/translate.js';
  * @property {string[]} needs Steps that must be done first, for the same episode if they have one.
  * @property {boolean} [forEpisode] The command also takes an episode number.
  * @property {Record<string, string>} options Its flags, each with what it does.
+ * @property {Record<string, string>} [values] Its options that take a value, such as `--only 2.3`, each with what it does.
  * @property {(context: import('./run.js').Context, book: import('./books.js').Book, episode: number | null) => Promise<void> | void} run
  * @property {(book: import('./books.js').Book) => Promise<Status | Status[]> | Status | Status[]} status One for the book, or one for each episode.
  */
 
 /** @type {Step[]} */
-export const steps = [read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken];
+export const steps = [read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken, prepareDraft, loadDraft, script];

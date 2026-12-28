@@ -24,19 +24,33 @@ function answers(says) {
 /** What the model was asked, for one kind of line. @param {string} form */
 const prompts = (form) => shop.sarvam.requests('chat').map((r) => r.json.messages[1].content).filter((p) => p.includes(form));
 
+/** @param {string} text */
+const usualText = (text) => text;
+
 /**
  * A book of 45 pages, one event on each, whose approved list has these moments.
  * @param {{ says?: Partial<typeof usualReplies>, moments?: string[], text?: (text: string) => string, settings?: object }} [given]
  */
-async function approvedList({ says, moments = ['26.4'], text: edit = (t) => t, settings: more } = {}) {
-  const { settings, text } = longLife(45);
-  await shop.put('books/life/settings.json', { ...settings, ...more });
-  await shop.put('work/life/source/life.txt', edit(text));
-  await shop.run('read life');
-  await shop.run('check-pages life', { answers: ['yes'] });
+async function approvedList({ says, moments = ['26.4'], text: edit = usualText, settings: more } = {}) {
+  const make = async () => {
+    const { settings, text } = longLife(45);
+    await shop.put('books/life/settings.json', { ...settings, ...more });
+    await shop.put('work/life/source/life.txt', edit(text));
+    await shop.run('read life');
+    await shop.run('check-pages life', { answers: ['yes'] });
+    answers(says);
+    await shop.run('map life --yes');
+    await choose(await reviewPage(shop, 'choose life', 'choose/life'), moments);
+  };
+  // What the model says about scenes comes later, so the list is the same for all of these.
+  const isUsual = edit === usualText && !more && !says?.part && !says?.moments && !says?.order;
+  await (isUsual ? shop.startFrom(`approved ${moments}`, make) : make());
   answers(says);
-  await shop.run('map life --yes');
-  const page = await reviewPage(shop, 'choose life', 'choose/life');
+  return reviewPage(shop, 'choose life', 'choose/life');
+}
+
+/** Chooses these moments, and approves the list. @param {ReviewPage} page @param {string[]} moments */
+async function choose(page, moments) {
   for (const sentence of moments) await page.save('moment', { sentence, episode: null });
   for (const { episode } of (await page.look()).data.choices.episodes) {
     await page.save('core', { episode, core });
@@ -44,7 +58,6 @@ async function approvedList({ says, moments = ['26.4'], text: edit = (t) => t, s
   }
   await page.save('hook', { hook: words });
   await approve(page, 'episode-list');
-  return page;
 }
 
 /** @param {ReviewPage} page @param {string} what */
@@ -498,13 +511,13 @@ describe('preparing the source sentences', () => {
         steps: [...steps, { name: 'cite', summary: '', needs: ['plan'], forEpisode: true, options: {}, status: () => ({ state: 'to do' }), run: async ({ print }, book) => {
           const { cite, isOnItsPage } = await passagesOf(book);
           const passage = cite(what);
-          print(JSON.stringify([passage, isOnItsPage(passage), isOnItsPage({ ...passage, kn: spoken })]));
+          print(JSON.stringify([passage, isOnItsPage(passage), isOnItsPage({ ...passage, kn: spoken }), isOnItsPage({ ...passage, page: 19, scan: 9 })]));
         } }],
       });
-    const [passage, isReal, isSpokenReal] = JSON.parse((await cite('8.2')).said);
+    const [passage, isReal, isSpokenReal, isOnAnother] = JSON.parse((await cite('8.2')).said);
     const [record] = (await shop.pages(`${HOME}/pages`)).filter((r) => r.scan === 8);
     expect(passage).toEqual({ page: 18, scan: 8, kn: record.paragraphs[0].sentences[1].kn, en: 'This is what sentence 8.2 says', editionNote: null });
-    expect([isReal, isSpokenReal]).toEqual([true, false]);
+    expect([isReal, isSpokenReal, isOnAnother]).toEqual([true, false, false]);
     // Words are no way to ask for one, and the file has nothing in the shape of one.
     expect(await cite(spoken)).toMatchObject({ code: 1, said: expect.stringContaining('The book has no sentence') });
     for (const entry of Object.values(await shop.json(SPOKEN))) expect(Object.keys(entry).sort()).toEqual(['from', 'spoken']);
