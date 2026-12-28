@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { currentLine, openEpisode, progress, shownLines, step } from '../../app/playback.js';
+import { currentLine, openEnded, openEpisode, placeOf, progress, reachedPlace, shownLines, step } from '../../app/playback.js';
 
 /**
  * Two lines in the opening, one in each act, a closing question and a teaser of two lines. The lines
@@ -372,5 +372,91 @@ describe('how far she has got', () => {
     const over = /** @type {const} */ ([play, mainOver, waitOver, clock(1.5, 'ending'), endingOver]);
     expect(progress(after(...over).state)).toEqual({ act: null, acts: [1, 1, 1, 1], secondsLeft: 0 });
     expect(progress(after(...over, replay(2)).state)).toEqual({ act: 0, acts: [0, 0, 0, 0], secondsLeft: 15 });
+  });
+});
+
+describe('the saved place', () => {
+  /** @param {string} a @param {string | null} [line] */
+  const inScene = (a, line = a) => ({ act: `act-${a}`, scene: `scene-${a}`, line });
+  /** What is saved while these events happen, in order. @param {...import('../../app/playback.js').PlaybackEvent} events */
+  const saves = (...events) => {
+    let state = openEpisode(episode);
+    return events.flatMap((event) => {
+      const before = state;
+      ({ state } = step(state, event));
+      return reachedPlace(before, state) ? [placeOf(state)] : [];
+    });
+  };
+  const beginning = { act: null, scene: null, line: 'o1', finished: false };
+
+  test('is not saved before she starts, and is from then on', () => {
+    expect(saves({ type: 'openPassage', place: 0 }, { type: 'closePassage' }, { type: 'nextLine' }, clock(3))).toEqual([]);
+    expect(saves(play)).toEqual([beginning]);
+  });
+
+  test('is saved at each new scene and not at the lines between', () => {
+    expect(saves(play, clock(2), clock(4), clock(4.5), clock(5), clock(6), clock(8))).toEqual([
+      beginning,
+      { ...inScene('a1'), finished: false },
+      { ...inScene('a2'), finished: false },
+      { ...inScene('a3'), finished: false },
+    ]);
+  });
+
+  test('is saved on a pause, also for reading a passage', () => {
+    expect(saves(play, clock(2), pause)).toEqual([beginning, { ...beginning, line: 'o2' }]);
+    expect(saves(play, clock(2), { type: 'openPassage', place: 1 })).toHaveLength(2);
+  });
+
+  test('going back saves the earlier scene but keeps the furthest line', () => {
+    expect(saves(play, clock(8), { type: 'replay', place: 2 }).at(-1)).toEqual({ ...inScene('a1', 'a3'), finished: false });
+  });
+
+  test('stays in the last scene through the closing question and the teaser', () => {
+    expect(saves(play, clock(10), clock(12), pause).at(-1)).toEqual({ ...inScene('a4', 'c1'), finished: false });
+    expect(saves(play, clock(12), mainOver, carryOn, pause).at(-1)).toEqual({ ...inScene('a4', 't1'), finished: false });
+  });
+
+  test('the end saves that it is finished and starts from the beginning next time; listening again is saved too', () => {
+    const toTheEnd = /** @type {const} */ ([play, clock(12), mainOver, carryOn, endingOver]);
+    expect(saves(...toTheEnd).at(-1)).toEqual({ act: null, scene: null, line: 't2', finished: true });
+    expect(saves(...toTheEnd, play).at(-1)).toEqual({ act: null, scene: null, line: 't2', finished: false });
+  });
+});
+
+describe('returning', () => {
+  /** @param {Parameters<typeof openEpisode>[1]} saved */
+  const opened = (saved) => {
+    const state = openEpisode(episode, saved);
+    return { mode: state.mode, line: currentLine(state).id, furthest: state.cues[state.heard].line.id };
+  };
+
+  test('starts at the beginning of the saved scene, waiting for play', () => {
+    const saved = { act: 'act-a3', scene: 'scene-a3', line: 'a4' };
+    expect(opened(saved)).toEqual({ mode: 'ready', line: 'a3', furthest: 'a4' });
+    expect(step(openEpisode(episode, saved), play).actions).toEqual([{ type: 'playFrom', audio: 'main', at: 8 }]);
+  });
+
+  test('lines heard before can be shown and replayed, and nothing after them', () => {
+    const state = openEpisode(episode, { act: 'act-a1', scene: 'scene-a1', line: 'a1' });
+    expect(shownLines(state).map((l) => l.line.id)).toEqual(['o1', 'o2', 'a1']);
+    expect(currentLine(step(state, { type: 'replay', place: 0 }).state).id).toBe('o1');
+    expect(step(state, { type: 'replay', place: 4 }).state).toBe(state);
+  });
+
+  test('restarts the act if the scene is gone, and the episode if the act is gone too', () => {
+    expect(opened({ act: 'act-a3', scene: 'gone', line: 'a3' })).toMatchObject({ line: 'a3' });
+    expect(opened({ act: 'gone', scene: 'gone', line: 'a3' })).toEqual({ mode: 'ready', line: 'o1', furthest: 'a3' });
+  });
+
+  test('a furthest line that is gone leaves the start of the scene as the furthest', () => {
+    expect(opened({ act: 'act-a2', scene: 'scene-a2', line: 'gone' })).toMatchObject({ line: 'a2', furthest: 'a2' });
+  });
+
+  test('to the last screen finds everything heard, and can start again', () => {
+    const state = openEnded(episode);
+    expect(state.mode).toBe('ended');
+    expect(shownLines(state)).toHaveLength(state.cues.length);
+    expect(currentLine(step(state, play).state).id).toBe('o1');
   });
 });

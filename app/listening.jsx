@@ -9,20 +9,24 @@ import { loadEpisode, useLoaded } from './load.js';
 import { createLockScreen } from './lock-screen.js';
 import { ConnectionDropped, KasutiBorder, Waiting } from './parts.jsx';
 import { PassageSheet } from './passage.jsx';
-import { canGoForward, currentLine, openEpisode, progress, shownLines, step } from './playback.js';
+import { canGoForward, currentLine, openEnded, openEpisode, placeOf, progress, reachedPlace, shownLines, step } from './playback.js';
 import { createPlayer } from './player.js';
+import { loadMe, placeIn, savePlace } from './remember.js';
 import { Link } from './router.jsx';
 import { text } from './text.js';
 
 /** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
-/** @typedef {{ book: import('../shared/published.js').BookForApp, episode: EpisodeFile }} Story */
+/** @typedef {{ book: import('../shared/published.js').BookForApp, episode: EpisodeFile, saved?: import('./playback.js').Place }} Story `saved` is where they were last time. */
 /** @typedef {import('./playback.js').State} State */
 /** @typedef {import('./playback.js').PlaybackEvent} PlaybackEvent */
 
 /** @param {{ book: string, episode: number }} props */
 export function Listening({ book, episode }) {
   const address = `${book}/${episode}`;
-  const loaded = useLoaded(() => loadEpisode(book, episode), address);
+  const loaded = useLoaded(async () => {
+    const [story, me] = await Promise.all([loadEpisode(book, episode), loadMe()]);
+    return story && { ...story, saved: placeIn(me, book, episode) };
+  }, address);
   if (loaded.status !== 'ready') return <Waiting status={loaded.status} />;
   return <Episode key={address} story={loaded.value} />;
 }
@@ -151,14 +155,22 @@ function Controls({ state, send }) {
 
 /** Joins the playback module to the player, the lock screen and the screen. @param {Story} story */
 function usePlayback(story) {
-  const [state, setState] = useState(() => openEpisode(story.episode));
+  const { book, episode, saved } = story;
+  // Coming back from the reading pages, or from the next episode, leads to the last screen again.
+  const [state, setState] = useState(() => (history.state?.ended ? openEnded(episode) : openEpisode(episode, saved)));
   const [trouble, setTrouble] = useState(false);
   const latest = useRef(state);
+  /** Whether she was started on this screen. Only looking at it moves no saved place. */
+  const started = useRef(false);
   const player = useRef(/** @type {ReturnType<typeof createPlayer> | null} */ (null));
   const lockScreen = useRef(/** @type {ReturnType<typeof createLockScreen> | null} */ (null));
 
   const send = useCallback((/** @type {PlaybackEvent} */ event) => {
     const next = step(latest.current, event);
+    if (reachedPlace(latest.current, next.state)) {
+      started.current = true;
+      savePlace(book.book, episode.episode, placeOf(next.state));
+    }
     // Not left to the next drawing of the screen, which may not come while the phone is locked.
     if (next.state !== latest.current) lockScreen.current?.show(next.state);
     latest.current = next.state;
@@ -167,7 +179,7 @@ function usePlayback(story) {
   }, []);
 
   useEffect(() => {
-    const created = createPlayer(story.episode.audio, { send, onTrouble: () => setTrouble(true) });
+    const created = createPlayer(episode.audio, { send, onTrouble: () => setTrouble(true) });
     const lock = createLockScreen(story, send);
     player.current = created;
     lockScreen.current = lock;
@@ -176,6 +188,23 @@ function usePlayback(story) {
       lock.close();
     };
   }, []);
+
+  // Some phones report only one of the two when the page is closed.
+  useEffect(() => {
+    const leaving = () => {
+      if (started.current) savePlace(book.book, episode.episode, placeOf(latest.current), { leaving: true });
+    };
+    const hidden = () => document.hidden && leaving();
+    document.addEventListener('visibilitychange', hidden);
+    addEventListener('pagehide', leaving);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      removeEventListener('pagehide', leaving);
+    };
+  }, []);
+
+  const ended = state.mode === 'ended';
+  useEffect(() => history.replaceState({ ...history.state, ended }, ''), [ended]);
 
   return { state, send, trouble };
 }

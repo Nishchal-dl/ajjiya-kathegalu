@@ -5,6 +5,7 @@ import { joinClips } from '../../pipeline/audio.js';
 import { FORMAT, liveKeys, published } from '../../shared/published.js';
 import galigudda from './galigudda.js';
 import holeyaDari from './holeya-dari.js';
+import { photoOf } from './photo.js';
 
 /** @typedef {import('./parts.js').InventedBook} InventedBook */
 /** @typedef {import('./parts.js').InventedEpisode} InventedEpisode */
@@ -24,7 +25,7 @@ export async function publishedFiles(books = inventedBooks) {
   /** @type {PublishedFile[]} */
   const live = [];
 
-  for (const { scanOffset, episodes, ...details } of books) {
+  for (const { scanOffset, photos, episodes, ...details } of books) {
     const links = [];
     for (const episode of episodes) {
       const folder = `${details.book}/${episode.episode}`;
@@ -39,7 +40,15 @@ export async function publishedFiles(books = inventedBooks) {
         main: await record('main', [episode.opening, ...episode.acts.flatMap((a) => a.scenes.map((s) => s.lines)), episode.closing]),
         ending: await record('ending', [episode.ending.lines]),
       };
-      const episodeJson = JSON.stringify(published('episode', episodeFile(details.book, scanOffset, episode, audio)));
+      /** @type {Map<number, string>} */
+      const photoFiles = new Map();
+      for (const { page } of photos ? episode.readingPages : []) {
+        const photo = photoOf(page);
+        const file = await named(`public/${folder}/page-${page}`, 'jpg', photo);
+        files.push({ key: file, body: photo, contentType: 'image/jpeg' });
+        photoFiles.set(page, file);
+      }
+      const episodeJson = JSON.stringify(published('episode', episodeFile(details.book, scanOffset, episode, audio, photoFiles)));
       const answerJson = JSON.stringify(published('answer', answerFile(details.book, scanOffset, episode)));
       const file = await named(`public/${folder}/episode`, 'json', episodeJson);
       const answers = await named(`private/${folder}/answers`, 'json', answerJson);
@@ -52,8 +61,8 @@ export async function publishedFiles(books = inventedBooks) {
   return [...files, ...live];
 }
 
-/** @param {string} book @param {number} scanOffset @param {InventedEpisode} invented @param {object} audio */
-function episodeFile(book, scanOffset, invented, audio) {
+/** @param {string} book @param {number} scanOffset @param {InventedEpisode} invented @param {object} audio @param {Map<number, string>} photoFiles By page. */
+function episodeFile(book, scanOffset, invented, audio, photoFiles) {
   const { episode, title, contentNote, acts, ending } = invented;
   const allLines = [...invented.opening, ...acts.flatMap((a) => a.scenes.flatMap((s) => s.lines)), ...invented.closing];
   const cited = new Set(allLines.flatMap((l) => l.cites ?? []));
@@ -80,7 +89,7 @@ function episodeFile(book, scanOffset, invented, audio) {
     readingPages: invented.readingPages.map(({ page, paragraphs }) => ({
       page,
       scan: page + scanOffset,
-      photo: null,
+      photo: photoFiles.get(page) ?? null,
       paragraphs: paragraphs.map((numbers) =>
         numbers.map((number) => {
           const { kn, en } = sentence(invented, number);

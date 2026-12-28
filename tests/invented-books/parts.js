@@ -23,7 +23,7 @@
  */
 /**
  * @typedef {Omit<import('../../shared/published.js').BookFile, 'format' | 'episodes'>
- *   & { scanOffset: number, episodes: InventedEpisode[] }} InventedBook
+ *   & { scanOffset: number, photos: boolean, episodes: InventedEpisode[] }} InventedBook
  */
 
 /** @param {string} id @param {string} kn @param {string} en @param {InventedLine['question']} [question] @returns {InventedLine} */

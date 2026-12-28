@@ -20,7 +20,23 @@ export function usePath() {
 
 /** @param {string} path */
 export function go(path) {
-  history.pushState(null, '', path);
+  history.pushState({ cameFromApp: true }, '', path);
+  moved();
+}
+
+/** Goes to another screen that takes this one's place, also for the back button. @param {string} path */
+export function replace(path) {
+  history.replaceState(history.state, '', path);
+  moved();
+}
+
+/** Closes a screen: back to the one before it, or to `otherwise` if they came straight to this address. @param {string} otherwise */
+export function leave(otherwise) {
+  if (history.state?.cameFromApp) history.back();
+  else go(otherwise);
+}
+
+function moved() {
   dispatchEvent(new Event(MOVED));
   scrollTo(0, 0);
 }

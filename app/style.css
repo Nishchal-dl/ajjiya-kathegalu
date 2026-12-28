@@ -614,3 +614,100 @@ button.kannada {
   flex-direction: column;
   gap: 8px;
 }
+
+/* Private link */
+.shelf > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -12px;
+}
+
+.only-heard {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The pages of an episode already heard, below its name. */
+.book li .quiet {
+  display: inline-flex;
+  margin: -8px 0 12px;
+  padding: 0;
+  font-size: 17px;
+}
+
+/* Reading pages: the book's words on plain cotton, with nothing of Ajji's. */
+.reading {
+  padding-top: env(safe-area-inset-top);
+}
+
+.reading .kasuti {
+  width: calc(100% + 48px);
+  margin: 8px -24px 0;
+}
+
+.reading-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  margin: 0 -16px;
+  background: var(--cotton);
+}
+
+.reading-top h1 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 19px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading > .content-note {
+  margin: 8px 0 24px;
+}
+
+.reading-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 0 28px;
+  border-top: 1.5px solid var(--rule);
+}
+
+.whose {
+  color: var(--maroon);
+  font-size: 18px;
+}
+
+.reading-page header .small {
+  margin-top: 4px;
+}
+
+.reading-page .book-words {
+  line-height: 1.8;
+}
+
+.in-english {
+  font-size: 20px;
+}
+
+.used {
+  text-decoration: underline;
+  text-decoration-color: #b98a90;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+
+.reading-page img {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  border: 1px solid var(--rule);
+}

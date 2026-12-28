@@ -1,27 +1,37 @@
 import { ContentNote } from './content-note.jsx';
+import { CopyLink } from './copy-link.jsx';
 import { loadShelf, useLoaded } from './load.js';
 import { Both, Waiting } from './parts.jsx';
+import { isFinished, loadMe } from './remember.js';
 import { Link } from './router.jsx';
 import { text } from './text.js';
 
 /** @typedef {import('../shared/published.js').BookForApp} BookForApp */
+/** @typedef {import('./remember.js').Me} Me */
 
 export function Shelf() {
-  const shelf = useLoaded(loadShelf, '');
+  const shelf = useLoaded(async () => {
+    const [books, me] = await Promise.all([loadShelf(), loadMe()]);
+    return books && { books, me };
+  }, '');
   if (shelf.status !== 'ready') return <Waiting status={shelf.status} />;
+  const { books, me } = shelf.value;
   return (
     <main class="shelf">
-      <h1>{text.appName.kn}</h1>
+      <header>
+        <h1>{text.appName.kn}</h1>
+        {me.link && <CopyLink link={me.link} />}
+      </header>
       <Both words={text.aboutAjji} />
-      {shelf.value.map((book) => (
-        <Book key={book.book} book={book} />
+      {books.map((book) => (
+        <Book key={book.book} book={book} me={me} />
       ))}
     </main>
   );
 }
 
-/** @param {{ book: BookForApp }} props */
-function Book({ book }) {
+/** @param {{ book: BookForApp, me: Me }} props */
+function Book({ book, me }) {
   const { translation, shortened } = book.edition;
   return (
     <article class="book" aria-labelledby={`woman-${book.book}`}>
@@ -40,6 +50,11 @@ function Book({ book }) {
                 {title.en}
               </span>
             </Link>
+            {isFinished(me, book.book, episode) && (
+              <Link to={`/${book.book}/${episode}/pages`} class="quiet">
+                {text.readPages.kn}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

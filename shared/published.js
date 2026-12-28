@@ -37,6 +37,7 @@ export const bookName = v.pipe(
 );
 const counting = v.pipe(v.number(), v.integer(), v.minValue(1));
 const seconds = v.pipe(v.number(), v.minValue(0));
+export { id as permanentId, counting as episodeNumber };
 /** @param {'public' | 'private'} area @param {string} extension */
 const key = (area, extension) =>
   v.pipe(
@@ -305,6 +306,9 @@ export function published(kind, file) {
 export function mainLines(episode) {
   return [...episode.opening, ...episode.acts.flatMap((a) => a.scenes.flatMap((s) => s.lines)), ...episode.closing];
 }
+
+/** Every line of the episode, across both recordings. @param {EpisodeFile} episode */
+export const spokenLines = (episode) => [...mainLines(episode), ...episode.ending.lines];
 
 /** R2 keys in `live/`, the only files that are ever replaced. */
 export const liveKeys = {

@@ -15,6 +15,7 @@ export default {
   },
   contentNote: null,
   scanOffset: 6,
+  photos: true,
   episodes: [
     {
       episode: 1,
