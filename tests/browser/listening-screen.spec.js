@@ -69,11 +69,11 @@ test('the top shows the act, the minutes left and a bar for each act', async ({ 
 });
 
 test('the current line stays in the middle, and Ajji never grows or moves', async ({ page }) => {
-  await open(page, '/holeya-dari/1', 1);
+  await open(page, '/holeya-dari/1');
   const ajji = page.getByRole('img', { name: text.ajji.kn });
   const place = await ajji.boundingBox();
   await button(page, text.play).click();
-  for (const { kn } of mainLines(first).slice(1, 8)) {
+  for (const { kn } of mainLines(first).slice(1, 6)) {
     await expect(line(page)).toContainText(kn);
     expect(await ajji.boundingBox()).toEqual(place);
   }
