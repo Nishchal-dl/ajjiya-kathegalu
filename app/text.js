@@ -67,6 +67,7 @@ export const text = {
   seeInBook: (pages) => ({ kn: `ಪುಸ್ತಕದಲ್ಲಿ ನೋಡು, ಪುಟ ${pages.map(kannadaNumber).join(', ')}`, en: `See it in the book, page ${pages.join(', ')}` }),
   inTheBook: { kn: 'ಪುಸ್ತಕದಲ್ಲಿ ಹೀಗಿದೆ', en: 'In the book' },
   editionNote: { kn: 'ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ವ್ಯತ್ಯಾಸ ಇದೆ', en: 'This edition differs here' },
+  translationUnchecked: { kn: 'ಈ ಇಂಗ್ಲಿಷ್ ಅನುವಾದ ಯಂತ್ರ ಮಾಡಿದ್ದು, ಯಾರೂ ಪರಿಶೀಲಿಸಿಲ್ಲ.', en: 'Translated by machine. Nobody has checked this translation.' },
   close: { kn: 'ಮುಚ್ಚು', en: 'Close' },
 
   copyLink: { kn: 'ನಿನ್ನ ಖಾಸಗಿ ಲಿಂಕ್ ನಕಲು ಮಾಡು', en: 'Copy your private link' },

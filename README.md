@@ -19,7 +19,7 @@ npm run test:playback             # or one of: typecheck, test:worker, test:pipe
 | Folder | Holds |
 | --- | --- |
 | `app/` | Screens and playback. All Kannada interface text is in `app/text.js` |
-| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, and the database tables in `worker/migrations/` |
+| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, how answers are written and checked in `worker/answers.js`, and the database tables in `worker/migrations/` |
 | `pipeline/` | Making episodes. Its steps are listed in `pipeline/steps.js`, and the review page's screens in `pipeline/review/screens.js` |
 | `shared/` | The published file formats and their one check, the Sarvam client, and Sarvam's prices and limits |
 | `tests/invented-books/` | Made-up books for local use and tests |
@@ -62,7 +62,7 @@ node pipeline review                  # the same page, for every book
   - **Refused when loading, and stops approval:** letters of another script, a citation the plan doesn't have, a missing or misplaced question, moment or spoken note, a second dramatised line in an act, one in a scene with adult content, and asides over 22% of the scenes.
   - **Loaded, but waits until you reword or accept it:** four or more of the book's words in a row outside an introduced quote, gendered address, ಮಗು straight after a name, and Ajji mentioning her father.
   - **Only pointed out:** bookish words, asides in scenes with adult content, and Ajji's questions in a marked episode.
-- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it.
+- **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it. It is built into the Worker, so the live answers use a new word only after the next deploy.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 
 - A paid step shows its estimate and waits for `yes`, or takes `--yes`. It stops before ₹60 for an episode or ₹700 in all. Every paid request is in `books/spending.jsonl`.
