@@ -1,25 +1,35 @@
 // The live requests. Every other address gets the app's one page: see `assets` in wrangler.jsonc.
 import { liveKeys } from '../shared/published.js';
 import { me, openPrivateLink, savePlace } from './listeners.js';
+import { askQuestion } from './questions.js';
 
 /** @typedef {import('../shared/published.js').BookFile} BookFile */
 /** @typedef {import('../shared/published.js').BookForApp} BookForApp */
 /** @typedef {import('../shared/published.js').BookList} BookList */
+/** @typedef {import('@cloudflare/workers-types').ExecutionContext} ExecutionContext */
+
+/** Browsers always say which site a changing request comes from, and only the app's own may make one. @type {Record<string, (request: Request, env: WorkerEnv, context: ExecutionContext) => Promise<Response>>} */
+const changing = {
+  'PUT /api/progress': savePlace,
+  'POST /api/question': askQuestion,
+};
 
 export default {
-  /** @param {Request} request @param {WorkerEnv} env @returns {Promise<Response>} */
-  async fetch(request, env) {
+  /** @param {Request} request @param {WorkerEnv} env @param {ExecutionContext} context @returns {Promise<Response>} */
+  async fetch(request, env, context) {
     const { pathname, origin } = new URL(request.url);
     const [, area, ...rest] = pathname.split('/');
-    if (request.method === 'PUT' && pathname === '/api/progress') {
-      // Browsers always say which site a changing request comes from.
-      return request.headers.get('Origin') === origin ? savePlace(request, env) : problem(403);
-    }
+    const change = changing[`${request.method} ${pathname}`];
+    if (change) return request.headers.get('Origin') === origin ? change(request, env, context) : problem(403);
     if (request.method !== 'GET' && request.method !== 'HEAD') return problem(405);
 
     if (area === 'files') return publicFile(request, env, rest.join('/'));
     if (area === 'l') return openPrivateLink(request, env, rest.join('/'));
     if (pathname === '/api/me') return me(request, env);
+    if (pathname === '/api/recordings') {
+      const list = await env.FILES.get(liveKeys.recordings);
+      return list ? fresh(await list.json()) : problem(404);
+    }
     if (area === 'api' && rest[0] === 'books') {
       if (rest.length === 1) return fresh({ books: await shelf(env) });
       if (rest.length === 2) {

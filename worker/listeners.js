@@ -3,10 +3,9 @@
 //
 // The code must not be logged, put in an error message or sent to another site.
 import * as v from 'valibot';
-import { bookName, episodeNumber, liveKeys, permanentId, spokenLines } from '../shared/published.js';
+import { bookName, episodeNumber, permanentId, spokenLines } from '../shared/published.js';
+import { findEpisode } from './episodes.js';
 
-/** @typedef {import('../shared/published.js').BookFile} BookFile */
-/** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
 /** @typedef {v.InferOutput<typeof SavedPlace>} SavedPlace */
 /**
  * What the app is told about its listener. `link` is null for someone not remembered yet.
@@ -133,11 +132,6 @@ async function bodyOf(request, shape) {
 
 /** The IDs of an episode's lines in one string, in order. Null when there is no such episode. @param {WorkerEnv} env @param {string} book @param {number} number */
 async function lineOrder(env, book, number) {
-  const bookFile = await env.FILES.get(liveKeys.book(book));
-  const link = /** @type {BookFile | undefined} */ (await bookFile?.json())?.episodes.find((e) => e.episode === number);
-  const file = link && (await env.FILES.get(link.file));
-  if (!file) return null;
-  return spokenLines(/** @type {EpisodeFile} */ (await file.json()))
-    .map((line) => line.id)
-    .join(' ');
+  const found = await findEpisode(env, book, number);
+  return found && spokenLines(found.episode).map((line) => line.id).join(' ');
 }
