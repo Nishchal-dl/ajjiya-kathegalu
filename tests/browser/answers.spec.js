@@ -33,7 +33,7 @@ async function send(page) {
 test('a written answer has captions and opens the pages behind it', async ({ page }) => {
   const kn = ['ಅವಳು ರೂತಳ ಪುಸ್ತಕಾನೇ ಓದಿದ್ಲು ಮಗು.', 'ಆಮೇಲೆ ಕಿಟಕಿ ಎಲ್ಲಾ ತೆಗ್ದಿಟ್ಲು.'];
   // Only for this book, because other tests share the stand-in.
-  await standIn.reply('chat', { value: `book | 7 | ${kn[0]}\nbook | 7,8 | ${kn[1]}` }, { when: episode.sentences[0].spoken, always: true });
+  await standIn.reply('chat', { value: `book | 7 | ${kn[0]}\nbook | 7,8 | ${kn[1]}` }, { when: episode.sentences[2].spoken, always: true });
   await standIn.reply('chat', { value: "1 | She read from Ruth's own book, child.\n2 | Then she left all the windows open." }, { when: `1 | ${kn[0]}`, always: true });
   // The last scene is over with this line, so everything it was made from is told.
   await askAt(page, mainLines(episode).length - 2);
