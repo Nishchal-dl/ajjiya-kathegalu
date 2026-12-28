@@ -60,6 +60,18 @@ _Avoid_: Excerpt, extract, chapter
 The English version of one spoken sentence of Ajji's, written from the approved Kannada.
 _Avoid_: Subtitle, translation
 
+**Content note**:
+The short written line that names the adult subject in an episode, shown before it is played.
+_Avoid_: Trigger warning, age rating, adult mark
+
+**Edition note**:
+A short written remark, shown with a **Passage**, that the Kannada edition is known to differ from the original there.
+_Avoid_: Correction, erratum, footnote
+
+**Fit check**:
+The test of whether a book has enough **Moments**, each with enough **Scenes** around it, to be told in episodes.
+_Avoid_: Book review, suitability score
+
 **Harness version**:
 An episode as published, made with the full process of planning, checking, repair and a person's edits.
 _Avoid_: Good version, final version
