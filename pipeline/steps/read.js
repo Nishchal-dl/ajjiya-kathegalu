@@ -70,8 +70,21 @@ export default {
   },
 };
 
-/** Every page record, in order. @param {Book} book @returns {Promise<PageRecord[]>} */
-export const readPages = async (book) => Promise.all((await recordFiles(book)).map((name) => readJson(book.at('pages', name))));
+/** The records of each open book. A book is opened afresh for every command and every request of the review page. @type {WeakMap<Book, Promise<PageRecord[]>>} */
+const opened = new WeakMap();
+
+/** Every page record, in order. The files are read once for each opened book. @param {Book} book @returns {Promise<PageRecord[]>} */
+export function readPages(book) {
+  const records = opened.get(book) ?? readRecords(book);
+  opened.set(book, records);
+  return records;
+}
+
+/** @param {Book} book @returns {Promise<PageRecord[]>} */
+async function readRecords(book) {
+  const folder = book.at('pages');
+  return Promise.all((await recordFiles(book)).map((name) => readJson(join(folder, name))));
+}
 
 /** @param {Book} book @param {Source} source */
 const inputsOf = (book, source) => fingerprint([book.settings.source, wantedPages(book.settings), source.fingerprint]);
@@ -211,6 +224,7 @@ async function recordFiles(book) {
  * @param {import('../run.js').Context} context @param {Book} book @param {PageRecord[]} records
  */
 async function writeRecords({ print, flags }, book, records) {
+  opened.delete(book);
   /** @type {Record<string, string>} */
   const before = (await book.record('read'))?.written ?? {};
   /** @type {Record<string, string>} */

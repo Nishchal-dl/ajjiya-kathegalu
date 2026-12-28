@@ -27,7 +27,7 @@ export function childAfterName(kn, names) {
   return words.find((word, i) => /^ಮಗ[ುೂ]$/u.test(words[i + 1] ?? '') && parts.has(word)) ?? null;
 }
 
-/** Many lines are compared with the same sources. @type {WeakMap<string[], string[]>} */
+/** Many lines are compared with the same sources, so their words are joined once: one source on each line. @type {WeakMap<string[], string>} */
 const spaced = new WeakMap();
 const QUOTED = /“[^”]*”|"[^"]*"|‘[^’]*’/u;
 
@@ -40,15 +40,15 @@ export function copiedRun(kn, sources, limit = COPIED_RUN) {
   const outside = kn.split(QUOTED).map(wordsOf);
   const pieces = outside.some((words) => words.length) ? outside : [wordsOf(kn)];
   if (pieces.every((words) => words.length < limit)) return null;
-  const texts = spaced.get(sources) ?? sources.map((source) => ` ${wordsOf(source).join(' ')} `);
-  spaced.set(sources, texts);
+  const text = spaced.get(sources) ?? sources.map((source) => ` ${wordsOf(source).join(' ')} `).join('\n');
+  spaced.set(sources, text);
   let best = '';
   let most = limit - 1;
   for (const words of pieces) {
     for (let start = 0; start + most < words.length; start++) {
       while (start + most < words.length) {
         const run = words.slice(start, start + most + 1).join(' ');
-        if (!texts.some((text) => text.includes(` ${run} `))) break;
+        if (!text.includes(` ${run} `)) break;
         best = run;
         most++;
       }
