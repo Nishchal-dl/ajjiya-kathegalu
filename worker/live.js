@@ -13,6 +13,8 @@ import { SarvamError, createSarvam } from '../shared/sarvam.js';
 
 /** Milliseconds for all of the Worker's work. The app counts from sending, so this ends a little before. */
 const TIME = (GIVE_UP_AFTER - 1) * 1000;
+/** How much of it is kept for giving words a voice: what to say is decided before. */
+const TIME_TO_VOICE = 2_500;
 /** Room for the fields around the recording. */
 const LARGEST_BODY = LARGEST_RECORDING + 10_000;
 /** Seconds. Anything shorter is a slip of the finger. */
@@ -60,15 +62,19 @@ export async function formOf(request, shape) {
 
 /**
  * Does the work of one request with Sarvam, and answers with what it returns. The work stops when its
- * time is up or the listener is gone; `signal` tells. The app needs to tell apart only used-up credits
- * (402), no time left (504) and any other failure (502).
+ * time is up or the listener is gone; `signal` tells. `decideBy` ends earlier, when it is time to voice
+ * what there is. The app needs to tell apart only used-up credits (402), no time left (504) and any
+ * other failure (502).
  * @param {Request} request @param {WorkerEnv} env @param {ExecutionContext} context
- * @param {(sarvam: Sarvam, signal: AbortSignal) => Promise<import('../shared/live.js').Answered>} work
+ * @param {(sarvam: Sarvam, time: { signal: AbortSignal, decideBy: AbortSignal }) => Promise<import('../shared/live.js').Answered>} work
  */
 export async function answerLive(request, env, context, work) {
   const late = new AbortController();
   const timer = setTimeout(() => late.abort(), TIME);
   const signal = AbortSignal.any([late.signal, request.signal]);
+  const decide = new AbortController();
+  const deciding = setTimeout(() => decide.abort(), TIME - TIME_TO_VOICE);
+  const decideBy = AbortSignal.any([decide.signal, signal]);
   const sarvam = createSarvam({
     key: env.SARVAM_API_KEY ?? '',
     address: env.SARVAM_ADDRESS,
@@ -78,13 +84,16 @@ export async function answerLive(request, env, context, work) {
   });
   const status = async () => {
     try {
-      return Response.json(await work(sarvam, signal), { headers: { 'Cache-Control': 'no-store' } });
+      return Response.json(await work(sarvam, { signal, decideBy }), { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
       const kind = error instanceof SarvamError ? error.kind : 'broken';
       if (kind === 'broken') console.error(`A live request broke: ${error instanceof Error ? error.name : 'unknown'}`);
-      return new Response(null, { status: kind === 'no-credits' ? 402 : late.signal.aborted ? 504 : 502 });
+      return new Response(null, { status: kind === 'no-credits' ? 402 : kind === 'cancelled' ? 504 : 502 });
     } finally {
       clearTimeout(timer);
+      clearTimeout(deciding);
+      // Without credits, other calls may still be going on for nothing.
+      late.abort();
     }
   };
   const answered = status();
