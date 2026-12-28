@@ -4,7 +4,11 @@
 // Any website open in the same browser can send requests to 127.0.0.1. So a request must name this
 // server as its Host, which stops a site whose name was pointed here, and a save must also come from
 // this page's own Origin as JSON. No other site can put the page in a frame to borrow a click.
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { extname } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { approvalsOf, printOf } from '../approvals.js';
@@ -15,7 +19,7 @@ import { screens as allScreens } from './screens.js';
 /** @typedef {import('./screens.js').Screen} Screen */
 /** @typedef {{ state: import('../approvals.js').ApprovalState, at: string | null, print: string, problems: string[] }} Approval */
 /** What every screen gets. @template [T=any] @typedef {{ book: { name: string, title: import('../../shared/published.js').Both, woman: import('../../shared/published.js').Both }, episode: number | null, data: T, approvals: Record<string, Approval> }} Shown */
-/** @typedef {{ status: number, type: string, body: string | Uint8Array }} Reply */
+/** `file` is sent from the disk in place of `body`. @typedef {{ status: number, type: string, body: string | Uint8Array, file?: string }} Reply */
 
 /** Used when it is free, so that a page left open works again after a restart. */
 const PORT = 4756;
@@ -64,6 +68,7 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
       if (status === 500) console.error(error);
       reply = json({ error: message }, status);
     }
+    if (reply.file) return void (await sendFile(request, response, reply.file, reply.type));
     response.writeHead(reply.status, { ...HEADERS, 'Content-Type': reply.type });
     response.end(reply.body);
   });
@@ -81,6 +86,7 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
       if (!/^application\/json(;|$)/.test(request.headers['content-type'] ?? '')) throw new WrongRequest(415, 'Send JSON.');
     }
 
+    if (pathname.startsWith('/files/') && !saves) return fileFor(pathname.slice('/files/'.length).split('/').map(decode));
     if (!pathname.startsWith('/api/')) {
       const file = saves ? undefined : (await (page ??= buildPage())).get(pathname);
       if (!file) throw new WrongRequest(404, 'There is nothing here.');
@@ -110,6 +116,17 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
     });
     saving = saved.catch(() => {});
     return json(await saved);
+  }
+
+  /** @param {string[]} path @returns {Promise<Reply>} */
+  async function fileFor([name, bookName, ...rest]) {
+    const screen = screens.find((s) => s.name === name);
+    if (!screen?.file || !(await bookNames(root)).includes(bookName)) throw new WrongRequest(404, 'There is nothing here.');
+    const episode = screen.episodes ? Number(rest.shift()) : null;
+    const file = await screen.file(await openBook(root, bookName), episode, rest.join('/'));
+    const type = file && TYPES[extname(file).slice(1).toLowerCase()];
+    if (!file || !type) throw new WrongRequest(404, 'There is nothing here.');
+    return { status: 200, type, body: '', file };
   }
 
   const listBooks = async () =>
@@ -214,7 +231,26 @@ const listen = (server, port) =>
     server.listen(port, '127.0.0.1', resolve);
   });
 
-const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', woff: 'font/woff', svg: 'image/svg+xml' });
+/**
+ * Sends a file, or the part of it that was asked for: a browser jumps within a recording that way. The
+ * page may show it in a frame, as it does a PDF.
+ * @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response @param {string} path @param {string} type
+ */
+async function sendFile(request, response, path, type) {
+  const headers = { ...HEADERS, 'Content-Security-Policy': "frame-ancestors 'self'", 'Content-Type': type, 'Accept-Ranges': 'bytes' };
+  const size = (await stat(path).catch(() => null))?.size;
+  if (size === undefined) return void response.writeHead(404, HEADERS).end();
+  const [, from = '', to = ''] = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '') ?? [];
+  if (!from && !to) response.writeHead(200, { ...headers, 'Content-Length': size });
+  const start = from ? Number(from) : to ? Math.max(0, size - Number(to)) : 0;
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  if (start > end) return void response.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` }).end();
+  if (from || to) response.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+  // The browser drops a request as soon as it has enough of a recording.
+  await pipeline(createReadStream(path, { start, end }), response).catch(() => {});
+}
+
+const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', woff: 'font/woff', svg: 'image/svg+xml', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf', mp3: 'audio/mpeg', wav: 'audio/wav' });
 
 /** Builds the page into memory, so nothing of it is ever written where the app is built. @returns {Promise<Map<string, Reply>>} */
 async function buildPage() {
