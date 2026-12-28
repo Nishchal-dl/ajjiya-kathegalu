@@ -7,7 +7,7 @@ import { SarvamError, usageOf } from '../shared/sarvam.js';
 /** What is wrong with one line. The model is told, if it is asked again. */
 export class BadLine extends Error {}
 
-/** @typedef {{ text: string, why: string }} Dropped */
+/** `line` is its number in the reply. @typedef {{ line: number, text: string, why: string }} Dropped */
 /**
  * @template T
  * @typedef {{ lines: T[], dropped: Dropped[], missing: number }} Reply `missing` counts what was asked for and never came.
@@ -67,7 +67,7 @@ async function askForLines(sarvam, name, request) {
       faults = ['It was empty or far too long.'];
       continue;
     }
-    const { lines, dropped, saidNothing } = read(text, request.kinds);
+    const { lines, dropped, saidNothing } = readLines(text, request.kinds);
     const missing = request.missing?.(lines) ?? [];
     faults = [...dropped.map((d) => `"${d.text.slice(0, 80)}": ${d.why}`), ...missing];
     if (!lines.length && !saidNothing) {
@@ -83,8 +83,8 @@ async function askForLines(sarvam, name, request) {
   throw new Refusal(`Sarvam gave no usable answer for ${name}, even after ${RETRIES} more tries: ${faults[0]} What had arrived is saved, so running this again goes on from there.`);
 }
 
-/** @template T @param {string} text @param {Request<T>['kinds']} kinds */
-function read(text, kinds) {
+/** Reads lines in the caller's form. Those that fail its checks come back in `dropped`. @template T @param {string} text @param {Request<T>['kinds']} kinds */
+export function readLines(text, kinds) {
   /** @type {T[]} */
   const lines = [];
   /** @type {Dropped[]} */
@@ -92,7 +92,7 @@ function read(text, kinds) {
   /** @type {Set<string>} */
   const seen = new Set();
   let saidNothing = false;
-  for (const raw of text.normalize('NFC').split('\n')) {
+  for (const [i, raw] of text.normalize('NFC').split('\n').entries()) {
     const line = raw.replace(/\*\*/g, '').replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)?/, '').trim();
     if (!line || line.startsWith('```')) continue;
     if (line === NOTHING) {
@@ -103,14 +103,14 @@ function read(text, kinds) {
     try {
       const reader = Object.hasOwn(kinds, kind) ? kinds[kind] : undefined;
       if (!reader) throw new BadLine(`it does not start with ${Object.keys(kinds).join(', ')}`);
-      if (fields.at(-1) === '') fields.pop();
+      if (fields.length > reader.length && fields.at(-1) === '') fields.pop();
       if (fields.length !== reader.length) throw new BadLine(`${kind} needs ${reader.length} parts after it, not ${fields.length}`);
       if (seen.has(line)) throw new BadLine('it is repeated');
       seen.add(line);
       lines.push(reader(...fields));
     } catch (error) {
       if (!(error instanceof BadLine)) throw error;
-      dropped.push({ text: line, why: error.message });
+      dropped.push({ line: i + 1, text: line, why: error.message });
     }
   }
   return { lines, dropped, saidNothing };
@@ -150,6 +150,14 @@ export function listedIds(field, given) {
 /** @param {string} field @param {string} what */
 export function inEnglish(field, what) {
   if (!/[a-z]/i.test(field) || /\p{Script=Kannada}/u.test(field)) throw new BadLine(`${what} must be in English`);
+  return field;
+}
+
+/** @param {string} field @param {string} what */
+export function inKannada(field, what) {
+  if (!/\p{Script=Kannada}/u.test(field)) throw new BadLine(`${what} must be in Kannada`);
+  const other = /(?=\p{L})[^\p{Script=Kannada}]\S*/u.exec(field);
+  if (other) throw new BadLine(`"${other[0]}" is not in Kannada letters`);
   return field;
 }
 

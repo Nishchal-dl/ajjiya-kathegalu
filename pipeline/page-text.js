@@ -44,11 +44,14 @@ export function pageRecords(pages) {
     record.runsOn =
       next?.page === record.page + 1 &&
       last?.kind === 'body' &&
-      !/[.?!।॥…][\p{Pe}\p{Pf}"']*$/u.test(last.sentences.at(-1)?.kn ?? '') &&
+      !isFinished(last.sentences.at(-1)?.kn ?? '') &&
       next.paragraphs.find((p) => p.kind !== 'note')?.kind === 'body';
   });
   return { records, warnings };
 }
+
+/** Whether these words end a sentence. @param {string} kn */
+export const isFinished = (kn) => /[.?!।॥…][\p{Pe}\p{Pf}"']*$/u.test(kn);
 
 // ---------- layout
 

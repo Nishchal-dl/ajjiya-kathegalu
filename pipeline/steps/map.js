@@ -10,7 +10,7 @@ import { CHOICES, EPISODE_LIST, chosenMoments } from '../choices.js';
 import { fitCheck, NEEDS } from '../fit.js';
 import { bookSentences, LIFE_MAP, readLifeMap } from '../life-map.js';
 import { paidRun } from '../paid.js';
-import { BadLine, inEnglish, inEnglishOrNull, linesJob, listedIds, NOTHING, oneOf, sentenceIds } from '../plain-lines.js';
+import { BadLine, inEnglish, inEnglishOrNull, inKannada, linesJob, listedIds, NOTHING, oneOf, sentenceIds } from '../plain-lines.js';
 
 /** @typedef {import('../books.js').Book} Book */
 /** @typedef {import('../life-map.js').BookSentence} BookSentence */
@@ -21,6 +21,7 @@ import { BadLine, inEnglish, inEnglishOrNull, linesJob, listedIds, NOTHING, oneO
 /** @typedef {{ kind: 'person' | 'place', it: FoundName } | { kind: 'event', it: FoundEvent } | { kind: 'content', it: Omit<LifeMap['content'][number], 'pages'> }} Found */
 /** @typedef {Omit<LifeMap['moments'][number], 'id' | 'page'>} FoundMoment */
 /** @typedef {{ kind: 'same', ids: string[], en?: string } | { kind: 'after' | 'before', id: string, than: string } | { kind: 'unclear', id: string }} Tidying */
+/** @typedef {{ kind: 'hook', words: import('../../shared/published.js').Both } | { kind: 'note', subject: typeof contentSubjects[number], words: import('../../shared/published.js').Both }} ShelfWords */
 /** @template T @typedef {import('../plain-lines.js').Reply<T>} Reply */
 
 /** Characters of Kannada in each part. Small, because a long part gets only its main events listed. */
@@ -29,6 +30,8 @@ const PART = 7_000;
 const STRETCH = 45_000;
 /** Characters in a list the model compares with itself, well inside its context of 128,000 tokens. */
 const LIST = 200_000;
+/** One-line hooks to choose from. */
+const HOOKS = 3;
 
 /** @type {import('../steps.js').Step} */
 export default {
@@ -73,12 +76,15 @@ export default {
     }
     const nameJobs = nameLists.filter((list) => list.length > 1).map((list, i) => linesJob(`same-names-${numbered(i)}`, namesRequest(system, list)));
     const orderJobs = eventLists.filter((list) => list.length > 1).map((list, i) => linesJob(`order-${numbered(i)}`, orderRequest(system, list)));
+    const shelfJob = linesJob('shelf-words', shelfRequest(system, book, [...events.values()], moments.flatMap((r) => r.lines)));
     const second = await paidRun(context, {
       step: 'map',
       book,
-      doing: `Step 2 of 2: join entries that are the same and put ${events.size} events in the order they happened`,
-      jobs: [...nameJobs, ...orderJobs],
+      doing: `Step 2 of 2: join entries that are the same, put ${events.size} events in the order they happened, and suggest words for the shelf`,
+      jobs: [...nameJobs, ...orderJobs, shelfJob],
     });
+    /** @type {Reply<ShelfWords>} */
+    const shelf = second.get(shelfJob.key);
     /** @type {Reply<Tidying>[]} */
     const names = nameJobs.map((job) => second.get(job.key));
     /** @type {Reply<Tidying>[]} */
@@ -100,12 +106,17 @@ export default {
       content: all
         .flatMap((f) => (f.kind === 'content' ? [f.it] : []))
         .map((c) => ({ ...c, pages: pagesOf(c.sentences) })),
+      hooks: shelf.lines.flatMap((l) => (l.kind === 'hook' ? [l.words] : [])).slice(0, HOOKS),
+      notes: contentSubjects.flatMap((subject) => {
+        const line = shelf.lines.find((l) => l.kind === 'note' && l.subject === subject);
+        return line ? [{ subject, ...line.words }] : [];
+      }),
     };
 
     const written = await writeKeepingEdits(context, book, LIFE_MAP, lifeMap, (await book.record('map'))?.written);
     if (flags.replace) await clearChoices(context, book);
     const replies = [...found, ...moments, ...names, ...order];
-    const dropped = replies.reduce((sum, r) => sum + r.dropped.length, 0);
+    const dropped = [...replies, shelf].reduce((sum, r) => sum + r.dropped.length, 0);
     const missing = replies.reduce((sum, r) => sum + r.missing, 0);
     await book.saveRecord('map', { inputs, written, dropped, missing });
 
@@ -329,6 +340,36 @@ If there is nothing to write, write only ${NOTHING}.`,
       const settled = new Set(lines.flatMap((l) => (l.kind === 'same' ? l.ids : [l.id])));
       return [...events.keys()].filter((id) => outOfPlace(id) && !settled.has(id)).map((id) => `${id} has no AFTER, BEFORE or UNCLEAR line`);
     },
+  };
+}
+
+/** @param {string} system @param {Book} book @param {FoundEvent[]} events @param {FoundMoment[]} moments @returns {import('../plain-lines.js').Request<ShelfWords>} */
+function shelfRequest(system, { settings: { woman } }, events, moments) {
+  const [some] = inChunks(events, LIST, (e) => e.en);
+  /** @param {string} kn @param {string} en */
+  const both = (kn, en) => ({ kn: inKannada(kn, 'the first part'), en: inEnglish(en, 'the second part') });
+  return {
+    system,
+    prompt: `What happens in the book:
+${some?.map((e) => `- ${e.en}`).join('\n') ?? '-'}
+
+THE SURPRISES. Never give any of these away, or hint at them:
+${moments.map((m) => `- ${m.en}`).join('\n') || '-'}
+
+1. Listeners choose a book from a shelf by one line about it. Suggest ${HOOKS} different lines, each of at most 12 words, that make someone want to hear about ${woman.kn}. Say who she was or what she was up against, never what came of it. Everyday spoken Kannada, as a grandmother would say it, then the same in English.
+HOOK | in Kannada | in English
+
+2. Some episodes carry a short note naming a painful subject. For each of these five subjects, write how such a note would name it: one to four words that anyone would understand and that shame nobody. Kannada, then English. Name the subject only, nothing from this book.
+${contentSubjects.map((s) => `NOTE | ${s} | in Kannada | in English`).join('\n')}`,
+    maxTokens: 1_200,
+    kinds: {
+      HOOK: (kn, en) => ({ kind: 'hook', words: both(kn, en) }),
+      NOTE: (subject, kn, en) => ({ kind: 'note', subject: oneOf(subject, contentSubjects), words: both(kn, en) }),
+    },
+    missing: (lines) => [
+      ...(lines.some((l) => l.kind === 'hook') ? [] : ['there is no HOOK line']),
+      ...contentSubjects.filter((s) => !lines.some((l) => l.kind === 'note' && l.subject === s)).map((s) => `${s} has no NOTE line`),
+    ],
   };
 }
 

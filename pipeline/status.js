@@ -24,6 +24,9 @@ export async function refuseUnlessReady(book, step, steps, episode) {
     const needed = /** @type {Step} */ (steps.find((s) => s.name === name));
     const statuses = await statusOf(book, needed);
     if (isDone(statuses, episode)) continue;
+    if (episode !== null && statuses.some((s) => s.episode !== undefined) && !statuses.some((s) => s.episode === undefined || s.episode === episode)) {
+      throw new Refusal(`${step.name} can't start: there is no episode ${episode} in the list of episodes. Run: node pipeline choose ${book.name}`);
+    }
     const { state, note } = statuses.find((s) => s.state !== 'done' && (episode === null || s.episode === undefined || s.episode === episode)) ?? { state: 'to do', note: undefined };
     throw new Refusal(`${step.name} can't start: ${name} is ${inWords(state)}${note ? ` (${note})` : ''}. Run: ${command(needed, book, episode)}`);
   }

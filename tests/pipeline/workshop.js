@@ -72,6 +72,8 @@ export async function workshop() {
     },
     /** @param {string} path */
     json: async (path) => JSON.parse(await readFile(join(root, path), 'utf8')),
+    /** @param {string} path */
+    text: (path) => readFile(join(root, path), 'utf8'),
     /** Every page record of a book, in order. @param {string} folder */
     async pages(folder) {
       const names = (await readdir(join(root, folder))).sort();
@@ -104,6 +106,38 @@ export async function workshop() {
   };
   return shop;
 }
+
+/** The review page, opened by a command and closed after the test. @param {Workshop} shop @param {string} command @param {string} screen Such as `choose/<book>`. */
+export async function reviewPage(shop, command, screen) {
+  const stop = new AbortController();
+  /** @type {(address: string) => void} */
+  let opened;
+  const address = new Promise((resolve) => (opened = resolve));
+  const ended = shop.run(command, { stop: stop.signal, port: 0, print: (line) => /http:\S+?(?=\/#)/.exec(line)?.[0] && opened(/** @type {any} */ (/http:\S+?(?=\/#)/.exec(line))[0]) });
+  onTestFinished(async () => {
+    stop.abort();
+    await ended;
+  });
+  const at = /** @type {string} */ (await Promise.race([address, ended.then(({ code }) => Promise.reject(new Error(`It ended with ${code}`)))]));
+  return {
+    address: at,
+    /** @param {string} [path] */
+    async look(path = screen) {
+      const response = await fetch(`${at}/api/${path}`);
+      return { status: response.status, ...(await response.json()) };
+    },
+    /** @param {string} action @param {unknown} input @param {Record<string, string>} [headers] */
+    async save(action, input, headers = {}) {
+      const response = await fetch(`${at}/api/${screen}/${action}`, {
+        method: 'POST',
+        headers: { Origin: at, 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(input),
+      });
+      return { status: response.status, ...(await response.json()) };
+    },
+  };
+}
+/** @typedef {Awaited<ReturnType<typeof reviewPage>>} ReviewPage */
 
 /** @param {number} count */
 export async function scanPdf(count) {

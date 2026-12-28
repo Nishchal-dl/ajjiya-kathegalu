@@ -2,6 +2,8 @@
 // is saved until a person presses the button for it.
 import { useMemo, useState } from 'preact/hooks';
 import { contentSubjects } from '../../../shared/published.js';
+import { movedEvents } from '../../timeline.js';
+import { Approve, BothForm, onPages } from './parts.jsx';
 
 /** @typedef {import('../choose.js').ChooseData} ChooseData */
 /** @typedef {import('./main.jsx').ScreenProps<ChooseData>} Props */
@@ -29,9 +31,6 @@ const verdicts = {
   'few-after': 'Too few scenes after it',
   shared: 'Its scenes are taken by an earlier moment',
 };
-
-/** @param {number[]} pages */
-const onPages = (pages) => `p. ${pages.length > 3 ? `${pages[0]}–${pages.at(-1)}` : pages.join(', ')}`;
 
 /** @param {Props} props */
 export function Choose({ shown, act }) {
@@ -88,11 +87,21 @@ export function Choose({ shown, act }) {
 
       <aside>
         <h2>Episodes</h2>
-        <Approve approval={approvals[LIST]} unsaved={unsaved.length > 0} approve={() => act('approve', { what: LIST, print: approvals[LIST].print })} />
+        <Approve
+          approval={approvals[LIST]}
+          unsaved={unsaved.length > 0}
+          title="Approve the episode list"
+          ready="Everything is decided. No episode can be planned until you approve."
+          button="Approve the list"
+          done="Episode list approved"
+          after={<>Planning can start, with <code>node pipeline plan {shown.book.name} 1</code>. Changing any choice here cancels this.</>}
+          approve={() => act('approve', { what: LIST, print: approvals[LIST].print })}
+        />
         {!choices.episodes.length && <p class="quiet">None yet. Make a sentence the moment of an episode.</p>}
         {choices.episodes.map((e) => (
           <Episode key={`${e.episode} ${e.moment.sentence}`} episode={e} data={data} act={act} mark={mark} changing={target === e.episode} change={() => setTarget(e.episode)} />
         ))}
+        {choices.episodes.length > 0 && <Shelf data={data} act={act} mark={mark} />}
         <Excuse excuse={choices.excuse} act={act} mark={mark('excuse')} />
       </aside>
     </main>
@@ -185,23 +194,6 @@ function Story({ data: { lifeMap, sentences }, words, picking }) {
       {(view === 'events' ? events : lines).length === 0 && <p class="quiet">Nothing matches.</p>}
     </section>
   );
-}
-
-/**
- * The events told out of order: all but the longest run that keeps the book's own order.
- * @param {Event[]} timeline
- */
-function movedEvents(timeline) {
-  /** The longest run ending at each event: its length, and the event before. @type {{ length: number, before: number }[]} */
-  const runs = [];
-  timeline.forEach((event, i) => {
-    let best = { length: 1, before: -1 };
-    for (let j = 0; j < i; j++) if (timeline[j].bookOrder < event.bookOrder && runs[j].length >= best.length) best = { length: runs[j].length + 1, before: j };
-    runs.push(best);
-  });
-  const moved = new Set(timeline.map((e) => e.id));
-  for (let i = runs.findIndex((r) => r.length === Math.max(...runs.map((x) => x.length))); i >= 0; i = runs[i].before) moved.delete(timeline[i].id);
-  return moved;
 }
 
 /** @param {{ event: Event, isMoved: boolean, data: ChooseData['lifeMap'], words: Map<string, Sentence>, picking: Picking }} props */
@@ -358,6 +350,42 @@ function ContentForm({ content, near, mark, save }) {
   );
 }
 
+/** The words listeners see on the shelf, before any episode. @param {{ data: ChooseData, act: Props['act'], mark: (form: string) => (unsaved: boolean) => void }} props */
+function Shelf({ data: { choices, lifeMap, marked }, act, mark }) {
+  const [used, setUsed] = useState(/** @type {{ kn: string, en: string } | null} */ (null));
+  const secrets = choices.episodes.map((e) => e.core?.what ?? e.moment.kn);
+  /** @param {'kn' | 'en'} language */
+  const names = (language) => marked.map((s) => (lifeMap.notes.find((n) => n.subject === s) ?? subjectNames[s])[language]).join(', ');
+  const isNoteCurrent = choices.contentNote?.subjects.join() === marked.join();
+  return (
+    <section aria-label="On the shelf">
+      <h3>On the shelf <span class="quiet">for the whole book</span></h3>
+      <div class="near">
+        <p>Listeners read these before any episode. Never give away or hint at a moment:</p>
+        <ul>{secrets.map((s, i) => <li key={i}>{s}</li>)}</ul>
+      </div>
+      <h4>One line about the book</h4>
+      {lifeMap.hooks.length > 0 && (
+        <ul class="hooks">
+          {lifeMap.hooks.map((h, i) => (
+            <li key={i}><p lang="kn">{h.kn}</p><p class="quiet">{h.en}</p><button class="plain" onClick={() => setUsed({ ...h })}>Start from this one</button></li>
+          ))}
+        </ul>
+      )}
+      <BothForm key={used ? `${used.kn}` : 'own'} name="line" saved={choices.hook} start={used} mark={mark('hook')} save={(hook) => act('hook', { hook })} />
+      <h4>Content note for the book</h4>
+      {marked.length ? (
+        <>
+          <p class="quiet">It names every subject of the marked episodes: {marked.map((s) => subjectNames[s].en.toLowerCase()).join(', ')}.</p>
+          <BothForm key={marked.join()} name="note" saved={isNoteCurrent ? (choices.contentNote?.text ?? null) : null} start={isNoteCurrent ? null : { kn: names('kn'), en: names('en') }} mark={mark('note')} save={(text) => act('content-note', { text })} />
+        </>
+      ) : (
+        <p class="quiet">None: no episode has a content note.</p>
+      )}
+    </section>
+  );
+}
+
 /** @param {{ excuse: ChooseData['choices']['excuse'], act: Props['act'], mark: (unsaved: boolean) => void }} props */
 function Excuse({ excuse, act, mark }) {
   const [draft, setDraft] = useState(excuse ?? { kn: '', en: '' });
@@ -383,27 +411,6 @@ function Excuse({ excuse, act, mark }) {
         <label>In English<input value={draft.en} onInput={(e) => edit({ en: e.currentTarget.value })} /></label>
         {!isSaved && <button class="small-button">Save</button>}
       </form>
-    </section>
-  );
-}
-
-/** @param {{ approval: import('../server.js').Approval, unsaved: boolean, approve: () => void }} props */
-function Approve({ approval: { state, at, problems }, unsaved, approve }) {
-  if (state === 'approved' && !unsaved) {
-    return (
-      <section class="approve approved" role="status">
-        <h3>Episode list approved</h3>
-        <p>{at && new Date(at).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })}. Planning can start. Changing any choice here cancels this.</p>
-      </section>
-    );
-  }
-  const left = [...problems, ...(unsaved ? ['Save or confirm the words you have typed.'] : [])];
-  return (
-    <section class="approve">
-      <h3>Approve the episode list</h3>
-      {state === 'changed' && <p class="warning">Something has changed since you approved it, so it needs approving again.</p>}
-      {left.length > 0 ? <ul>{left.map((p) => <li key={p}>{p}</li>)}</ul> : <p>Everything is decided. No episode can be planned until you approve.</p>}
-      <button class="button" disabled={left.length > 0} onClick={approve}>Approve the list</button>
     </section>
   );
 }
