@@ -1,12 +1,19 @@
 import { describe, expect, test } from 'vitest';
-import { currentLine, openEpisode, step } from '../../app/playback.js';
+import { currentLine, openEpisode, progress, shownLines, step } from '../../app/playback.js';
 
-/** Two lines in the opening, one in each act, a closing question and a teaser of two lines. */
+/**
+ * Two lines in the opening, one in each act, a closing question and a teaser of two lines. The lines
+ * of acts 1 and 2 and the closing are Ajji's questions, and act 3 is the moment.
+ */
 const episode = /** @type {import('../../shared/published.js').EpisodeFile} */ (
   /** @type {unknown} */ ({
-    opening: [line('o1'), line('o2')],
-    acts: ['a1', 'a2', 'a3', 'a4'].map((id) => ({ id: `act-${id}`, scenes: [{ id: `scene-${id}`, lines: [line(id)] }] })),
-    closing: [line('c1')],
+    opening: [line('o1'), line('o2', 'book')],
+    acts: [line('a1', 'aside', 'act-1'), line('a2', 'aside', 'before-moment'), line('a3', 'book'), line('a4', 'book')].map((l) => ({
+      id: `act-${l.id}`,
+      scenes: [{ id: `scene-${l.id}`, lines: [l] }],
+    })),
+    closing: [line('c1', 'aside', 'closing')],
+    momentLine: 'a3',
     ending: { kind: 'teaser', lines: [line('t1'), line('t2')] },
     audio: {
       main: {
@@ -34,9 +41,9 @@ const episode = /** @type {import('../../shared/published.js').EpisodeFile} */ (
   })
 );
 
-/** @param {string} id */
-function line(id) {
-  return { type: 'aside', id, kn: id, en: id };
+/** @param {string} id @param {'book' | 'aside'} [type] @param {string} [question] */
+function line(id, type = 'aside', question) {
+  return { type, id, kn: id, en: id, ...(question && { question }) };
 }
 
 /**
@@ -134,5 +141,142 @@ test('playing again after the end starts from the first line', () => {
     mode: 'playing',
     line: 'o1',
     actions: [{ type: 'playFrom', audio: 'main', at: 0.5 }],
+  });
+});
+
+/** Places in the episode: o1 is 0, o2 is 1, a1 to a4 are 2 to 5, c1 is 6, t1 and t2 are 7 and 8. */
+const replay = (/** @type {number} */ place) => /** @type {const} */ ({ type: 'replay', place });
+const openPassage = (/** @type {number} */ place) => /** @type {const} */ ({ type: 'openPassage', place });
+const closePassage = /** @type {const} */ ({ type: 'closePassage' });
+const previousLine = /** @type {const} */ ({ type: 'previousLine' });
+const nextLine = /** @type {const} */ ({ type: 'nextLine' });
+const seek = (/** @type {number} */ at) => /** @type {const} */ ({ type: 'seek', audio: 'main', at });
+
+describe('looking back', () => {
+  test('a heard line replays from its start, and the furthest line heard is kept', () => {
+    const back = after(play, clock(8), replay(1));
+    expect(back).toMatchObject({ mode: 'playing', line: 'o2', actions: [{ type: 'playFrom', audio: 'main', at: 2 }] });
+    expect(back.state.heard).toBe(4);
+    expect(after(play, clock(8), replay(1), clock(4.1)).state.heard).toBe(4);
+    expect(after(play, clock(8), replay(1), replay(4)).line).toBe('a3');
+  });
+
+  test('a line not heard yet cannot be reached', () => {
+    expect(after(play, clock(2), replay(2))).toMatchObject({ line: 'o2', actions: [] });
+    expect(after(play, clock(2), replay(99))).toMatchObject({ line: 'o2', actions: [] });
+    expect(after(play, clock(2), replay(-1))).toMatchObject({ line: 'o2', actions: [] });
+  });
+
+  test('the previous line plays, and on the first line that line starts again', () => {
+    expect(after(play, clock(4), previousLine)).toMatchObject({ line: 'o2', actions: [{ type: 'playFrom', at: 2 }] });
+    expect(after(play, clock(1), previousLine)).toMatchObject({ line: 'o1', actions: [{ type: 'playFrom', at: 0.5 }] });
+    expect(after(play, clock(4), pause, previousLine)).toMatchObject({ mode: 'playing', line: 'o2' });
+  });
+
+  test('the next line plays only as far as already heard', () => {
+    expect(after(play, clock(4), nextLine)).toMatchObject({ line: 'a1', actions: [] });
+    expect(after(play, clock(4), previousLine, nextLine)).toMatchObject({ mode: 'playing', line: 'a1', actions: [{ type: 'playFrom', at: 4 }] });
+    expect(after(play, clock(4), previousLine, nextLine, nextLine)).toMatchObject({ line: 'a1', actions: [] });
+  });
+
+  test('going back from the teaser returns to the main recording', () => {
+    expect(after(play, clock(12), mainOver, previousLine)).toMatchObject({
+      line: 'c1',
+      actions: [{ type: 'playFrom', audio: 'main', at: 12 }],
+    });
+  });
+
+  test('everything stays heard after the end', () => {
+    expect(after(play, mainOver, clock(1.5, 'ending'), endingOver, replay(4))).toMatchObject({ mode: 'playing', line: 'a3' });
+    expect(after(play, mainOver, clock(1.5, 'ending'), endingOver, play).state.heard).toBe(8);
+  });
+
+  test('a jump made by the phone lands on the start of a line, never past the furthest one heard', () => {
+    expect(after(play, clock(8), seek(2.6))).toMatchObject({ line: 'o2', actions: [{ type: 'playFrom', at: 2 }] });
+    expect(after(play, clock(4), seek(12.5))).toMatchObject({ line: 'a1', actions: [{ type: 'playFrom', at: 4 }] });
+    expect(after(play, clock(4), seek(0))).toMatchObject({ line: 'o1', actions: [{ type: 'playFrom', at: 0.5 }] });
+  });
+});
+
+describe('a passage', () => {
+  test('opening one pauses at once, and closing it restarts the line she was on', () => {
+    const open = after(play, clock(6), openPassage(1));
+    expect(open).toMatchObject({ mode: 'paused', line: 'a2', actions: [{ type: 'stop' }] });
+    expect(open.state.passage).toMatchObject({ place: 1 });
+    const closed = after(play, clock(6), openPassage(1), closePassage);
+    expect(closed).toMatchObject({ mode: 'playing', line: 'a2', actions: [{ type: 'playFrom', audio: 'main', at: 6 }] });
+    expect(closed.state.passage).toBeNull();
+  });
+
+  test('while she was already silent, closing it leaves her silent', () => {
+    const closed = after(play, clock(2), pause, openPassage(1), closePassage);
+    expect(closed).toMatchObject({ mode: 'paused', line: 'o2', actions: [] });
+    expect(closed.state.passage).toBeNull();
+    expect(after(play, mainOver, endingOver, openPassage(1), closePassage)).toMatchObject({ mode: 'ended', actions: [] });
+  });
+
+  test('playing from the lock screen closes it', () => {
+    const { mode, state } = after(play, clock(2), openPassage(1), play);
+    expect(mode).toBe('playing');
+    expect(state.passage).toBeNull();
+  });
+
+  test('only a book line that was heard opens one', () => {
+    expect(after(play, clock(2), openPassage(0))).toMatchObject({ mode: 'playing', actions: [] });
+    expect(after(play, clock(6), openPassage(4))).toMatchObject({ mode: 'playing', actions: [], state: { passage: null } });
+  });
+});
+
+describe('the lines to show', () => {
+  /** @param {ReturnType<typeof after>} result */
+  const shown = ({ state }) => shownLines(state).map((l) => l.line.id);
+
+  test('every line heard, and the next one', () => {
+    expect(shown(after())).toEqual(['o1', 'o2']);
+    expect(shown(after(play, clock(8)))).toEqual(['o1', 'o2', 'a1', 'a2', 'a3', 'a4']);
+    expect(shownLines(after(play, clock(8), previousLine).state).map(({ now, heard }) => [now, heard])).toEqual([
+      [false, true],
+      [false, true],
+      [false, true],
+      [true, true],
+      [false, true],
+      [false, false],
+    ]);
+  });
+
+  test("the next line is hidden when it is one of Ajji's questions", () => {
+    expect(shown(after(play, clock(2)))).toEqual(['o1', 'o2']);
+    expect(shown(after(play, clock(10)))).not.toContain('c1');
+    expect(shown(after(play, clock(12)))).toContain('c1');
+  });
+
+  test('the next line is hidden when it is the moment, also when an earlier line replays', () => {
+    expect(shown(after(play, clock(6)))).toEqual(['o1', 'o2', 'a1', 'a2']);
+    expect(shown(after(play, clock(6), replay(0)))).toEqual(['o1', 'o2', 'a1', 'a2']);
+  });
+
+  test('there is no next line after the last', () => {
+    expect(shown(after(play, mainOver, clock(1.5, 'ending'))).at(-1)).toBe('t2');
+  });
+});
+
+describe('how far she has got', () => {
+  test('the opening comes before any act, with the whole episode left', () => {
+    expect(progress(after().state)).toEqual({ act: null, acts: [0, 0, 0, 0], secondsLeft: 18.5 });
+  });
+
+  test('the closing question belongs to act 4', () => {
+    expect(progress(after(play, clock(10)).state)).toEqual({ act: 3, acts: [1, 1, 1, 0], secondsLeft: 9 });
+    expect(progress(after(play, clock(12)).state)).toEqual({ act: 3, acts: [1, 1, 1, 0.5], secondsLeft: 7 });
+  });
+
+  test('the teaser comes after every act', () => {
+    expect(progress(after(play, mainOver, clock(1.5, 'ending')).state)).toEqual({ act: null, acts: [1, 1, 1, 1], secondsLeft: 2.6 });
+  });
+
+  test('nothing is left at the end, and going back shows the line being told', () => {
+    const over = /** @type {const} */ ([play, mainOver, clock(1.5, 'ending'), endingOver]);
+    expect(progress(after(...over).state)).toEqual({ act: null, acts: [1, 1, 1, 1], secondsLeft: 0 });
+    expect(progress(after(...over, replay(2)).state)).toEqual({ act: 0, acts: [0, 0, 0, 0], secondsLeft: 15 });
   });
 });

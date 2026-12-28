@@ -1,0 +1,46 @@
+// What the phone shows while it is locked: the episode, play, pause and previous line.
+import { text } from './text.js';
+
+/** @typedef {import('./playback.js').State} State */
+/** @typedef {import('./playback.js').PlaybackEvent} PlaybackEvent */
+
+/** @type {[MediaSessionAction, PlaybackEvent][]} */
+const buttons = [
+  ['play', { type: 'play' }],
+  ['pause', { type: 'pause' }],
+  ['previoustrack', { type: 'previousLine' }],
+];
+
+/**
+ * @param {{ book: import('../shared/published.js').BookForApp, episode: import('../shared/published.js').EpisodeFile }} story
+ * @param {(event: PlaybackEvent) => void} send
+ */
+export function createLockScreen({ book, episode }, send) {
+  const session = navigator.mediaSession;
+  if (!session) return { show() {}, close() {} };
+
+  /** @param {MediaSessionAction} button @param {(() => void) | null} handler */
+  const on = (button, handler) => {
+    try {
+      session.setActionHandler(button, handler);
+    } catch {
+      // This browser does not know the button.
+    }
+  };
+  session.metadata = new MediaMetadata({ title: episode.title.kn, artist: book.woman.kn, album: text.appName.kn });
+  for (const [button, event] of buttons) on(button, () => send(event));
+
+  return {
+    /** Playing always starts at the start of a line, so that is the position to show. @param {State} state */
+    show({ mode, cues, at, seconds }) {
+      session.playbackState = mode === 'playing' ? 'playing' : mode === 'paused' ? 'paused' : 'none';
+      const { audio, start } = cues[at];
+      session.setPositionState?.({ duration: seconds[audio], position: Math.min(start, seconds[audio]), playbackRate: 1 });
+    },
+    close() {
+      for (const [button] of buttons) on(button, null);
+      session.metadata = null;
+      session.playbackState = 'none';
+    },
+  };
+}

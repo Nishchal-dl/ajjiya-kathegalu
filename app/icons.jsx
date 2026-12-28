@@ -1,0 +1,34 @@
+// Icons are decoration: the button around one carries the words.
+
+/** @param {{ children: import('preact').ComponentChildren }} props */
+const Icon = ({ children }) => (
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+export const PlayIcon = () => (
+  <Icon>
+    <path d="M7 4L20 12L7 20Z" fill="currentColor" />
+  </Icon>
+);
+export const PauseIcon = () => (
+  <Icon>
+    <path d="M8 4V20M16 4V20" stroke-width="4" stroke-linecap="butt" />
+  </Icon>
+);
+export const BackIcon = () => (
+  <Icon>
+    <path d="M15 4L7 12L15 20" />
+  </Icon>
+);
+export const ForwardIcon = () => (
+  <Icon>
+    <path d="M9 4L17 12L9 20" />
+  </Icon>
+);
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M5 5L19 19M19 5L5 19" />
+  </Icon>
+);

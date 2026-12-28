@@ -25,7 +25,7 @@ export function go(path) {
   scrollTo(0, 0);
 }
 
-/** @param {{ to: string, class?: string, children: import('preact').ComponentChildren }} props */
+/** @param {{ to: string, class?: string, 'aria-label'?: string, children: import('preact').ComponentChildren }} props */
 export function Link({ to, children, ...rest }) {
   /** @param {MouseEvent} event */
   const follow = (event) => {
