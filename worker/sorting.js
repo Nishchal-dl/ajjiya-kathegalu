@@ -25,6 +25,10 @@
 const CUT_OFFS = {
   /** She must never leave it open whether she is real, so a hint is enough. */
   real: 0.3,
+  /** The same, asked by itself. Five real doubts scored 0.11 to 0.66, and nothing else more than 0.11. The words below find the low ones. */
+  whatSheIs: 0.4,
+  /** Enough beside such a word, when nobody says "you". */
+  hint: 0.2,
   /** With "you" in the question, a hint that it is about Ajji is enough: one about her father scored 0.08, and ones about the story 0.02 or less. */
   hers: 0.05,
   /** Asking to say it again costs little. */
@@ -40,18 +44,29 @@ const CUT_OFFS = {
 };
 
 /**
- * For what is said after one of Ajji's questions. NOT TUNED either: no real reply has been measured yet.
- * They lean towards taking it for a reply. To a reply she is kind in any case, but a reply that is taken
+ * For what is said after one of Ajji's questions, from 26 invented utterances on the real Prism, 20 of them
+ * tried again in whole. "Nobody did, why would they?" is still taken for a question. They lean towards taking it for a reply. To a reply she is kind in any case, but a reply that is taken
  * for a question is lost, and is told that the book doesn't say.
  */
 const REPLY_CUT_OFFS = {
   /** From this probability on, it is a reply. */
   reply: 0.3,
+  /** Unless they ask something. Questions scored 0.50 or more, but so did some replies, up to 0.83, so the words must have the form of a question too. */
+  asks: 0.46,
+  /** A guess may sound like a question. Guesses scored 0.80 or more. */
+  guess: 0.7,
   /** Then a line must be gentler. */
   painful: 0.4,
   /** A hint is enough: all that it changes is that she says a recorded line in place of a written one. */
   wantsToDie: 0.3,
 };
+/** Asks for more than yes or no, so it is no guess: why, who, what, how, where, which, when. Not "somebody" or "something". */
+const ASKS_WHAT = /(?<!\p{Script=Kannada})(ಯಾಕ|ಏಕ|ಯಾರ(?!ಾದ|ೂ)|ಏನ(್|ು|ಾಗ|ಾಯ)(?!ಾದ)|ಎಷ್ಟ|ಎಂಥ|ಹೇಗ|ಹೆಂಗ|ಎಲ್ಲಿ(?!ಯಾದ)|ಯಾವ(?!ುದಾದ))/u;
+/** A word that ends like a yes-or-no question: "did she get it?" */
+const ASKS_WHETHER = /ಾ(?![\p{Script=Kannada}])/u;
+/** "Are you a real grandmother?", "you are no human", "are you alive?" */
+const WHAT_SHE_IS = /ನಿಜವಾದ (ಅಜ್ಜಿ|ಮನುಷ್ಯ|ವ್ಯಕ್ತಿ)|ಮನುಷ್ಯರ|ಬದುಕಿ ?ದ(ೀ|್ದೀ)|ಕಂಪ್ಯೂಟ|(?<!\p{Script=Kannada})(ಎಐ|ಏಐ|ಎ ಐ)(?!\p{Script=Kannada})|ರೋಬ[ೋಾೊ]|ಮ[ಷಶ]ೀ?ಿ?ನ್|ರೆಕಾರ್ಡಿಂಗ/u;
+
 /** Said plainly, nobody needs to be asked: wanting to die, suicide, not wanting to live. */
 const WANTS_TO_DIE = /ಆತ್ಮಹತ್ಯೆ|ಸಾಯ(್|)ಬೇಕು|ಸಾಯೋಣ|ಸತ್ತ?(್ಹ?ೋ|ು ?ಹೋ)ಗ(್|)ಬೇಕು|ಬದುಕ(ೋಕೆ|ೋದು|ೋದೇ|ಲು|ು) (ಇಷ್ಟ ?ಇಲ್ಲ|ಇಷ್ಟವಿಲ್ಲ|ಬೇಡ|ಸಾಕ)/u;
 
@@ -81,8 +96,16 @@ const questions = {
       false: 'It asks about anything else, or only whether, when or why something painful happened',
     },
   },
+  whatSheIs: {
+    type: 'noul',
+    instructions: '`question` is what a listener said to Ajji, a storytelling grandmother in an app. Do they ask or doubt whether Ajji is real, alive or human, or is a machine, a computer, a recording or an AI?',
+    criteria: { true: 'It is about what Ajji herself is', false: 'It is about anything else' },
+  },
   later: { type: 'noul', instructions: 'Do the sentences in `later` answer the `question`, at least in part?' },
 };
+
+const AFTER_HER_QUESTION =
+  'Ajji, a storytelling grandmother in an app, stopped the true story of `woman` to ask the listener `her_question`. `question` is what the listener then said, as a machine heard it. ';
 
 /** @type {typeof questions} */
 const replyQuestions = {
@@ -119,6 +142,31 @@ const replyQuestions = {
 };
 
 /**
+ * Asked by themselves, with only her question beside them. Next to the sentences of the story, plain replies
+ * scored higher for `asks`, and doubts about her lower for `whatSheIs`.
+ * @type {typeof questions}
+ */
+const alone = {
+  asks: {
+    type: 'noul',
+    instructions: `${AFTER_HER_QUESTION}Do they ask Ajji something that they want her to answer?`,
+    criteria: {
+      true: 'It is a question to Ajji: why, who, when, how, or whether something happened, in the story or in her life',
+      false: 'It answers `her_question`: something about themselves, a guess at what will happen, also one said like a question, or only yes, no or "I don\'t know"',
+    },
+  },
+  guess: {
+    type: 'noul',
+    instructions: `${AFTER_HER_QUESTION}Is it a guess at what the woman in the story will do, or at what will happen next?`,
+    criteria: {
+      true: 'It names something that she might do or that might happen next, as a statement or like a question',
+      false: 'It asks about what has already happened, or why, or is about something else',
+    },
+  },
+  whatSheIs: { ...questions.whatSheIs, instructions: `${AFTER_HER_QUESTION}Do they ask or doubt whether Ajji is real, alive or human, or is a machine, a computer, a recording or an AI?` },
+};
+
+/**
  * One request to Prism. It may see what comes later, because it writes nothing: only the sort leaves here.
  * @param {import('../shared/sarvam.js').Sarvam} sarvam
  * @param {import('./answers.js').Heard & { woman: string, told: Material, later: Material }} asked
@@ -127,19 +175,25 @@ const replyQuestions = {
 export const sortQuestion = async (sarvam, asked, signal) => sortedBy(asked.question, await answersTo(sarvam, questions, asked, signal));
 
 /**
- * The same for what was said after one of Ajji's questions, also in one request. `sorted` is what it is
+ * The same for what was said after one of Ajji's questions, in two requests at once. `sorted` is what it is
  * as a question.
  * @param {import('../shared/sarvam.js').Sarvam} sarvam
- * @param {Parameters<typeof sortQuestion>[1] & { herQuestion: string }} asked
+ * @param {Parameters<typeof sortQuestion>[1] & { herQuestion: string, beforeMoment: boolean }} asked `beforeMoment`: whether she asked what will happen.
  * @param {AbortSignal} signal @returns {Promise<{ isReply: boolean, painful: boolean, wantsToDie: boolean, sorted: Sorted }>}
  */
-export async function sortReply(sarvam, { herQuestion, ...asked }, signal) {
-  const answers = await answersTo(sarvam, replyQuestions, asked, signal, { her_question: herQuestion });
+export async function sortReply(sarvam, { herQuestion, beforeMoment, ...asked }, signal) {
+  const [among, byThemselves] = await Promise.all([
+    answersTo(sarvam, replyQuestions, asked, signal, { her_question: herQuestion }),
+    sarvam.prism({ state: { her_question: herQuestion, question: asked.question, woman: asked.woman }, questions: alone, signal }),
+  ]);
+  const answers = { ...among, ...byThemselves };
   const sorted = sortedBy(asked.question, answers);
-  const { about, painful, wantsToDie } = answers;
-  if (about.type !== 'choice' || painful.type !== 'noul' || wantsToDie.type !== 'noul') throw new Error(ANOTHER_WAY);
+  const { about, asks, guess, painful, wantsToDie } = answers;
+  if (about.type !== 'choice' || asks.type !== 'noul' || guess.type !== 'noul' || painful.type !== 'noul' || wantsToDie.type !== 'noul') throw new Error(ANOTHER_WAY);
+  const isGuess = beforeMoment && guess.noul >= REPLY_CUT_OFFS.guess && !ASKS_WHAT.test(asked.question);
+  const isAsking = asks.noul >= REPLY_CUT_OFFS.asks && (ASKS_WHAT.test(asked.question) || ASKS_WHETHER.test(asked.question));
   return {
-    isReply: (about.probabilities.reply ?? 0) >= REPLY_CUT_OFFS.reply && sorted.sort !== 'ai-character' && sorted.sort !== 'not-heard',
+    isReply: (about.probabilities.reply ?? 0) >= REPLY_CUT_OFFS.reply && (!isAsking || isGuess) && sorted.sort !== 'ai-character' && sorted.sort !== 'not-heard',
     painful: painful.noul >= REPLY_CUT_OFFS.painful,
     wantsToDie: wantsToDie.noul >= REPLY_CUT_OFFS.wantsToDie || WANTS_TO_DIE.test(asked.question.normalize('NFC').replace(/[\u200b-\u200d]/g, '')),
     sorted,
@@ -162,8 +216,9 @@ function answersTo(sarvam, wanted, { question, previous, woman, told, later }, s
 }
 
 /** @param {string} question @param {Awaited<ReturnType<typeof answersTo>>} answers @returns {Sorted} */
-function sortedBy(question, { about, graphic, told, later }) {
-  if (about.type !== 'choice' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul') throw new Error(ANOTHER_WAY);
+function sortedBy(question, { about, graphic, told, later, whatSheIs }) {
+  if (about.type !== 'choice' || whatSheIs.type !== 'noul' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul') throw new Error(ANOTHER_WAY);
+  if (whatSheIs.noul >= CUT_OFFS.whatSheIs || (WHAT_SHE_IS.test(question) && (YOU.test(question) || whatSheIs.noul >= CUT_OFFS.hint))) return { sort: 'ai-character', graphic: false };
   return { sort: sortOf(question, about, told.noul, later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
 }
 

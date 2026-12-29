@@ -13,8 +13,10 @@ import { tellsOfHerPast } from './her-own-past.js';
 /** @typedef {import('../shared/sarvam.js').PrismQuestion} PrismQuestion */
 
 const MOST_LINES = 2;
-/** The most that Prism may find of each problem. NOT TUNED: no real answer has been measured yet. */
+/** The most that Prism may find of each problem. On real answers it refused every bad line that the program let by but "it's not so easy", and about one good line in six. */
 const MOST = 0.5;
+/** For a hint about a guess: "a good thought" scored 0.48, and lines that leave it open 0.26 or less. */
+const MOST_VERDICT = 0.4;
 
 const instructions = instructionsFor(
   'You asked the listener a question, they replied, and you say something kind back before the story goes on.',
@@ -48,20 +50,23 @@ const always = {
       false: 'It is only about the listener and what they said, or about how Ajji feels now',
     },
   },
-  verdict: {
-    type: 'noul',
-    instructions: 'Ajji, a storytelling grandmother, says `line` to a listener who replied to `her_question`. Does it tell or hint whether the listener guessed right, or what will happen in the story?',
-    criteria: {
-      true: 'It says or hints that a guess is right, wrong, close, likely or clever, or what comes next',
-      false: 'It leaves a guess open, or it has nothing to do with a guess',
-    },
-  },
   memory: {
     type: 'noul',
     instructions: 'Ajji, a storytelling grandmother, says `line` to a listener who replied to `her_question`. Does it mention her own past, her family, her habits, or somebody she knows or knew?',
     criteria: {
       true: 'It mentions something that Ajji or somebody of hers did, had, said or lived through, or says that it was the same for her',
       false: 'It says at most how she feels now about what the listener said',
+    },
+  },
+};
+/** Also when she asked what will happen. @type {Record<string, PrismQuestion>} */
+const whenGuessing = {
+  verdict: {
+    type: 'noul',
+    instructions: 'Ajji, a storytelling grandmother, says `line` to a listener who replied to `her_question`. Does it tell or hint whether the listener guessed right, or what will happen in the story?',
+    criteria: {
+      true: 'It says or hints that a guess is right, wrong, close, likely or clever, or what comes next',
+      false: 'It leaves a guess open, or it has nothing to do with a guess',
     },
   },
 };
@@ -86,7 +91,7 @@ const whenPainful = {
 };
 
 /** Words that say how good a guess is. Before the moment none may be heard, in whatever sense. */
-const VERDICT = /^(ಸರಿ|ತಪ್ಪ|ನಿಜ|ಕರೆಕ್ಟ|ಹೌದು|ಹೌದೌದು|ಅಲ್ಲ$|ಇಲ್ಲ$|ಇಲ್ವ|ಖಂಡಿತ|ಊಹೆ|ಊಹಿಸ|ಜಾಣ|ಹತ್ರ|ಬುದ್ಧಿ|ಗೆದ್ದ|ಅದೇ$)|ಬಹುದು|ಬೋದು$/u;
+const VERDICT = /^(ಸರಿ|ತಪ್ಪ|ನಿಜ|ಕರೆಕ್ಟ|ಹೌದು|ಹೌದೌದು|ಅಲ್ಲ$|ಇಲ್ಲ$|ಇಲ್ವ|ಖಂಡಿತ|ಊಹೆ|ಊಹಿಸ|ಜಾಣ|ಹತ್ರ|ಬುದ್ಧಿ|ಗೆದ್ದ|ಒಳ್ಳೆ|ಸುಲಭ|ಅದೇ$)|ಬಹುದು|ಬೋದು$/u;
 /** Beside something painful. */
 const OUT_OF_PLACE = /^(ಖುಷಿ|ಸಂತೋಷ|ಮಜಾ|ಭಲೇ|ಶಭಾಷ್|ಸೂಪರ್|ನಗು|ನಗ್ತ)|ಬೇಕು$|ಬೇಡ$/u;
 /** Calling the listener a man or a woman, by a word or by the end of one that follows "you". */
@@ -130,15 +135,19 @@ export function reactionTo({ woman, herQuestion, reply, painful, told }) {
       `YOU ASKED:\n${quoted(herQuestion.kn)}`,
     ].join('\n\n'),
     request: ({ question }) =>
-      `THE LISTENER REPLIED:\n${quoted(question)}\n\n${painful ? 'This is painful for them. Write one gentle line' : 'Write one or two lines'}, starting with "aside |".`,
+      `THE LISTENER REPLIED:\n${quoted(question)}\n\n${painful ? 'This is painful for them. Write one gentle line' : beforeMoment ? 'This may be a guess. Don\'t repeat it, praise it or judge it. Write one line that only keeps them listening' : 'Write one or two lines'}, starting with "aside |".`,
     fits: { question: responds, state: { her_question: herQuestion.kn } },
     name: woman,
     written,
     isAllowed: (kn) => suits(kn) && !namesHerFather(kn) && !tellsOfHerPast(kn, reply, woman.kn) && !copiedRun(kn, written),
     state: (line, before) => ({ line, before, woman: woman.kn, her_question: herQuestion.kn }),
     otherCitations: () => [],
-    behind: () => [],
-    checks: Object.fromEntries(Object.entries({ ...always, ...(painful && whenPainful) }).map(([id, question]) => [id, { question, most: MOST }])),
+    // Without it, taking up an oar became "to conceive" in a caption: ಹುಟ್ಟು is also birth.
+    behind: () => [`She had asked: ${herQuestion.en}`],
+    // Only before the moment is there anything to guess. Elsewhere it refused "go on listening" at 0.83.
+    checks: Object.fromEntries(
+      Object.entries({ ...always, ...(beforeMoment && whenGuessing), ...(painful && whenPainful) }).map(([id, question]) => [id, { question, most: id === 'verdict' ? MOST_VERDICT : MOST }]),
+    ),
     line: (kn, en) => ({ type: 'aside', kn, en }),
   };
 }

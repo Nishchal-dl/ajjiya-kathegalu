@@ -51,9 +51,9 @@ const ROUNDS = 2;
 const MOST_LINES = 4;
 /**
  * Cloudflare's free plan stops a request of the app at 50 calls to elsewhere. This is what is left when the
- * recording is heard and sorted, every round is written and checked in full, and all is voiced and captioned.
+ * recording is heard and sorted, a reply in two requests, every round is written and checked in full, and all is voiced and captioned.
  */
-const SPARE_CALLS = 50 - 2 - ROUNDS * DRAFTS * (2 + MOST_LINES) - (MOST_LINES + 1);
+const SPARE_CALLS = 50 - 3 - ROUNDS * DRAFTS * (2 + MOST_LINES) - (MOST_LINES + 1);
 /** Letters and signs. A homely sentence has about 60. */
 const LONGEST_LINE = 200;
 /** A line answers the question from this score up, as in the prototype. NOT TUNED. */
@@ -241,9 +241,12 @@ async function checked(sarvam, source, { question, previous }, lines, spare, orN
   }
 }
 
+/** The real model wrote it when a listener doubted it. She never claims to be human. */
+const SAYS_SHE_IS_REAL = /ನಿಜವಾದ (ಅಜ್ಜಿ|ಮನುಷ್ಯ|ವ್ಯಕ್ತಿ)|(ನಾನು|ನಾನೂ) ಮನುಷ್ಯ/u;
+
 /** What the program itself can tell about a line. @param {string} kn @param {Source} source */
 const isSayable = (kn, { name, isAllowed }) =>
-  lengthOf(kn) > 0 && lengthOf(kn) <= LONGEST_LINE && !otherLetters(kn) && !genderedAddress(kn).length && !childAfterName(kn, [name.kn]) && isAllowed(kn);
+  lengthOf(kn) > 0 && lengthOf(kn) <= LONGEST_LINE && !otherLetters(kn) && !genderedAddress(kn).length && !childAfterName(kn, [name.kn]) && !SAYS_SHE_IS_REAL.test(kn) && isAllowed(kn);
 
 /** @param {import('../shared/sarvam.js').PrismAnswer} answer */
 const scoreOf = (answer) => (answer.type === 'noul' ? answer.noul : 0);
@@ -294,7 +297,7 @@ function bestOf(drafts, { written, asOne }) {
 const captionMessages = (lines, { type, name, behind }) => [
   {
     role: 'system',
-    content: `You write the English captions of what a warm Kannada grandmother says aloud. Put each numbered sentence into one short, plain spoken English sentence. Say exactly what it says: add nothing and leave nothing out. ಮಗು, when she speaks to the listener, is "child". ${name.kn} is written ${name.en}.
+    content: `You write the English captions of what a warm Kannada grandmother says aloud. Put each numbered sentence into one short, plain spoken English sentence. Say exactly what it says: add nothing and leave nothing out. ಮಗು, when she speaks to the listener, is "child". ಕೇಳು and ಕೇಳ್ತಾ ಇರು, said to the listener, are "listen" and "keep listening", not "ask". ${name.kn} is written ${name.en}.
 Under a sentence, "from" shows what it comes from. Use it only to choose the right meaning of her words. Never put anything into the caption that is only there. ${type === 'book' ? `ಅವಳು is "she": the grandmother tells of ${name.en}, and never speaks as her.` : 'The grandmother speaks of herself, so ನಾನು is "I" and ನನ್ನ is "my", although "from" calls her "she".'}
 OUTPUT: one line for each numbered sentence and nothing else: number | English sentence`,
   },

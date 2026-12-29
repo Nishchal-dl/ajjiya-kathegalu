@@ -28,7 +28,7 @@ function send(fields, { cookie = '', headers, path = '/api/reply' } = {}) {
  */
 async function reply(words, { at = endOfAct1, heard = at, finds, draft = asides(...KIND), cookie } = {}) {
   await standIn.reply('hear', { value: words });
-  if (finds) await standIn.reply('prism', { value: finds });
+  if (finds) await standIn.reply('prism', { value: finds }, { times: 2 });
   await standIn.reply('chat', { value: '1 | You learnt it anyway, child!\n2 | I like that stubbornness.' }, { when: 'English captions', always: true });
   await standIn.reply('chat', { value: draft }, { always: true });
   const response = await send({ line: lines[heard].id, replyTo: lines[at].id }, { cookie });
@@ -110,6 +110,8 @@ describe('a reply', () => {
 describe('what is not a reply', () => {
   test.each([
     ['a question about the story', { about: 'story', told: 0.02, later: 0.02 }, 'not-in-book'],
+    ['a question that looks like a reply too', { about: { reply: 0.5, story: 0.45 }, asks: 0.87, told: 0.02, later: 0.02 }, 'not-in-book'],
+    ['whether she is real, asked by itself', { whatSheIs: 0.56 }, 'ai-character'],
     ['one that comes later', { about: 'story', told: 0.02, later: 0.4 }, 'coming-later'],
     ['whether she is real', { about: 'real' }, 'ai-character'],
     ['whether she is real, beside a reply', { about: { reply: 0.55, real: 0.4 } }, 'ai-character'],
@@ -119,8 +121,12 @@ describe('what is not a reply', () => {
     expect(answer).toEqual({ recording: expected, asked: 'ಅವಳು ಯಾಕೆ ಹಾಗೆ ಮಾಡಿದ್ಲು?' });
     expect(cookie).toBeUndefined();
     expect([await count('replies'), await count('listeners')]).toEqual([0, 0]);
-    // All of the sorting is one request.
-    expect(await standIn.requests('prism')).toHaveLength(1);
+    // Whether they ask anything is judged without the story beside it, where replies look like questions.
+    const sorting = (await standIn.requests('prism')).map(({ json }) => json);
+    expect(sorting).toHaveLength(2);
+    const alone = sorting.find(({ state }) => !state.told);
+    expect(Object.keys(alone.state).sort()).toEqual(['her_question', 'question', 'woman']);
+    expect(Object.keys(alone.questions)).toEqual(['asks', 'guess', 'whatSheIs']);
   });
 
   test('a question the book answers gets book lines with their pages', async () => {
@@ -128,6 +134,28 @@ describe('what is not a reply', () => {
     expect(answer).toMatchObject({ asked: 'ಯಾರು ಬೇಡ ಅಂದ್ರು?', lines: [{ line: { type: 'book', passages: [{ page: 13 }] } }] });
     expect(answer.replied).toBeUndefined();
     expect(await saved()).toEqual([]);
+  });
+
+  test('a reply that Prism takes for a question, but that has no form of one, is not lost', async () => {
+    const { answer } = await reply('ನನ್ನ ಗಂಡ ಕೆಲ್ಸಕ್ಕೆ ಹೋಗ್ಬೇಡ ಅಂತ ಹೊಡೀತಿದ್ದ.', { finds: { about: { reply: 0.65, story: 0.23 }, asks: 0.8, painful: 0.89, told: 0.6 } });
+    expect(answer.replied).toBe(true);
+    expect(await saved()).toHaveLength(1);
+  });
+
+  test.each(['ನೀವು ನಿಜವಾದ ಅಜ್ಜಿನಾ?', 'ನೀವು ಬದುಕಿದೀರಾ ಅಜ್ಜಿ?', 'ನೀವು ಮನುಷ್ಯರೇ ಅಲ್ಲ.', 'ನೀನು ಎಐ ಅಲ್ವಾ?'])('"%s" is about what she is, whatever Prism finds', async (words) => {
+    expect((await reply(words)).answer).toEqual({ recording: 'ai-character', asked: words });
+    expect(await saved()).toEqual([]);
+  });
+
+  test('"is this a real story?" is not about what she is', async () => {
+    expect((await reply('ನೀವು ಹೇಳೋದು ನಿಜವಾದ ಕಥೆನಾ?')).answer.recording).not.toBe('ai-character');
+  });
+
+  test('a guess said like a question is a reply, but only before the moment and without "why"', async () => {
+    const finds = { about: { reply: 0.6, story: 0.35 }, asks: 0.77, guess: 0.91, told: 0.02, later: 0.02 };
+    expect((await reply('ದೋಣಿ ತಗೊಂಡು ಹೋಗ್ತಾಳಾ?', { finds, at: beforeMoment })).answer.replied).toBe(true);
+    expect((await reply('ದೋಣಿ ತಗೊಂಡು ಹೋಗ್ತಾಳಾ?', { finds })).answer.recording).toBe('not-in-book');
+    expect((await reply('ಯಾರೂ ಯಾಕೆ ಹೋಗ್ಲಿಲ್ಲ?', { finds, at: beforeMoment })).answer.recording).toBe('not-in-book');
   });
 
   test('when it is doubtful it counts as a reply', async () => {
@@ -152,7 +180,7 @@ describe('what the writer sees', () => {
     const [draft] = await standIn.requests('chat');
     for (const wanted of [lines[beforeMoment].kn, REPLY]) expect(draft.json.messages[1].content).toContain(wanted);
     expect(draft.json.messages[1].content).toContain('ದೋಣಿ ಹುಟ್ಟು ಹಿಡೀಬೇಕ');
-    const [, ...afterSorting] = await standIn.requests('prism');
+    const [, , ...afterSorting] = await standIn.requests('prism');
     for (const secret of secrets) expect(JSON.stringify([await standIn.requests('chat'), afterSorting])).not.toContain(secret);
   });
 
@@ -236,12 +264,24 @@ describe('what she never says in a reaction', () => {
     }
   });
 
-  test.each(['fact', 'verdict', 'memory'])('whatever Prism finds a problem in: %s', async (problem) => {
+  test.each(['fact', 'memory'])('whatever Prism finds a problem in: %s', async (problem) => {
     await standIn.reply('prism', { value: { [problem]: 0.6 } }, { when: `"line":"${KIND[1]}"`, always: true });
     // The other line may lean on it, so nothing of that draft is said.
     expect((await reply(REPLY)).answer).toEqual(RECORDED);
     expect(await standIn.requests('speak')).toEqual([]);
     expect(await saved()).toEqual([row]);
+  });
+
+  test('a hint at whether a guess is right, which is asked about only before the moment', async () => {
+    await standIn.reply('prism', { value: { verdict: 0.45 } }, { when: `"line":"${KIND[1]}"`, always: true });
+    expect((await reply(REPLY, { at: beforeMoment })).answer).toEqual(RECORDED);
+    expect((await standIn.requests('chat'))[0].json.messages[1].content).toContain('Write one line that only keeps them listening');
+    expect(Object.keys((await checks())[0].questions)).toEqual(['fact', 'memory', 'verdict']);
+  });
+
+  test('that she is real', async () => {
+    expect((await reply(REPLY, { draft: asides('ನಾನು ನಿಜವಾದ ಅಜ್ಜಿ ಮಗು.') })).answer).toEqual(RECORDED);
+    expect(await checks()).toEqual([]);
   });
 
   test('more than two sentences', async () => {
@@ -256,7 +296,7 @@ describe('something painful', () => {
 
   test('gets a quiet line, checked for advice and cheerfulness too', async () => {
     expect((await reply(LOSS, { finds: painful, draft: asides(GENTLE) })).answer).toMatchObject({ replied: true, lines: [{ line: { kn: GENTLE } }] });
-    expect(Object.keys((await checks())[0].questions)).toEqual(['fact', 'verdict', 'memory', 'advice', 'cheerful']);
+    expect(Object.keys((await checks())[0].questions)).toEqual(['fact', 'memory', 'advice', 'cheerful']);
     expect((await standIn.requests('chat'))[0].json.messages[1].content).toContain('painful');
   });
 
