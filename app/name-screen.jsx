@@ -56,17 +56,20 @@ export function NameScreen({ episode, recordings, onDone }) {
         <div class="acts" />
       </header>
       <Ajji speaking={state.speaking} />
-      <section class="stage talking">
+      <section class="stage talking naming">
+        {/* Above her words, so that it is in sight on the smallest phone too. */}
+        {state.mode === 'asking' && note && (
+          <div class="warning">
+            <ContentNote note={note} />
+            <Link to="/" class="quiet">
+              {text.chooseAnother.kn}
+            </Link>
+          </div>
+        )}
         <Words state={state} captions={captions} onHear={() => tap({ type: 'hear' })} />
       </section>
       <div class="controls naming">
-        {state.mode === 'asking' && <ContentNote note={note} />}
         <Buttons state={state} send={tap} />
-        {state.mode === 'asking' && note && (
-          <Link to="/" class="quiet">
-            {text.chooseAnother.kn}
-          </Link>
-        )}
       </div>
     </main>
   );

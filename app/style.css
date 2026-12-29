@@ -461,7 +461,7 @@ button.kannada {
   height: 60px;
 }
 
-/* The name screen: three rows to choose from, and sometimes a warning above them. */
+/* The name screen: up to three rows to choose from. */
 .controls.naming {
   gap: 4px;
   height: auto;
@@ -477,6 +477,15 @@ button.kannada {
 
 .talking .quiet {
   gap: 8px;
+}
+
+.talking.naming {
+  flex-direction: column;
+}
+
+.warning {
+  flex-shrink: 0;
+  padding-top: 12px;
 }
 
 /* She heard the tap and is ending her line. */
@@ -637,6 +646,14 @@ button.kannada {
     width: 88px;
     height: 88px;
     margin-top: 6px;
+  }
+
+  .naming .kannada {
+    font-size: 23px;
+  }
+
+  .controls.naming {
+    min-height: 140px;
   }
 
   .controls {
