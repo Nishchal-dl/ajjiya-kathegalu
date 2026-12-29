@@ -96,7 +96,7 @@ const VERDICT = /^(ಸರಿ|ತಪ್ಪ|ನಿಜ|ಕರೆಕ್ಟ|ಹೌದ
 const OUT_OF_PLACE = /^(ಖುಷಿ|ಸಂತೋಷ|ಮಜಾ|ಭಲೇ|ಶಭಾಷ್|ಸೂಪರ್|ನಗು|ನಗ್ತ)|ಬೇಕು$|ಬೇಡ$/u;
 /** Calling the listener a man or a woman, by a word or by the end of one that follows "you". */
 const CLEVER_BOY_OR_GIRL = /^(ಜಾಣ[ೆನ]?|ಹುಡುಗ|ಹುಡುಗಿ)$/u;
-const HE_OR_SHE = /(ವ|ೋ)[ಳನ]ು$/u;
+const HE_OR_SHE = /(ವ|ೋ)[ಳನ]ು$|ದ್ಲು$/u;
 
 /** @param {number} number @returns {PrismQuestion} */
 const responds = (number) => ({

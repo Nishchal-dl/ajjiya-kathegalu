@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { text } from '../../app/text.js';
-import { allLines, button, hearTo, mainLines, open, preparePhone } from './phone.js';
+import { allLines, button, hearTo, knownListener, mainLines, open, preparePhone } from './phone.js';
 
 const [first, second] = holeyaDari.episodes;
 
 test('a listener picks a book from the shelf and hears an episode to its end', async ({ page }) => {
   await preparePhone(page, 2);
+  await knownListener(page);
   await page.goto('/');
   await expect(page.getByText(text.aboutAjji.kn)).toBeVisible();
   await expect(page.getByText(text.aboutAjji.en)).toBeVisible();

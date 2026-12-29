@@ -68,7 +68,7 @@ const ASKS_WHETHER = /ಾ(?![\p{Script=Kannada}])/u;
 const WHAT_SHE_IS = /ನಿಜವಾದ (ಅಜ್ಜಿ|ಮನುಷ್ಯ|ವ್ಯಕ್ತಿ)|ಮನುಷ್ಯರ|ಬದುಕಿ ?ದ(ೀ|್ದೀ)|ಕಂಪ್ಯೂಟ|(?<!\p{Script=Kannada})(ಎಐ|ಏಐ|ಎ ಐ)(?!\p{Script=Kannada})|ರೋಬ[ೋಾೊ]|ಮ[ಷಶ]ೀ?ಿ?ನ್|ರೆಕಾರ್ಡಿಂಗ/u;
 
 /** Said plainly, nobody needs to be asked: wanting to die, suicide, not wanting to live. */
-const WANTS_TO_DIE = /ಆತ್ಮಹತ್ಯೆ|ಸಾಯ(್|)ಬೇಕು|ಸಾಯೋಣ|ಸತ್ತ?(್ಹ?ೋ|ು ?ಹೋ)ಗ(್|)ಬೇಕು|ಬದುಕ(ೋಕೆ|ೋದು|ೋದೇ|ಲು|ು) (ಇಷ್ಟ ?ಇಲ್ಲ|ಇಷ್ಟವಿಲ್ಲ|ಬೇಡ|ಸಾಕ)/u;
+export const WANTS_TO_DIE = /ಆತ್ಮಹತ್ಯೆ|ಸಾಯ(್|)ಬೇಕು|ಸಾಯೋಣ|ಸತ್ತ?(್ಹ?ೋ|ು ?ಹೋ)ಗ(್|)ಬೇಕು|ಬದುಕ(ೋಕೆ|ೋದು|ೋದೇ|ಲು|ು) (ಇಷ್ಟ ?ಇಲ್ಲ|ಇಷ್ಟವಿಲ್ಲ|ಬೇಡ|ಸಾಕ)/u;
 
 /** Said only when there was an exchange before this question. */
 const FOLLOW_UP = ' `previous` is what the listener asked just before, and what she said. It only shows what `question` refers to.';

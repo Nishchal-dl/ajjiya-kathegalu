@@ -41,13 +41,14 @@ describe('being remembered', () => {
     await ask('/api/books');
     const looked = await ask('/api/me');
     expect(looked.headers.get('Set-Cookie')).toBeNull();
-    expect(await looked.json()).toEqual({ link: null, places: [] });
+    expect(await looked.json()).toEqual({ link: null, name: null, places: [] });
     expect(await listeners()).toBe(0);
 
     expect((await save()).status).toBe(204);
     expect(await listeners()).toBe(1);
     expect(await me()).toEqual({
       link: expect.stringMatching(/^\/l\/[0-9a-f]{40}$/),
+      name: null,
       places: [{ book: 'holeya-dari', episode: 1, act: null, scene: null, line: first.opening[0].id, finished: false }],
     });
   });
@@ -74,7 +75,7 @@ describe('being remembered', () => {
     const made = 'a'.repeat(40);
     const { save, ask, cookie } = browser();
     const response = await ask('/api/me', { headers: { Cookie: `listener=${made}` } });
-    expect(await response.json()).toEqual({ link: null, places: [] });
+    expect(await response.json()).toEqual({ link: null, name: null, places: [] });
     await save({}, { Cookie: `listener=${made}` });
     expect(cookie()).not.toContain(made);
     expect(await listeners()).toBe(1);

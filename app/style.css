@@ -151,12 +151,15 @@ h2 {
   color: var(--cotton);
 }
 
-.your-turn .controls .quiet,
+.your-turn .quiet,
+.your-turn .about-ajji,
+.your-turn .content-note,
+.your-turn .helpline,
 .your-turn .more {
   color: var(--cotton);
 }
 
-.your-turn :is(.small, .caption, .page-tag, .captions-mark),
+.your-turn :is(.small, .caption, .english, .page-tag, .captions-mark),
 .your-turn .line.ajjis-words :is(.small, .caption) {
   border-color: var(--on-maroon);
   color: var(--on-maroon);
@@ -166,6 +169,10 @@ h2 {
   border-color: var(--on-maroon);
   background: var(--on-maroon);
   color: var(--maroon);
+}
+
+.your-turn .content-note {
+  border-color: var(--on-maroon);
 }
 
 .your-turn .line:not([aria-current], :has(:focus-visible)) {
@@ -278,6 +285,7 @@ h2 {
 .acts {
   display: flex;
   gap: 6px;
+  min-height: 4px;
   padding: 0 24px;
 }
 
@@ -453,6 +461,33 @@ button.kannada {
   height: 60px;
 }
 
+/* The name screen: up to three rows to choose from. */
+.controls.naming {
+  gap: 4px;
+  height: auto;
+  min-height: 168px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.about-ajji {
+  color: var(--ajji);
+  font-size: 18px;
+}
+
+.talking .quiet {
+  gap: 8px;
+}
+
+.talking.naming {
+  flex-direction: column;
+}
+
+.warning {
+  flex-shrink: 0;
+  padding-top: 12px;
+}
+
 /* She heard the tap and is ending her line. */
 .button.finishing {
   border: 2px solid var(--maroon);
@@ -611,6 +646,14 @@ button.kannada {
     width: 88px;
     height: 88px;
     margin-top: 6px;
+  }
+
+  .naming .kannada {
+    font-size: 23px;
+  }
+
+  .controls.naming {
+    min-height: 140px;
   }
 
   .controls {
