@@ -4,7 +4,7 @@ import { openReviewPage, openWorkshop, starts } from './shop.js';
 
 /** @typedef {import('./shop.js').Workshop} Workshop */
 /** @typedef {import('./shop.js').ReviewPage} ReviewPage */
-export { scanImage, scanPdf } from './shop.js';
+export { clip, scanImage, scanPdf } from './shop.js';
 
 afterAll(() => starts.clear());
 

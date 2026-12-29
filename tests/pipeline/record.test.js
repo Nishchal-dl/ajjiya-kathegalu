@@ -3,7 +3,7 @@ import { MPEGDecoder } from 'mpg123-decoder';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { steps } from '../../pipeline/steps.js';
 import { approve, edited, EPISODE, linesOf, scripting } from './scripting.js';
-import { reviewPage, workshop } from './workshop.js';
+import { clip, reviewPage, workshop } from './workshop.js';
 
 /** @type {import('./workshop.js').Workshop} */
 let shop;
@@ -26,25 +26,6 @@ const latest = () => shop.json(`${EPISODE}/recording.json`);
 const clips = () => shop.files('work/life/clips');
 /** @returns {Promise<any[]>} */
 const scriptLines = async () => (await (await review()).look()).data.parts.flatMap((/** @type {any} */ p) => p.lines);
-
-/** A WAV clip: silence, a tone, silence. @param {{ before?: number, sound?: number, after?: number, loud?: number }} [of] */
-function clip({ before = 0.5, sound = 0.6, after = 0.7, loud = 6000 } = {}) {
-  const samples = Int16Array.from({ length: Math.round((before + sound + after) * RATE) }, (_, i) => {
-    const at = i / RATE - before;
-    return at >= 0 && at < sound ? loud * Math.sin(2 * Math.PI * 300 * at + 1) : 0;
-  });
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0);
-  header.writeUInt32LE(36 + samples.byteLength, 4);
-  header.write('WAVEfmt ', 8);
-  header.writeUInt32LE(16, 16);
-  for (const [at, n] of [[20, 1], [22, 1], [32, 2], [34, 16]]) header.writeUInt16LE(n, at);
-  header.writeUInt32LE(RATE, 24);
-  header.writeUInt32LE(RATE * 2, 28);
-  header.write('data', 36);
-  header.writeUInt32LE(samples.byteLength, 40);
-  return Buffer.concat([header, Buffer.from(samples.buffer)]).toString('base64');
-}
 
 /** Where sound really starts and stops in an MP3, and how loud each stretch is. @param {string} path */
 async function heard(path) {
