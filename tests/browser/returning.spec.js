@@ -31,7 +31,7 @@ async function finished(page, book, episode) {
 
 test('closing the page and coming back starts at the scene reached, with earlier lines still there', async ({ page }) => {
   await open(page, '/holeya-dari/1');
-  expect(await me(page)).toEqual({ link: null, places: [] });
+  expect(await me(page)).toEqual({ link: null, name: null, places: [] });
   await button(page, text.play).click();
   const start = startOf(first, 0, 1);
   await hearTo(page, first, start + 1);
