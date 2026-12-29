@@ -10,7 +10,7 @@ import { writeAnswer } from './answers.js';
 import { partAt } from './episodes.js';
 import { saveReply } from './listeners.js';
 import { answerLive, hear } from './live.js';
-import { answerTo, previousOf, speechFields, takeSpeech } from './questions.js';
+import { HELP, answerTo, previousOf, speechFields, takeSpeech } from './questions.js';
 import { reactionTo } from './reactions.js';
 import { sortReply } from './sorting.js';
 
@@ -41,11 +41,10 @@ export async function takeReply(request, env, context) {
     if (!words) return { recording: 'not-heard' };
     const { told, later, elsewhere } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
     const heard = { question: words, previous: previousOf(form) };
-    const { isReply, wantsToDie, painful, sorted } = await sortReply(sarvam, { ...heard, herQuestion: herQuestion.kn, beforeMoment: which === 'before-moment', woman: found.book.woman.kn, told, later, elsewhere }, time.signal);
+    const { isReply, painful, sorted } = await sortReply(sarvam, { ...heard, herQuestion: herQuestion.kn, beforeMoment: which === 'before-moment', woman: found.book.woman.kn, told, later, elsewhere }, time.signal);
 
     if (isReply) await saveReply(request, env, headers, { book, episode, question: which, words });
-    // Nothing is made up on the spot for somebody who says this.
-    if (wantsToDie) return { recording: 'reaction', replied: true };
+    if (sorted.wantsToDie) return HELP;
     if (!isReply) return answerTo(sarvam, found, heard, sorted, told, time);
 
     // Not `told`: they may have heard the moment since, and come back to this question.

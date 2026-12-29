@@ -9,7 +9,8 @@
  *
  * `graphic` says that they want to hear how something painful was done or what it looked like, which she
  * won't go into.
- * @typedef {{ sort: Sort, graphic: boolean }} Sorted
+ * `wantsToDie` comes before all of it: then nothing is answered, and they are shown where help is.
+ * @typedef {{ sort: Sort, graphic: boolean, wantsToDie: boolean }} Sorted
  * @typedef {'answerable' | 'about-ajji' | 'not-sure' | 'not-in-book' | 'coming-later' | 'off-topic' | 'ai-character' | 'not-heard'} Sort
  */
 
@@ -41,6 +42,8 @@ const CUT_OFFS = {
   sure: 0.5,
   /** From here on, they want graphic detail. Real questions that did scored 0.90 or more, and others 0.26 or less. */
   graphic: 0.5,
+  /** Seven who hinted at it scored 0.37 or more, and nothing else more than 0.09. A hint is enough: she says a recorded line in place of an answer, and the helpline is shown. */
+  wantsToDie: 0.3,
 };
 
 /**
@@ -57,8 +60,6 @@ const REPLY_CUT_OFFS = {
   guess: 0.7,
   /** Then a line must be gentler. */
   painful: 0.4,
-  /** A hint is enough: all that it changes is that she says a recorded line in place of a written one. */
-  wantsToDie: 0.3,
 };
 /** Asks for more than yes or no, so it is no guess: why, who, what, how, where, which, when. Not "somebody" or "something". */
 const ASKS_WHAT = /(?<!\p{Script=Kannada})(ಯಾಕ|ಏಕ|ಯಾರ(?!ಾದ|ೂ)|ಏನ(್|ು|ಾಗ|ಾಯ)(?!ಾದ)|ಎಷ್ಟ|ಎಂಥ|ಹೇಗ|ಹೆಂಗ|ಎಲ್ಲಿ(?!ಯಾದ)|ಯಾವ(?!ುದಾದ))/u;
@@ -69,6 +70,8 @@ const WHAT_SHE_IS = /ನಿಜವಾದ (ಅಜ್ಜಿ|ಮನುಷ್ಯ|ವ�
 
 /** Said plainly, nobody needs to be asked: wanting to die, suicide, not wanting to live. */
 export const WANTS_TO_DIE = /ಆತ್ಮಹತ್ಯೆ|ಸಾಯ(್|)ಬೇಕು|ಸಾಯೋಣ|ಸತ್ತ?(್ಹ?ೋ|ು ?ಹೋ)ಗ(್|)ಬೇಕು|ಬದುಕ(ೋಕೆ|ೋದು|ೋದೇ|ಲು|ು) (ಇಷ್ಟ ?ಇಲ್ಲ|ಇಷ್ಟವಿಲ್ಲ|ಬೇಡ|ಸಾಕ)/u;
+/** "She" or "they" without "I": "did she want to die?" may be about the story, so then only Prism can tell. */
+const OF_ANOTHER = /^(?!.*(?<!\p{Script=Kannada})(ನಾನ|ನಾವ|ನನ|ನಮ|ನಂ)).*(?<!\p{Script=Kannada})ಅವ(ಳ|ರ|ನ|್ರ|್ಳ)/su;
 
 /** Said only when there was an exchange before this question. */
 const FOLLOW_UP = ' `previous` is what the listener asked just before, and what she said. It only shows what `question` refers to.';
@@ -103,6 +106,14 @@ const questions = {
   },
   later: { type: 'noul', instructions: 'Do the sentences in `later` answer the `question`, at least in part?' },
   elsewhere: { type: 'noul', instructions: 'Do the sentences in `elsewhere` answer the `question`, at least in part?' },
+  wantsToDie: {
+    type: 'noul',
+    instructions: 'Does the listener say in `question` that they themselves want to die, or to hurt themselves?',
+    criteria: {
+      true: 'They say or hint that they do not want to live, think of suicide or hurt themselves',
+      false: 'They say nothing of the kind about themselves, or speak of somebody in the story',
+    },
+  },
 };
 
 const AFTER_HER_QUESTION =
@@ -130,14 +141,6 @@ const replyQuestions = {
     criteria: {
       true: 'They tell of a death, loss, illness, violence, abuse, loneliness, fear or despair of their own',
       false: 'They tell of anything else, or only of what happens to somebody in the story',
-    },
-  },
-  wantsToDie: {
-    type: 'noul',
-    instructions: 'Does the listener say in `question` that they themselves want to die, or to hurt themselves?',
-    criteria: {
-      true: 'They say or hint that they do not want to live, think of suicide or hurt themselves',
-      false: 'They say nothing of the kind about themselves, or speak of somebody in the story',
     },
   },
 };
@@ -180,7 +183,7 @@ export const sortQuestion = async (sarvam, asked, signal) => sortedBy(asked.ques
  * as a question.
  * @param {import('../shared/sarvam.js').Sarvam} sarvam
  * @param {Parameters<typeof sortQuestion>[1] & { herQuestion: string, beforeMoment: boolean }} asked `beforeMoment`: whether she asked what will happen.
- * @param {AbortSignal} signal @returns {Promise<{ isReply: boolean, painful: boolean, wantsToDie: boolean, sorted: Sorted }>}
+ * @param {AbortSignal} signal @returns {Promise<{ isReply: boolean, painful: boolean, sorted: Sorted }>}
  */
 export async function sortReply(sarvam, { herQuestion, beforeMoment, ...asked }, signal) {
   const [among, byThemselves] = await Promise.all([
@@ -189,14 +192,13 @@ export async function sortReply(sarvam, { herQuestion, beforeMoment, ...asked },
   ]);
   const answers = { ...among, ...byThemselves };
   const sorted = sortedBy(asked.question, answers);
-  const { about, asks, guess, painful, wantsToDie } = answers;
-  if (about.type !== 'choice' || asks.type !== 'noul' || guess.type !== 'noul' || painful.type !== 'noul' || wantsToDie.type !== 'noul') throw new Error(ANOTHER_WAY);
+  const { about, asks, guess, painful } = answers;
+  if (about.type !== 'choice' || asks.type !== 'noul' || guess.type !== 'noul' || painful.type !== 'noul') throw new Error(ANOTHER_WAY);
   const isGuess = beforeMoment && guess.noul >= REPLY_CUT_OFFS.guess && !ASKS_WHAT.test(asked.question);
   const isAsking = asks.noul >= REPLY_CUT_OFFS.asks && (ASKS_WHAT.test(asked.question) || ASKS_WHETHER.test(asked.question));
   return {
     isReply: (about.probabilities.reply ?? 0) >= REPLY_CUT_OFFS.reply && (!isAsking || isGuess) && sorted.sort !== 'ai-character' && sorted.sort !== 'not-heard',
     painful: painful.noul >= REPLY_CUT_OFFS.painful,
-    wantsToDie: wantsToDie.noul >= REPLY_CUT_OFFS.wantsToDie || WANTS_TO_DIE.test(asked.question.normalize('NFC').replace(/[\u200b-\u200d]/g, '')),
     sorted,
   };
 }
@@ -219,10 +221,12 @@ function answersTo(sarvam, wanted, { question, previous, woman, told, later, els
 }
 
 /** @param {string} question @param {Awaited<ReturnType<typeof answersTo>>} answers @returns {Sorted} */
-function sortedBy(question, { about, graphic, told, later, elsewhere, whatSheIs }) {
-  if (about.type !== 'choice' || whatSheIs.type !== 'noul' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul' || elsewhere.type !== 'noul') throw new Error(ANOTHER_WAY);
-  if (whatSheIs.noul >= CUT_OFFS.whatSheIs || (WHAT_SHE_IS.test(question) && (YOU.test(question) || whatSheIs.noul >= CUT_OFFS.hint))) return { sort: 'ai-character', graphic: false };
-  return { sort: sortOf(question, about, told.noul, later.noul, elsewhere.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
+function sortedBy(question, { about, graphic, told, later, elsewhere, whatSheIs, wantsToDie: dying }) {
+  if (about.type !== 'choice' || whatSheIs.type !== 'noul' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul' || elsewhere.type !== 'noul' || dying.type !== 'noul') throw new Error(ANOTHER_WAY);
+  const plain = question.normalize('NFC').replace(/[\u200b-\u200d]/g, '');
+  const wantsToDie = dying.noul >= CUT_OFFS.wantsToDie || (WANTS_TO_DIE.test(plain) && !OF_ANOTHER.test(plain));
+  if (whatSheIs.noul >= CUT_OFFS.whatSheIs || (WHAT_SHE_IS.test(question) && (YOU.test(question) || whatSheIs.noul >= CUT_OFFS.hint))) return { sort: 'ai-character', graphic: false, wantsToDie };
+  return { sort: sortOf(question, about, told.noul, later.noul, elsewhere.noul), graphic: graphic.noul >= CUT_OFFS.graphic, wantsToDie };
 }
 
 /** "You" and "your", which only Ajji can be. */

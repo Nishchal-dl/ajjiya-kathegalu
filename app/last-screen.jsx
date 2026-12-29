@@ -1,11 +1,11 @@
 // What a listener sees when the episode is over, below Ajji: the real pages first.
-import { Helpline } from './content-note.jsx';
+import { Helpline, needsHelpline } from './content-note.jsx';
 import { ForwardIcon } from './icons.jsx';
 import { Link } from './router.jsx';
 import { text } from './text.js';
 
-/** @param {{ story: import('./listening.jsx').Story, onListenAgain: () => void }} props */
-export function LastScreen({ story: { book, episode }, onListenAgain }) {
+/** @param {{ story: import('./listening.jsx').Story, helpline: boolean, onListenAgain: () => void }} props */
+export function LastScreen({ story: { book, episode }, helpline, onListenAgain }) {
   const address = `/${book.book}/${episode.episode}`;
   // Its name is all that is told: not its hook, its subject or its moment.
   const next = episode.ending.kind === 'teaser' ? book.episodes.find((e) => e.episode > episode.episode) : undefined;
@@ -33,7 +33,7 @@ export function LastScreen({ story: { book, episode }, onListenAgain }) {
           </span>
         </Link>
       )}
-      <Helpline note={episode.contentNote} />
+      {(helpline || needsHelpline(episode.contentNote)) && <Helpline />}
       <button class="quiet" onClick={onListenAgain}>
         {text.listenAgain.kn}
       </button>

@@ -92,6 +92,21 @@ describe('a reaction', () => {
     expect(send(recorded.state, [said])).toMatchObject({ mode: 'playing', line: 'a2' });
   });
 
+  test('to somebody who wants to die shows the helpline, which stays for the rest of the episode', () => {
+    const help = answered({ recording: 'reaction', replied: true, helpline: true });
+    expect(after(...thinking, said, reaction()).state.helpline).toBe(false);
+    const told = after(...thinking, said, help);
+    expect(told).toMatchObject({ says: 'reaction 1', state: { helpline: true } });
+    const story = send(told.state, [said]);
+    expect(story).toMatchObject({ mode: 'playing', line: 'a2', state: { helpline: true } });
+    const next = send(story.state, [clock(8), mic, hearing(2), mic, said, answered({ recording: 'not-in-book', asked: 'q' }, 2)]);
+    expect(next.state.helpline).toBe(true);
+    expect(send(story.state, [{ type: 'audioEnded', audio: 'main' }, timeUp, { type: 'audioEnded', audio: 'ending' }])).toMatchObject({ mode: 'ended', state: { helpline: true } });
+    // Told after a question of their own, no bridging line hurries on from it.
+    const asked = after(play, clock(3.2), mic, hearing(), mic, said, help);
+    expect(send(asked.state, [said])).toMatchObject({ mode: 'playing', state: { helpline: true } });
+  });
+
   test('to the closing question is followed by the teaser', () => {
     const closing = after(play, clock(14), mic, hearing(), mic, said, reaction());
     expect(closing).toMatchObject({ says: 'r1', line: 'c1', theirTurn: true });

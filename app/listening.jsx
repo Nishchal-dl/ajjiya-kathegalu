@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { Ajji } from './ajji.jsx';
 import { useCaptions } from './captions.js';
-import { ContentNote } from './content-note.jsx';
+import { ContentNote, Helpline } from './content-note.jsx';
 import { BackIcon, ForwardIcon, PauseIcon, PlayIcon } from './icons.jsx';
 import { LastScreen } from './last-screen.jsx';
 import { Lines } from './lines.jsx';
@@ -85,13 +85,18 @@ function Episode({ story, greeting }) {
       <Top episode={story.episode} state={state} captions={captions} onCaptions={toggleCaptions} />
       <Ajji speaking={isSpeaking(state)} />
       {state.mode === 'ended' ? (
-        <LastScreen story={story} onListenAgain={() => ask({ type: 'play' })} />
+        <LastScreen story={story} helpline={state.helpline} onListenAgain={() => ask({ type: 'play' })} />
       ) : (
         <>
           {state.talk ? (
             <Talking state={state} captions={captions} send={send} />
           ) : (
             <Lines lines={shownLines(state)} captions={captions} following={following} onFollow={setFollowing} send={ask} />
+          )}
+          {state.helpline && (
+            <div class="help">
+              <Helpline />
+            </div>
           )}
           {state.mode === 'ready' ? <Start note={story.episode.contentNote} send={ask} /> : <Controls state={state} send={ask} />}
         </>

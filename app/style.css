@@ -591,6 +591,13 @@ button.kannada {
   text-underline-offset: 4px;
 }
 
+/* Where help is, above the buttons, for somebody who said that they want to die. */
+.help {
+  flex-shrink: 0;
+  padding: 0 24px;
+  text-align: center;
+}
+
 /* Last screen */
 .last {
   display: flex;

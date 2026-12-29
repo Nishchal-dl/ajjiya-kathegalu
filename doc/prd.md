@@ -92,6 +92,7 @@ The first time a listener picks a book, one screen comes before the story:
 - The listener can reply by voice, and she reacts briefly. If they don't, the episode moves on.
 - A reaction is one or two asides about what the listener said. It holds no book facts, never says whether a guess about the moment is right, and never mentions Ajji's own past or family. In a test the model invented memories for her and the aside check passed some of them, so check this before launch.
 - If the reply is really a question, she answers it as one. If the reaction fails its check, a recorded general one plays.
+- If a listener says that they want to die or to hurt themselves, here or when they ask a question, a gentle recorded line plays and the screen shows the free Tele-MANAS helpline, 14416, for the rest of the episode.
 - The screen turns maroon, which always means it is the listener's turn to speak.
 - She waits 10 seconds, or 20 after the closing question, with no visible countdown. A "carry on" button skips the wait.
 

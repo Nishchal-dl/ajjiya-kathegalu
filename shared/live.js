@@ -16,7 +16,8 @@
  * `asked` is what the listener was heard to ask. The phone sends it back with the next question, because
  * the Worker keeps nothing.
  * `replied` says that it is a reaction: what the listener said was taken for a reply to Ajji's question.
- * @typedef {({ recording: RecordingKind } | { lines: VoicedLine[] }) & { asked?: string, replied?: true }} Answered
+ * `helpline` says that they told her they want to die, so the phone shows where help is.
+ * @typedef {({ recording: RecordingKind } | { lines: VoicedLine[] }) & { asked?: string, replied?: true, helpline?: true }} Answered
  */
 
 /**

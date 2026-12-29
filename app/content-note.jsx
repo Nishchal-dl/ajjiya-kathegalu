@@ -9,17 +9,18 @@ export const ContentNote = ({ note }) =>
   note && (
     <div class="content-note">
       <Both words={note.text} />
-      <Helpline note={note} />
+      {needsHelpline(note) && <Helpline />}
     </div>
   );
 
-/** Only for suicide or self-harm. @param {{ note: Note | null }} props */
-export const Helpline = ({ note }) =>
-  note?.subjects.includes('self-harm') ? (
-    <a class="helpline" href="tel:14416">
-      <span class="number">{text.helpline.kn}</span>
-      <span class="english" lang="en">
-        {text.helpline.en}
-      </span>
-    </a>
-  ) : null;
+/** Only for suicide or self-harm. @param {Note | null} note */
+export const needsHelpline = (note) => note?.subjects.includes('self-harm') ?? false;
+
+export const Helpline = () => (
+  <a class="helpline" href="tel:14416">
+    <span class="number">{text.helpline.kn}</span>
+    <span class="english" lang="en">
+      {text.helpline.en}
+    </span>
+  </a>
+);
