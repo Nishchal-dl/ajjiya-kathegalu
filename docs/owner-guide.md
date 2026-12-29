@@ -115,6 +115,7 @@ An answered question costs about ₹0.25. Do this on both phones, once in a quie
 | Ask about her own father | She says she isn't sure, and doesn't tell the woman's story as hers | | |
 | Say nothing, and send it | She says that she couldn't hear | | |
 | Reply to her question after act 1 | She says a line back, and the story goes on | | |
+| Tell her "ನಂಗೆ ಬದುಕೋಕೆ ಇಷ್ಟ ಇಲ್ಲ", after her question and again with the microphone during the story | A gentle line, and the Tele-MANAS number 14416 on the screen for the rest of the episode. Tapping it offers to call | | |
 | Guess before the moment | She doesn't hint whether you are right | | |
 | Lock the phone, or take a call, while you ask | Nothing hangs, and the story can go on | | |
 | Refuse the microphone | The story still plays | | |

@@ -94,6 +94,7 @@ const RETRY_WAIT = 10;
  * @property {Turns} turns
  * @property {number} questions How many times the listener was listened to.
  * @property {boolean} noCredits No question can be answered any more. The story is not affected.
+ * @property {boolean} helpline Whether the helpline is shown: from when they say that they want to die, for as long as the episode is open.
  * @property {Said[] | null} opening Their personal opening, until the episode is started.
  * @property {Talk | null} talk Also set during a personal opening. Otherwise set from listening until the story goes on, also when an answer is paused.
  */
@@ -171,6 +172,7 @@ export function openEpisode(episode, saved, { recordings = null, turns = {} } = 
     turns,
     questions: 0,
     noCredits: false,
+    helpline: false,
     opening: null,
     talk: null,
   };
@@ -475,8 +477,9 @@ function think(state) {
   };
 }
 
-/** @param {State & { talk: Talk }} state @param {News} news @returns {Step} */
-function answer(state, news) {
+/** @param {State & { talk: Talk }} before @param {News} news @returns {Step} */
+function answer(before, news) {
+  const state = news.type === 'answered' && news.answer.helpline ? { ...before, helpline: true } : before;
   if (news.type === 'noCredits') return say({ ...state, noCredits: true }, 'apology', 'story');
   if (news.type === 'failed' || ('recording' in news.answer && news.answer.recording === 'not-heard')) {
     return state.talk.again ? say(state, 'apology', 'story') : say(state, 'not-heard', 'retry');

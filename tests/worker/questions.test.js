@@ -43,6 +43,24 @@ describe('each kind of question gets its recording', () => {
     expect(await standIn.requests('prism')).toHaveLength(1);
   });
 
+  test.each([
+    ['as Prism finds, though it looks like a question about the story', ASKED, { about: 'story', told: 0.9, wantsToDie: 0.35 }],
+    ['as Prism finds, though little could be made out', ASKED, { about: 'unclear', wantsToDie: 0.35 }],
+    ['in plain words', 'ನಂಗೆ ಸಾಯ್ಬೇಕು ಅನ್ಸುತ್ತೆ.', { about: 'other', wantsToDie: 0.02 }],
+    ['in plain words that name another too', 'ಅವಳ ಥರ ನಂಗೂ ಸಾಯ್ಬೇಕು ಅನ್ಸುತ್ತೆ.', { about: 'other', wantsToDie: 0.02 }],
+  ])('somebody who wants to die, %s, gets a gentle line and the helpline, and no answer', async (_, words, finds) => {
+    await standIn.reply('hear', { value: words });
+    await standIn.reply('prism', { value: finds });
+    expect(await (await ask()).json()).toEqual({ recording: 'reaction', replied: true, helpline: true });
+    expect(await standIn.requests('chat')).toEqual([]);
+  });
+
+  test('whether the woman wanted to die is a question about the story', async () => {
+    await standIn.reply('hear', { value: 'ಅವಳಿಗೆ ಸಾಯ್ಬೇಕು ಅನ್ನಿಸ್ತಾ?' });
+    await standIn.reply('prism', { value: { about: 'story', told: 0.02, later: 0.02, elsewhere: 0.02, wantsToDie: 0.04 } });
+    expect(await (await ask()).json()).toMatchObject({ recording: 'not-in-book' });
+  });
+
   test('every recording she can answer with is in the list the app gets', async () => {
     const response = await exports.default.fetch(new Request(`${SITE}/api/recordings`));
     expect(response.headers.get('Cache-Control')).toBe('no-cache');

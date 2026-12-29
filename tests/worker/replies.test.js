@@ -40,6 +40,7 @@ const count = async (/** @type {string} */ table) => env.DB.prepare(`SELECT coun
 const checks = async () => (await standIn.requests('prism')).filter(({ json }) => json.state.line).map(({ json }) => json);
 const row = { book: 'holeya-dari', episode: 1, question: 'act-1', words: REPLY, mentioned: 0 };
 const RECORDED = { recording: 'reaction', replied: true };
+const HELP = { ...RECORDED, helpline: true };
 
 describe('a reply', () => {
   test('is saved word for word with the question it answers, and gets a reaction of asides', async () => {
@@ -314,14 +315,14 @@ describe('something painful', () => {
   test.each([
     ['as Prism finds', 'ಬದುಕಿ ಏನು ಮಾಡೋದು ಅಜ್ಜಿ.', { wantsToDie: 0.35 }],
     ['in plain words', 'ನಂಗೆ ಸಾಯ್ಬೇಕು ಅನ್ಸುತ್ತೆ.', { wantsToDie: 0.02 }],
-  ])('of somebody who wants to die, %s, gets a recorded line and nothing written', async (_, words, finds) => {
-    expect((await reply(words, { finds })).answer).toEqual(RECORDED);
+  ])('of somebody who wants to die, %s, gets a recorded line, the helpline and nothing written', async (_, words, finds) => {
+    expect((await reply(words, { finds })).answer).toEqual(HELP);
     expect(await standIn.requests('chat')).toEqual([]);
     expect(await saved()).toEqual([{ ...row, words }]);
   });
 
   test('said as a question is still not answered from the book, and not saved', async () => {
-    expect((await reply('ನಾನು ಸಾಯ್ಬೇಕಾ ಅಜ್ಜಿ?', { finds: { about: 'story', told: 0.9, wantsToDie: 0.8 } })).answer).toEqual(RECORDED);
+    expect((await reply('ನಾನು ಸಾಯ್ಬೇಕಾ ಅಜ್ಜಿ?', { finds: { about: 'story', told: 0.9, wantsToDie: 0.8 } })).answer).toEqual(HELP);
     expect(await standIn.requests('chat')).toEqual([]);
     expect(await saved()).toEqual([]);
   });

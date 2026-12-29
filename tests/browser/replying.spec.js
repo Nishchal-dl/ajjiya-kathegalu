@@ -80,6 +80,21 @@ test('a question in place of a reply is answered on the maroon screen, and leads
   await goesOn(page);
 });
 
+test('somebody who says that they want to die sees the helpline, also after the story goes on', async ({ page }) => {
+  await page.route('**/api/reply', (route) => route.fulfill({ json: { recording: 'reaction', replied: true, helpline: true } }));
+  await toTheWait(page);
+  const helpline = page.getByRole('link', { name: '14416' });
+  await expect(helpline).toHaveCount(0);
+  await button(page, text.tellAjji).click();
+  await speak(page);
+  await expect(said(page)).toContainText(oneOf('reaction'));
+  await expect(helpline).toHaveAttribute('href', 'tel:14416');
+  await expect(helpline).toBeInViewport({ ratio: 1 });
+  await goesOn(page);
+  await expect(helpline).toBeInViewport({ ratio: 1 });
+  await expect(button(page, text.askAjji)).toBeInViewport({ ratio: 1 });
+});
+
 test('a reply that fails can be said once more, and then the story goes on', async ({ page }) => {
   await page.route('**/api/reply', (route) => route.fulfill({ status: 502 }));
   await toTheWait(page);

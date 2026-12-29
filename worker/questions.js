@@ -67,6 +67,13 @@ function placeNow(episode, { line, scene }) {
   return first ? lines[Math.max(0, lines.findIndex(({ id }) => id === first) - 1)].id : null;
 }
 
+/**
+ * For somebody who says that they want to die. Nothing is made up on the spot for them: she says a gentle
+ * recorded line, and the phone shows the helpline.
+ * @type {import('../shared/live.js').Answered}
+ */
+export const HELP = { recording: 'reaction', replied: true, helpline: true };
+
 /** @param {Request} request @param {WorkerEnv} env @param {import('@cloudflare/workers-types').ExecutionContext} context */
 export async function askQuestion(request, env, context) {
   const taken = await takeSpeech(request, env, Question);
@@ -80,7 +87,7 @@ export async function askQuestion(request, env, context) {
     const { told, later, elsewhere } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
     const heard = { question, previous: previousOf(form) };
     const sorted = await sortQuestion(sarvam, { ...heard, woman: found.book.woman.kn, told, later, elsewhere }, time.signal);
-    return answerTo(sarvam, found, heard, sorted, told, time);
+    return sorted.wantsToDie ? HELP : answerTo(sarvam, found, heard, sorted, told, time);
   });
 }
 
