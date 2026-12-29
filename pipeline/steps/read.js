@@ -209,6 +209,8 @@ async function readImages({ clock }, { sarvam, notes }, sent, source, scans) {
 
 // ---------- records
 
+/** A page's record, inside the book's folder. @param {number} scan */
+export const pageFile = (scan) => join('pages', fileOf(scan));
 /** @param {number} scan */
 const fileOf = (scan) => `${String(scan).padStart(4, '0')}.json`;
 

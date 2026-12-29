@@ -207,3 +207,33 @@ mark { background: #f7e9ea; color: inherit; box-shadow: inset 0 -2px var(--maroo
 .pass .chip { background: #fff; color: var(--ink); font: 14px var(--small); padding: 4px 10px; margin: 0; cursor: pointer; }
 .pass .chip[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .settle code { overflow-wrap: anywhere; }
+
+.second .left { gap: 32px; }
+.second code, .listen code { overflow-wrap: anywhere; }
+.commands, .left-to-do { list-style: decimal; padding-left: 20px; display: grid; gap: 4px; }
+.original { width: 100%; border: 1.5px solid var(--rule); background: #fff; display: block; }
+iframe.original { height: 78vh; min-height: 420px; }
+.difference, .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 16px; }
+.difference { background: #fff; border: 1.5px solid var(--rule); border-left: 4px solid var(--maroon); padding: 16px 18px; }
+.difference > div, .side-by-side > div { display: grid; gap: 10px; align-content: start; }
+.versions { grid-template-columns: 1fr; }
+.versions dd { margin-bottom: 6px; }
+.second:has(.difference, .side-by-side) { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; max-width: 1600px; }
+.compared { margin-top: 12px; }
+.compared li { padding: 10px 0; border-top: 1px solid var(--rule); display: grid; gap: 6px; }
+.paragraph.heading { font-weight: 600; }
+.paragraph.note { font-size: 14px; }
+.sentence { display: inline; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; }
+.sentence:hover { background: #f7e9ea; }
+.left-out { color: var(--grey); }
+.jumps [aria-current], .player [aria-current] { font-weight: 600; text-decoration: none; }
+.caption { display: grid; gap: 6px; align-content: start; }
+.second .to-decide, .listen .to-decide { border-left: 4px solid var(--maroon); }
+.tag-names { margin: 10px 0; }
+.player { position: sticky; top: 0; z-index: 1; background: var(--cotton); padding-bottom: 10px; border-bottom: 1.5px solid var(--rule); display: grid; gap: 8px; }
+.player audio { width: 100%; }
+.listen .line { grid-template-columns: 44px minmax(0, 1fr) 170px; scroll-margin: 170px 0 40px; }
+.listen .time { align-self: start; line-height: 30px; font-size: 14px; }
+.spoken { background: #e3e7f4; box-shadow: inset 0 0 0 2px var(--ink); }
+.line-tools { display: grid; gap: 8px; align-content: start; justify-items: start; }
+.pause input { width: 90px !important; }

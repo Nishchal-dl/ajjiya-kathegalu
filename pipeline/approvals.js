@@ -26,6 +26,15 @@ export async function approvalsOf(book, episode = null) {
       for (const [part, own] of Object.entries(parts)) if (all[part]?.print !== printOf(own)) all[part] = { print: printOf(own), at };
       await writeJson(path, all);
     },
+    /**
+     * Keeps an approval, and its date, though the content is written differently now. Only for a change that
+     * a person has just made and that takes nothing back of what was approved. See `corrections.js`.
+     * @param {Map<string, unknown>} contents By name.
+     */
+    async carry(contents) {
+      for (const [what, content] of contents) if (Object.hasOwn(all, what)) all[what] = { ...all[what], print: printOf(content) };
+      await writeJson(path, all);
+    },
     /** Forgets approvals, and keeps the old file in `folder`. @param {string[]} whats @param {string} folder */
     async forget(whats, folder) {
       if (!whats.some((what) => Object.hasOwn(all, what))) return;

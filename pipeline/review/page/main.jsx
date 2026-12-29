@@ -4,8 +4,10 @@ import './style.css';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Choose } from './choose.jsx';
+import { Listen } from './listen.jsx';
 import { Plan } from './plan.jsx';
 import { Script } from './script.jsx';
+import { SecondReview } from './second-review.jsx';
 import { Settle } from './settle.jsx';
 
 /** @template T @typedef {import('../server.js').Shown<T>} Shown */
@@ -16,7 +18,7 @@ import { Settle } from './settle.jsx';
  */
 
 /** By the names in `screens.js`. @type {Record<string, import('preact').ComponentType<ScreenProps<any>>>} */
-const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle };
+const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle, 'second-review': SecondReview, listen: Listen };
 
 /** @param {string} path @param {unknown} [input] @param {RequestInit} [more] */
 async function request(path, input, more) {

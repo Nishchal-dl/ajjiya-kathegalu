@@ -2,7 +2,7 @@
 import { expect } from 'vitest';
 import { asAnswer, goodScript } from '../invented-books/long-life-script.js';
 import { longLife, modelReplies, usualReplies } from '../invented-books/long-life.js';
-import { reviewPage } from './workshop.js';
+import { reviewPage, scanImage } from './workshop.js';
 
 /** @typedef {import('./workshop.js').ReviewPage} ReviewPage */
 /** @typedef {import('../invented-books/long-life-script.js').AnswerLine} AnswerLine */
@@ -25,7 +25,7 @@ export function scripting(shop) {
 
   /**
    * A book whose first episode has an approved plan and its sentences in English.
-   * @param {{ marked?: boolean, translated?: boolean, moments?: string[], excuse?: import('../../shared/published.js').Both | null }} [given]
+   * @param {{ marked?: boolean, translated?: boolean, moments?: string[], pictures?: boolean, excuse?: import('../../shared/published.js').Both | null }} [given]
    */
   async function planned(given = {}) {
     answers(given);
@@ -42,11 +42,12 @@ export function scripting(shop) {
   }
 
   /** @param {NonNullable<Parameters<typeof planned>[0]>} given */
-  async function makePlanned({ marked = false, translated = false, moments = ['26.4'], excuse = null }) {
+  async function makePlanned({ marked = false, translated = false, moments = ['26.4'], pictures = false, excuse = null }) {
     const { settings, text } = longLife(45);
     await shop().put('books/life/settings.json', { ...settings, edition: { ...settings.edition, translation: translated ? translation : null, shortened: translated } });
     await shop().put('books/word-list.json', { words: [{ say: 'ನರ್ಸ್', not: 'ದಾದಿ', en: 'nurse' }] });
     await shop().put('work/life/source/life.txt', text);
+    for (let n = 1; pictures && n <= 45; n++) await shop().put(`work/life/source/page-${n}.png`, scanImage(n));
     await shop().run('read life');
     await shop().run('check-pages life', { answers: ['yes'] });
     await shop().run('map life --yes');
@@ -85,10 +86,44 @@ export function scripting(shop) {
     await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given))));
     return shop().run(`load-draft life 1${options}`);
   }
+  /** A short script whose first review is complete: every line checked, every act approved. @param {{ pictures?: boolean }} [given] */
+  async function firstReviewed(given = {}) {
+    answers();
+    await shop().startFrom(`first reviewed ${JSON.stringify(given)}`, async () => {
+      await planned(given);
+      expect(await draft({ change: shortest })).toMatchObject({ code: 0 });
+      expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
+      await approveActs();
+    });
+  }
+  /** Approves every act that is not approved. */
+  async function approveActs() {
+    const page = await review();
+    const { data, approvals } = await page.look();
+    for (const n of [1, 2, 3, 4]) if (approvals[act(data, n)].state !== 'approved') expect((await approve(page, act(data, n))).approvals[act(data, n)].state).toBe('approved');
+  }
+
+  /** The same script with its second review complete too: captions, and the tags given, by line number from 1. @param {Record<number, string>} [tags] */
+  async function secondReviewed(tags = {}) {
+    answers();
+    await shop().startFrom(`second reviewed ${JSON.stringify(tags)}`, async () => {
+      await firstReviewed();
+      expect(await shop().run('caption life 1 --yes')).toMatchObject({ code: 0 });
+      await shop().run('prepare-tags life 1');
+      const all = Object.entries(tags);
+      await shop().put('work/life/claude/tags/1/answer.txt', [...all.map(([n, tag]) => `TAG | L${n} | ${tag} | It helps here`), `DONE | ${all.length}`].join('\n'));
+      expect(await shop().run('load-tags life 1')).toMatchObject({ code: 0 });
+      const page = await reviewPage(shop(), 'second-review life 1', 'second-review/life/1');
+      const { data, approvals } = await page.look();
+      const waiting = ['passages', ...data.pages.map((/** @type {any} */ p) => `page:${p.scan}`), ...data.acts.map((/** @type {any} */ a) => `captions:${a.id}`), ...Object.keys(approvals).filter((what) => what.startsWith('tag:'))];
+      for (const what of waiting) await approve(page, what);
+      expect((await page.look()).data.isComplete).toBe(true);
+    });
+  }
   const script = () => shop().json(`${EPISODE}/script.json`);
   const review = () => reviewPage(shop(), 'script life 1', 'script/life/1');
 
-  return { answers, planned, drafted, settlePlan, material, draft, script, review };
+  return { answers, planned, drafted, firstReviewed, approveActs, secondReviewed, settlePlan, material, draft, script, review };
 }
 
 /** The lines of a part, by its label. @param {any} data @param {string} label */
@@ -106,3 +141,7 @@ export const swap = (part, at, now) => (/** @type {AnswerLine[]} */ lines) => {
 };
 /** Several changes, one after another. @param {((lines: AnswerLine[]) => AnswerLine[])[]} changes */
 export const all = (...changes) => (/** @type {AnswerLine[]} */ lines) => changes.reduce((now, change) => change(now), lines);
+/** Fewer lines in every scene but 2.3, since each costs two requests. @param {AnswerLine[]} lines */
+export const shorter = (lines) => lines.filter((l, i) => l.kind !== 'BOOK' || l.part === '2.3' || !/^\d/.test(l.part) || lines.slice(0, i).filter((o) => o.part === l.part).length < 4);
+/** Two book lines in every scene, for tests that ask, voice and join every line. @param {AnswerLine[]} lines */
+const shortest = (lines) => lines.filter((l, i) => l.kind !== 'BOOK' || lines.slice(0, i).filter((o) => o.kind === 'BOOK' && o.part === l.part).length < 2);

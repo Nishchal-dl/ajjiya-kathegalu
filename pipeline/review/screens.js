@@ -4,9 +4,12 @@
 //   GET  /api/<screen>/<book>[/<episode>]            what `show` returns, and the state of each approval
 //   POST /api/<screen>/<book>[/<episode>]/<action>   saves one decision, and answers like GET
 //   POST /api/<screen>/<book>[/<episode>]/approve    { what, print } from the GET: approves what was shown
+//   GET  /files/<screen>/<book>[/<episode>]/<name>   a file of the book's that `file` allows, such as a page's original
 import choose from './choose.js';
+import listen from './listen.js';
 import plan from './plan.js';
 import script from './script.js';
+import secondReview from './second-review.js';
 import settle from './settle.js';
 
 /** @typedef {import('../books.js').Book} Book */
@@ -30,7 +33,8 @@ import settle from './settle.js';
  * @property {(book: Book) => Promise<number[]>} [episodes] Only for a screen about one episode: those it can show now.
  * @property {(book: Book, episode: number | null) => Promise<{ data: object, approvable: Record<string, Approvable> }>} show `approvable` is by the name each approval has in `approvals.json`.
  * @property {Record<string, Action>} actions
+ * @property {(book: Book, episode: number | null, name: string) => Promise<string | null>} [file] The full path of a file that this screen shows. The name comes from the web address, so it must only ever choose among files that the book itself lists.
  */
 
 /** @type {Screen[]} */
-export const screens = [choose, plan, settle, script];
+export const screens = [choose, plan, settle, script, secondReview, listen];

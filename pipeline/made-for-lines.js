@@ -1,10 +1,11 @@
-// What is made for each line of a script: its score, caption, emotion tag and recording, one file for
-// each kind in the episode's folder, by line ID.
+// What is made for each line of a script: its score, what Claude found when it compared its passages with
+// the printed page, its caption, emotion tag and recording, one file for each kind in the episode's
+// folder, by line ID.
 //
 // Every entry remembers what it was made from, so nothing ever has to mark one out of date: when the
 // line changes, its entries no longer match, and those of other lines still do. A score depends on the
-// words, the type and the passages. The others depend on the words alone, so citing another sentence
-// doesn't cost a new recording.
+// words, the type and the passages, and the comparison with the page on the passages alone. The others
+// depend on the words alone, so citing another sentence doesn't cost a new recording.
 import { join } from 'node:path';
 import { printOf } from './approvals.js';
 import { readJson, writeJson } from './files.js';
@@ -14,16 +15,18 @@ import { readJson, writeJson } from './files.js';
 /** @typedef {Pick<import('./script.js').OpenScript, 'parts' | 'contentOf'>} Open */
 
 export const KINDS = {
-  score: { file: 'scores.json', fromPassages: true },
-  caption: { file: 'captions.json', fromPassages: false },
-  tag: { file: 'tags.json', fromPassages: false },
-  recording: { file: 'recordings.json', fromPassages: false },
+  score: { file: 'scores.json', from: 'claim' },
+  passages: { file: 'passage-checks.json', from: 'passages' },
+  caption: { file: 'captions.json', from: 'words' },
+  tag: { file: 'tags.json', from: 'words' },
+  recording: { file: 'recordings.json', from: 'words' },
 };
 
 /** @param {Open} open @param {Kind} kind @param {import('./script.js').ScriptLine} line */
 const madeFrom = ({ contentOf }, kind, line) => {
   const { type, kn, passages } = contentOf(line);
-  return printOf(KINDS[kind].fromPassages ? { type, kn, passages } : { kn });
+  const { from } = KINDS[kind];
+  return printOf(from === 'claim' ? { type, kn, passages } : from === 'passages' ? { passages } : { kn });
 };
 /** @param {Book} book @param {number} episode @param {Kind} kind */
 const pathOf = (book, episode, kind) => book.at('episodes', String(episode), KINDS[kind].file);
