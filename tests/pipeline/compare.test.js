@@ -337,7 +337,7 @@ describe('the results document', () => {
     const script = await shop.json('books/life/episodes/1/rechecks/1.json');
     expect(script.lines[0].was.kn).toBe(examples[0]);
 
-    for (const words of ['one example, and no proof', 'not a blind listening test', 'No next-day recall check and no fact check was run', 'Claude wrote both scripts', 'edited by a person', 'the plain version was not', 'an opinion']) expect(text).toContain(words);
+    for (const words of ['one example, and no proof', 'not a blind listening test', 'No next-day recall check and no fact check was run', 'Claude wrote both scripts', 'edited by a person', 'The plain version was not touched', 'an opinion']) expect(text).toContain(words);
     // Apart from the words of the invented scripts and book, which have some of their own.
     expect(text.split('\n').filter((l) => !/\p{Script=Kannada}|^>/u.test(l)).join('\n')).not.toMatch(/\d\.\d/);
     expect(text).not.toMatch(/overall score/i);
