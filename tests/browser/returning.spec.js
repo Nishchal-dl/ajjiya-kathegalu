@@ -31,7 +31,7 @@ async function finished(page, book, episode) {
 
 test('closing the page and coming back starts at the scene reached, with earlier lines still there', async ({ page }) => {
   await open(page, '/holeya-dari/1');
-  expect(await me(page)).toEqual({ link: null, name: null, places: [] });
+  expect((await me(page)).places).toEqual([]);
   await button(page, text.play).click();
   const start = startOf(first, 0, 1);
   await hearTo(page, first, start + 1);
@@ -81,9 +81,10 @@ test('the private link is copied from the shelf and opens the last book on anoth
   await page.goto('/');
   await expect(page.getByText(text.aboutAjji.kn)).toBeVisible();
   await expect(button(page, text.copyLink)).toHaveCount(0);
+  expect(await me(page)).toEqual({ link: null, name: null, places: [] });
 
   await link(page, second.title).click();
-  await button(page, text.play).click();
+  await button(page, text.noName).click();
   await savedPlace(page, { episode: 2 });
   await link(page, text.backToShelf).click();
   await expect(button(page, text.copyLink)).toHaveText('');
@@ -123,8 +124,7 @@ test('a private link that matches nobody opens the shelf, with no message', asyn
 test('the reading pages stay closed until the episode is finished, and nothing of them is loaded', async ({ page }) => {
   /** @type {string[]} */
   const files = [];
-  await preparePhone(page);
-  await page.goto('/holeya-dari/1');
+  await open(page, '/holeya-dari/1');
   await button(page, text.play).click();
   await savedPlace(page, { finished: false });
   page.on('request', (request) => void files.push(new URL(request.url()).pathname));

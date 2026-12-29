@@ -1,11 +1,11 @@
-// Carries out what the playback module asks of the sound, with one audio element, and reports back as
-// its events.
+// Carries out what the playback module asks of the sound, with the page's one audio element, and reports
+// back as its events.
 //
-// One element for everything she says: both recordings of the episode, and whatever she says in a talk.
-// A phone lets an element that the listener started play again later, also with another sound and after
-// a delay, but may refuse a new one. The cost is that the episode's recording is loaded again after a
-// talk, as it already is for the teaser.
+// One element for everything she says: both recordings of the episode, and whatever she says in a talk
+// (see `audio.js`). The cost is that the episode's recording is loaded again after a talk, as it already
+// is for the teaser.
 import { fileUrl } from '../shared/published.js';
+import { theAudio } from './audio.js';
 
 /** @typedef {import('./playback.js').AudioName} AudioName */
 /** @typedef {import('./playback.js').PlaybackEvent} PlaybackEvent */
@@ -17,14 +17,13 @@ const TICK = 50;
 const PATIENCE = 5;
 
 /**
- * @param {Record<AudioName, { file: string }>} recordings
+ * @param {Record<AudioName, { file: string }> | null} recordings Null where she only talks, as on the name screen.
  * @param {{ send: (event: PlaybackEvent) => void, onTrouble: () => void, addressOf: (sound: import('./playback.js').Said['sound']) => string }} listener
  *   `onTrouble` is called when a recording of the episode cannot be loaded. `addressOf` says where to
  *   find what she says in a talk.
  */
 export function createPlayer(recordings, { send, onTrouble, addressOf }) {
-  const audio = new Audio();
-  audio.preload = 'auto';
+  const audio = theAudio();
   /** What is loaded: a recording of the episode, or something said in a talk. @type {AudioName | import('./playback.js').Said} */
   let current = 'main';
   /** Where to start once the recording is loaded. @type {number | null} */
@@ -42,7 +41,7 @@ export function createPlayer(recordings, { send, onTrouble, addressOf }) {
 
   const load = (/** @type {AudioName} */ name) => {
     current = name;
-    audio.src = fileUrl(recordings[name].file);
+    if (recordings) audio.src = fileUrl(recordings[name].file);
   };
   const moveTo = (/** @type {number} */ at) => {
     movingTo = at;

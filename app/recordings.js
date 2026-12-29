@@ -47,10 +47,10 @@ export function createSounds(recordings) {
 
   return {
     /** Fetches what she needs at once. One that fails is asked for again when she says it. */
-    preload() {
+    preload(kinds = AT_ONCE) {
       if (started || !recordings) return;
       started = true;
-      for (const kind of AT_ONCE) for (const { file } of recordings[kind]) fetchOne(file).catch(() => {});
+      for (const kind of kinds) for (const { file } of recordings[kind]) fetchOne(file).catch(() => {});
     },
     /** @param {import('./playback.js').Said['sound']} sound */
     addressOf(sound) {

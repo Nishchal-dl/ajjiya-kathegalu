@@ -1,25 +1,36 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { Ajji } from './ajji.jsx';
 import { useCaptions } from './captions.js';
 import { ContentNote } from './content-note.jsx';
 import { BackIcon, ForwardIcon, PauseIcon, PlayIcon } from './icons.jsx';
 import { LastScreen } from './last-screen.jsx';
 import { Lines } from './lines.jsx';
-import { loadEpisode, loadRecordings, useLoaded } from './load.js';
+import { loadEpisode, loadOpening, loadRecordings, useLoaded } from './load.js';
 import { createLockScreen } from './lock-screen.js';
+import { NameScreen } from './name-screen.jsx';
 import { ConnectionDropped, KasutiBorder, Waiting } from './parts.jsx';
 import { PassageSheet } from './passage.jsx';
+import { usePhoneBarColour } from './phone-bar.js';
 import { canGoForward, currentLine, isSpeaking, isTheirTurn, openedLine, openEnded, openEpisode, placeOf, progress, reachedPlace, saidNow, shownLines, step } from './playback.js';
 import { createPlayer } from './player.js';
 import { createQuestions } from './questions.js';
 import { createSounds, lastTurns, rememberTurns } from './recordings.js';
-import { loadMe, placeIn, savePlace } from './remember.js';
+import { isNew, loadMe, placeIn, saveName, savePlace } from './remember.js';
 import { Link } from './router.jsx';
 import { BackToStory, MicButton, Talking } from './talking.jsx';
 import { text } from './text.js';
 
 /** @typedef {import('../shared/published.js').EpisodeFile} EpisodeFile */
-/** @typedef {{ book: import('../shared/published.js').BookForApp, episode: EpisodeFile, recordings: import('./playback.js').Recordings | null, saved?: import('./playback.js').Place }} Story `saved` is where they were last time. */
+/** @typedef {import('../shared/live.js').VoicedLine} VoicedLine */
+/**
+ * @typedef {object} Story
+ * @property {import('../shared/published.js').BookForApp} book
+ * @property {EpisodeFile} episode
+ * @property {import('./playback.js').Recordings | null} recordings
+ * @property {import('./playback.js').Place} [saved] Where they were last time.
+ * @property {boolean} isNew Whether Ajji should ask what to call them.
+ * @property {boolean} mayHaveOpening Whether a personal opening may have been made for it.
+ */
 /** @typedef {import('./playback.js').State} State */
 /** @typedef {import('./playback.js').PlaybackEvent} PlaybackEvent */
 
@@ -28,15 +39,34 @@ export function Listening({ book, episode }) {
   const address = `${book}/${episode}`;
   const loaded = useLoaded(async () => {
     const [story, me, recordings] = await Promise.all([loadEpisode(book, episode), loadMe(), loadRecordings()]);
-    return story && { ...story, recordings, saved: placeIn(me, book, episode) };
+    const saved = placeIn(me, book, episode);
+    const mayHaveOpening = !saved && me.places.some((place) => place.book === book && place.finished);
+    return story && { ...story, recordings, saved, isNew: isNew(me), mayHaveOpening };
   }, address);
   if (loaded.status !== 'ready') return <Waiting status={loaded.status} />;
-  return <Episode key={address} story={loaded.value} />;
+  return <Arrival key={address} story={loaded.value} />;
 }
 
-/** @param {{ story: Story }} props */
-function Episode({ story }) {
-  const { state, send, trouble } = usePlayback(story);
+/** The episode, after the name screen for somebody new: from there it starts at once, with her greeting. @param {{ story: Story }} props */
+function Arrival({ story }) {
+  const { episode, recordings } = story;
+  const [greeting, setGreeting] = useState(/** @type {VoicedLine[] | null} */ (null));
+  if (greeting || !story.isNew || !recordings) return <Episode story={story} greeting={greeting} />;
+  return (
+    <NameScreen
+      episode={episode}
+      recordings={recordings}
+      onDone={(named) => {
+        saveName(named?.name ?? null);
+        setGreeting(named?.opening ? [named.opening] : []);
+      }}
+    />
+  );
+}
+
+/** @param {{ story: Story, greeting: VoicedLine[] | null }} props `greeting`: what she says first, when they have already started the story. */
+function Episode({ story, greeting }) {
+  const { state, send, trouble } = usePlayback(story, greeting);
   const [captions, toggleCaptions] = useCaptions();
   const [following, setFollowing] = useState(true);
   const ground = groundOf(state);
@@ -172,8 +202,8 @@ function Controls({ state, send }) {
   );
 }
 
-/** Joins the playback module to the player, the lock screen and the screen. @param {Story} story */
-function usePlayback(story) {
+/** Joins the playback module to the player, the lock screen and the screen. @param {Story} story @param {VoicedLine[] | null} greeting */
+function usePlayback(story, greeting) {
   const { book, episode, recordings, saved } = story;
   // Coming back from the reading pages, or from the next episode, leads to the last screen again.
   const [state, setState] = useState(() => {
@@ -217,7 +247,15 @@ function usePlayback(story) {
     player.current = created;
     questions.current = asked;
     lockScreen.current = lock;
+    const unwanted = new AbortController();
+    if (greeting) {
+      send({ type: 'opening', lines: greeting });
+      send({ type: 'play' });
+    } else if (story.mayHaveOpening) {
+      void loadOpening(book.book, episode.episode, unwanted.signal).then((lines) => unwanted.signal.aborted || send({ type: 'opening', lines }));
+    }
     return () => {
+      unwanted.abort();
       asked.close();
       created.close();
       talkSounds.close();
@@ -247,17 +285,4 @@ function usePlayback(story) {
   useEffect(() => history.replaceState({ ...history.state, ended }, ''), [ended]);
 
   return { state, send, trouble };
-}
-
-/** Gives the phone's own bar the colour of the screen. @param {string} look Changes when the colour may. */
-function usePhoneBarColour(look) {
-  const screen = useRef(/** @type {HTMLElement | null} */ (null));
-  useLayoutEffect(() => {
-    const bar = document.querySelector('meta[name="theme-color"]');
-    if (!bar || !screen.current) return;
-    const before = bar.getAttribute('content') ?? '';
-    bar.setAttribute('content', getComputedStyle(screen.current).backgroundColor);
-    return () => bar.setAttribute('content', before);
-  }, [look]);
-  return screen;
 }

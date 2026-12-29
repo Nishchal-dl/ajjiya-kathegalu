@@ -1,5 +1,5 @@
-// Carries out what the playback module asks when the listener talks with her: records them, sends it to
-// the Worker and reports back what she answers. Nothing they say is stored here.
+// Carries out what the playback module, or the name screen's, asks when the listener talks with her:
+// records them, sends it to the Worker and reports back what she answers. Nothing they say is stored here.
 import { LONGEST_PREVIOUS, recordingTypes } from '../shared/live.js';
 import { NoMicrophone, record } from './microphone.js';
 
@@ -7,8 +7,33 @@ import { NoMicrophone, record } from './microphone.js';
 /** @typedef {import('./playback.js').News} News */
 /** @typedef {Extract<import('./playback.js').Action, { type: 'listen' | 'send' | 'drop' }>} TalkAction */
 
+/** @typedef {{ address: string, fields: Record<string, string> }} TalkRequest Where a recording goes, and what goes with it. */
+
 /** @param {{ book: string, episode: number, send: (event: PlaybackEvent) => void }} options */
-export function createQuestions({ book, episode, send }) {
+export const createQuestions = ({ book, episode, send }) =>
+  createTalk({
+    send,
+    /** @param {Extract<TalkAction, { type: 'send' }>} action */
+    requestOf: ({ line, replyTo, previous }) => ({
+      address: replyTo ? '/api/reply' : '/api/question',
+      fields: {
+        book,
+        episode: String(episode),
+        line,
+        ...(replyTo && { replyTo }),
+        ...(previous && {
+          previousQuestion: previous.question.slice(0, LONGEST_PREVIOUS.question),
+          previousAnswer: previous.answer.slice(0, LONGEST_PREVIOUS.answer),
+        }),
+      },
+    }),
+  });
+
+/**
+ * @template {{ type: 'send', question: number }} Send
+ * @param {{ send: (event: PlaybackEvent) => void, requestOf: (action: Send) => TalkRequest }} options
+ */
+export function createTalk({ send, requestOf }) {
   /** Ends whatever goes on for the current question. */
   let current = new AbortController();
   /** @type {Awaited<ReturnType<typeof record>> | null} */
@@ -36,8 +61,9 @@ export function createQuestions({ book, episode, send }) {
     }
   }
 
-  /** @param {Extract<TalkAction, { type: 'send' }>} action */
-  async function ask({ question, line, replyTo, previous }) {
+  /** @param {Send} action */
+  async function ask(action) {
+    const { question } = action;
     const { signal } = current;
     /** @type {News | null} */
     let news;
@@ -45,17 +71,11 @@ export function createQuestions({ book, episode, send }) {
       const { sound, seconds } = await /** @type {NonNullable<typeof recording>} */ (recording).finish();
       if (signal.aborted) return;
       const form = new FormData();
-      form.append('book', book);
-      form.append('episode', String(episode));
-      form.append('line', line);
-      if (replyTo) form.append('replyTo', replyTo);
-      if (previous) {
-        form.append('previousQuestion', previous.question.slice(0, LONGEST_PREVIOUS.question));
-        form.append('previousAnswer', previous.answer.slice(0, LONGEST_PREVIOUS.answer));
-      }
+      const { address, fields } = requestOf(action);
+      for (const [name, value] of Object.entries(fields)) form.append(name, value);
       form.append('seconds', seconds.toFixed(2));
       form.append('recording', sound, `speech.${recordingTypes.find(({ type }) => sound.type.startsWith(type))?.extension ?? 'bin'}`);
-      news = await newsIn(await fetch(replyTo ? '/api/reply' : '/api/question', { method: 'POST', body: form, signal }), question);
+      news = await newsIn(await fetch(address, { method: 'POST', body: form, signal }), question);
     } catch {
       news = { type: 'failed', question };
     }
@@ -63,7 +83,7 @@ export function createQuestions({ book, episode, send }) {
   }
 
   return {
-    /** @param {TalkAction} action */
+    /** @param {Send | { type: 'listen', question: number } | { type: 'drop' }} action */
     do(action) {
       if (action.type === 'listen') void listen(action.question);
       else if (action.type === 'send') void ask(action);
