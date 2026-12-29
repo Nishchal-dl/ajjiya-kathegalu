@@ -59,6 +59,9 @@ const RETRY_WAIT = 10;
  * @property {boolean} again Whether this is the one retry.
  * @property {boolean} hearing While listening: whether the microphone is open. Before that the phone may be asking.
  * @property {NoMicrophone | null} noMicrophone Why nothing can be recorded.
+ * @property {string | null} replyTo The ID of Ajji's question that what they say may be a reply to. Null once
+ *   they replied, and in a talk that doesn't follow one of her questions.
+ * @property {boolean} replied Whether what she says now is a reaction.
  * @property {Exchange} [previous] The last question she answered in this talk, for the next one to refer to.
  * @property {News | null} news What came back while she was still saying that she is thinking.
  * @property {Said[]} lines What she says now, in order.
@@ -128,12 +131,12 @@ const RETRY_WAIT = 10;
  *   | { type: 'stop' }
  *   | { type: 'say', said: Said }
  *   | { type: 'listen', question: number }
- *   | { type: 'send', question: number, line: string, previous?: Exchange }
+ *   | { type: 'send', question: number, line: string, replyTo?: string, previous?: Exchange }
  *   | { type: 'drop' }
  *   | { type: 'wait', seconds: number }} Action
  *   A `wait` leaves the sound alone. Any later action cancels it. `listen` opens the microphone, which
- *   may make the phone ask. `send` closes it and sends what was recorded, with the furthest line heard
- *   and the question before it in the same talk.
+ *   may make the phone ask. `send` closes it and sends what was recorded, with the furthest line heard,
+ *   which of Ajji's questions it may be a reply to, and the question before it in the same talk.
  *   `drop` closes it, throws the recording away and gives up on anything sent.
  */
 /** @typedef {{ state: State, actions: Action[] }} Step */
@@ -202,7 +205,7 @@ export const isSpeaking = ({ mode, talk }) => mode === 'playing' || mode === 'fi
 
 /** Whether a tap on the microphone would do something. @param {State} state */
 export const canAsk = ({ mode, recordings, noCredits, talk }) =>
-  recordings !== null && !noCredits && (mode === 'playing' || mode === 'finishing' || mode === 'answering' || (mode === 'listening' && Boolean(talk?.hearing)));
+  recordings !== null && !noCredits && (mode === 'playing' || mode === 'finishing' || mode === 'waiting' || mode === 'answering' || (mode === 'listening' && Boolean(talk?.hearing)));
 
 /** Whether the listener talks after one of Ajji's questions, so that it is still their turn. @param {State} state */
 export const isTheirTurn = (state) => state.mode === 'waiting' || (state.talk !== null && asks(currentLine(state)) !== undefined);
@@ -400,11 +403,11 @@ const rules = {
     waitOver: (state) => (state.talk?.speaking ? stay(state) : carryOn(state)),
   },
   // It ends by itself: with the clock inside the episode, with `waitOver` after the closing question.
-  // A reply would be one more way out of here.
   waiting: {
     ...lookingBack,
     ...soundOn,
     carryOn,
+    mic: (state) => (canAsk(state) ? listen(state) : stay(state)),
     // Only the lock screen can ask for this, when it takes her silence for a pause.
     play: carryOn,
     waitOver: (state) => (endsRecording(state, state.at) ? carryOn(state) : stay(state)),
@@ -433,8 +436,11 @@ const alsoDrop = ({ state, actions }) => ({ state, actions: [{ type: 'drop' }, .
 /** Stops the story after the current line and opens the microphone. @param {State} state @param {boolean} [again] @returns {Step} */
 function listen(state, again = false) {
   const question = state.questions + 1;
+  const line = currentLine(state);
+  // Which of her questions, and not only that it is one: an earlier one may be played again.
+  const replyTo = state.talk ? state.talk.replyTo : asks(line) ? line.id : null;
   /** @type {Talk} */
-  const talk = { question, again, hearing: false, noMicrophone: null, news: null, lines: [], at: 0, speaking: false, then: 'story', previous: state.talk?.previous };
+  const talk = { question, again, hearing: false, noMicrophone: null, news: null, lines: [], at: 0, speaking: false, then: 'story', replyTo, replied: false, previous: state.talk?.previous };
   return { state: { ...state, mode: 'listening', questions: question, talk }, actions: [{ type: 'stop' }, { type: 'listen', question }] };
 }
 
@@ -444,7 +450,7 @@ function think(state) {
   return {
     state: thinking,
     actions: [
-      { type: 'send', question: state.questions, line: state.cues[state.heard].line.id, previous: state.talk?.previous },
+      { type: 'send', question: state.questions, line: state.cues[state.heard].line.id, replyTo: state.talk?.replyTo ?? undefined, previous: state.talk?.previous },
       ...actions,
       { type: 'wait', seconds: GIVE_UP_AFTER },
     ],
@@ -457,10 +463,12 @@ function answer(state, news) {
   if (news.type === 'failed' || ('recording' in news.answer && news.answer.recording === 'not-heard')) {
     return state.talk.again ? say(state, 'apology', 'story') : say(state, 'not-heard', 'retry');
   }
-  const { asked } = news.answer;
+  const { asked, replied = false } = news.answer;
   const what = 'recording' in news.answer ? news.answer.recording : news.answer.lines.map(({ line, mp3, seconds }) => ({ line, sound: { mp3 }, seconds }));
-  const { state: answering, actions } = say(state, what, 'bridge');
+  // Only an answer needs words that lead back to the story.
+  const { state: answering, actions } = say(state, what, replied ? 'story' : 'bridge');
   const talk = /** @type {Talk} */ (answering.talk);
+  if (replied) return { state: { ...answering, talk: { ...talk, replied, replyTo: null, previous: undefined } }, actions };
   const previous = asked ? { question: asked, answer: talk.lines.map(({ line }) => line.kn).join(' ') } : talk.previous;
   return { state: { ...answering, talk: { ...talk, previous } }, actions };
 }

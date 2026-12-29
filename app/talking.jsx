@@ -51,7 +51,10 @@ export function Talking({ state, captions, send }) {
 
 /** @param {State} state @returns {[Words, Words]} */
 function whatToDo({ mode, talk }) {
-  if (mode !== 'refused') return talk?.hearing ? [text.listening, text.tapWhenDone] : [text.openingMicrophone, text.allowIfAsked];
+  if (mode !== 'refused') {
+    if (!talk?.hearing) return [text.openingMicrophone, text.allowIfAsked];
+    return talk.replyTo ? [text.listeningToReply, text.tapWhenSaid] : [text.listening, text.tapWhenDone];
+  }
   return talk?.noMicrophone === 'missing' ? [text.noMicrophone, text.storyStillPlays] : [text.microphoneRefused, text.howToAllow];
 }
 
@@ -92,7 +95,9 @@ export function MicButton({ state, send }) {
       </button>
     );
   }
-  const label = { listening: text.doneAsking, answering: talk?.then === 'retry' ? text.sayAgain : text.anotherQuestion }[/** @type {'listening'} */ (mode)] ?? text.askAjji;
+  // After a reply they have asked nothing yet.
+  const next = talk?.then === 'retry' ? text.sayAgain : talk?.replied ? text.askAjji : text.anotherQuestion;
+  const label = { waiting: text.tellAjji, listening: text.doneAsking, answering: next }[/** @type {'listening'} */ (mode)] ?? text.askAjji;
   return (
     <button class={mode === 'finishing' ? 'button finishing' : 'button'} disabled={!canAsk(state)} onClick={() => send({ type: 'mic' })}>
       <MicIcon />
