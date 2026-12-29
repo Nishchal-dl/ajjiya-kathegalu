@@ -83,8 +83,8 @@ node pipeline review                  # the same page, for every book
 - **Second review:** everything approved after the script is final. Its page says what is left, in the best order. Do the passages first, since a page that says something else sends lines back.
   - **Passages:** Claude only reports differences, and you decide on each. A book that came as text without pictures has nothing to compare with, so you confirm its text yourself.
   - **Correcting a page:** `page-corrections.json` keeps what it said before. If only the spelling changes, every approval and score stays. If the meaning changes, the lines that cite the sentence lose their score and approval, in every episode: run `translate` and `score`, then approve those lines again.
-  - **Captions:** Prism is asked whether each adds nothing and means the same as its line. Those under 0.8, and a book line's caption that says "I" or "we" outside quotes, are left out of the button that approves an act's captions, so you decide on each.
-  - **Emotion tags:** at most one line in five. Only `happy` is known to work on v4 Pro. The list is in `pipeline/tags.js`.
+  - **Captions:** Prism is asked whether each adds something, or gets something wrong. Those it doubts, a book line's caption that says "I" or "we" outside quotes, and "only" for a word that mostly means "alone", are left out of the button that approves an act's captions, so you decide on each.
+  - **Emotion tags:** at most one line in five, and only the four in `pipeline/tags.js`. v4 Pro reads any other tag aloud.
 - **Recording:** starts only when both reviews are complete. Each line is one request to v4 Pro.
   - **Too long:** a line over 500 characters, tag included, stops the command before anything is paid for.
   - **v4 Flash:** used, without tags, only when Sarvam says that v4 Pro itself is not available. If Pro is only busy or down, the command stops, and `--flash` is your own choice. `recording.json` says which model voiced each line.
