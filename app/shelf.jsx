@@ -1,8 +1,9 @@
+import { allowSound } from './audio.js';
 import { ContentNote } from './content-note.jsx';
 import { CopyLink } from './copy-link.jsx';
 import { loadShelf, useLoaded } from './load.js';
 import { Both, Waiting } from './parts.jsx';
-import { isFinished, loadMe } from './remember.js';
+import { isFinished, isNew, loadMe } from './remember.js';
 import { Link } from './router.jsx';
 import { text } from './text.js';
 
@@ -43,7 +44,8 @@ function Book({ book, me }) {
       <ul>
         {book.episodes.map(({ episode, title }) => (
           <li key={episode}>
-            <Link to={`/${book.book}/${episode}`} class="episode">
+            {/* To somebody new she speaks as soon as the next screen is there, which a phone allows only after this. */}
+            <Link to={`/${book.book}/${episode}`} class="episode" onFollow={isNew(me) ? allowSound : undefined}>
               <span class="small">{text.episode(episode).kn}</span>
               {title.kn}
               <span class="english" lang="en">

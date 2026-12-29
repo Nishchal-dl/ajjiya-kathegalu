@@ -119,9 +119,23 @@ export async function writeAnswer(sarvam, source, asked, { signal, decideBy }) {
   return said.map(({ kn, numbers }, i) => ({
     line: source.line(kn, english.get(i + 1) ?? null, numbers),
     mp3: sounds[i],
-    seconds: Math.round(lengthOf(kn) * SECONDS_A_LETTER * 10) / 10,
+    seconds: secondsOf(kn),
   }));
 }
+
+/** About how long she takes to say it. @param {string} kn */
+const secondsOf = (kn) => Math.round(lengthOf(kn) * SECONDS_A_LETTER * 10) / 10;
+
+/**
+ * Voices one fixed line of hers, in the voice of everything said live.
+ * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {import('../shared/published.js').Both} words @param {AbortSignal} signal
+ * @returns {Promise<VoicedLine>}
+ */
+export const voiced = async (sarvam, { kn, en }, signal) => ({
+  line: { type: 'aside', kn, en },
+  mp3: await sarvam.speak({ model: 'bulbul:v4-flash', text: kn, ...VOICE, codec: 'mp3', signal }),
+  seconds: secondsOf(kn),
+});
 
 /** @param {Source} source @param {Asked} asked @returns {Parameters<import('../shared/sarvam.js').Sarvam['chat']>[0]['messages']} */
 function messagesFor({ instructions, material, request }, asked) {

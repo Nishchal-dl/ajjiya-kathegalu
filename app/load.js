@@ -21,6 +21,31 @@ export async function loadEpisode(bookName, number) {
   return book && episode ? { book, episode } : null;
 }
 
+/** Seconds between two looks for a personal opening, and how many there are: as long as making one can take. */
+const LOOK_AGAIN = 3;
+const LOOKS = 9;
+
+/**
+ * What she says to this listener before an episode they never started. It is made when they finish the
+ * one before, so somebody who goes straight on may be here first. Whoever calls this doesn't wait for it.
+ * @param {string} book @param {number} episode @param {AbortSignal} signal When it is no longer wanted.
+ * @returns {Promise<import('../shared/live.js').VoicedLine[]>} Empty when there is none.
+ */
+export async function loadOpening(book, episode, signal) {
+  try {
+    for (let look = 0; look < LOOKS; look++) {
+      if (look) await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN * 1000));
+      if (signal.aborted) return [];
+      const response = await fetch(`/api/opening/${book}/${episode}`, { signal });
+      if (response.status === 200) return (await response.json()).lines;
+      if (!response.ok) return [];
+    }
+  } catch {
+    // The story starts without it.
+  }
+  return [];
+}
+
 /**
  * Null from `load` means there is no such thing; an error means it could not be fetched.
  * @template T

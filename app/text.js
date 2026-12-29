@@ -35,6 +35,14 @@ export const text = {
   ajjisWords: { kn: 'ಅಜ್ಜಿಯ ಮಾತು', en: "Ajji's own words" },
   ajjiImagines: { kn: 'ಅಜ್ಜಿಯ ಕಲ್ಪನೆ', en: 'Ajji imagines this' },
 
+  hearAjji: { kn: 'ಅಜ್ಜಿ ಮಾತು ಕೇಳು', en: 'Hear Ajji' },
+  sayName: { kn: 'ಹೆಸರು ಹೇಳು', en: 'Say your name' },
+  noName: { kn: 'ಹೆಸರು ಬೇಡ, ಕಥೆ ಶುರು ಮಾಡು', en: 'No name, start the story' },
+  understandingName: { kn: 'ತಾಳು ಮಗು, ನೋಡ್ತೀನಿ…', en: 'Wait, child, let me see…' },
+  yesStartStory: { kn: 'ಹೌದು, ಕಥೆ ಶುರು ಮಾಡು', en: 'Yes, start the story' },
+  wrongName: { kn: 'ಅಲ್ಲ, ಮತ್ತೆ ಹೇಳ್ತೀನಿ', en: "No, I'll say it again" },
+  startStory: { kn: 'ಕಥೆ ಶುರು ಮಾಡು', en: 'Start the story' },
+
   askAjji: { kn: 'ಅಜ್ಜಿಯನ್ನ ಕೇಳು', en: 'Ask Ajji' },
   finishingLine: { kn: 'ಈ ಮಾತು ಮುಗಿಸ್ತೀನಿ…', en: 'Let me finish this line…' },
   tapToCancel: { kn: 'ಬೇಡ ಅಂದ್ರೆ ಮತ್ತೆ ಮುಟ್ಟು', en: 'Tap again to cancel' },

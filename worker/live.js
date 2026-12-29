@@ -1,8 +1,9 @@
 // What every request shares in which a listener speaks to Ajji: taking the recording, turning it into
 // words, one limit on the time, and counting what it costs.
 //
-// Recordings are never stored, words only when they are a reply (`replies.js`), and neither is ever logged, and neither are Sarvam's own error texts, which may
-// repeat them. Only numbers are.
+// Recordings are never stored. Words are stored only when they are a reply (`replies.js`) or a name the
+// listener confirmed (`listeners.js`). None of it is ever logged, and neither are Sarvam's own error
+// texts, which may repeat it. Only numbers are.
 import * as v from 'valibot';
 import { GIVE_UP_AFTER, LARGEST_RECORDING, LONGEST_SPEECH, recordingTypes } from '../shared/live.js';
 import { SarvamError, createSarvam } from '../shared/sarvam.js';
@@ -61,12 +62,26 @@ export async function formOf(request, shape) {
 }
 
 /**
+ * Sarvam as every live request uses it, with each call counted.
+ * @param {WorkerEnv} env @param {ExecutionContext} context
+ */
+export const sarvamFor = (env, context) =>
+  createSarvam({
+    key: env.SARVAM_API_KEY ?? '',
+    address: env.SARVAM_ADDRESS,
+    // The listener is waiting, and is offered a retry of their own.
+    retryWaits: [],
+    meter: { after: (call) => context.waitUntil(count(env, call)) },
+  });
+
+/**
  * Does the work of one request with Sarvam, and answers with what it returns. The work stops when its
  * time is up or the listener is gone; `signal` tells. `decideBy` ends earlier, when it is time to voice
  * what there is. The app needs to tell apart only used-up credits (402), no time left (504) and any
  * other failure (502).
+ * @template {object} [T=import('../shared/live.js').Answered]
  * @param {Request} request @param {WorkerEnv} env @param {ExecutionContext} context
- * @param {(sarvam: Sarvam, time: { signal: AbortSignal, decideBy: AbortSignal }, headers: Headers) => Promise<import('../shared/live.js').Answered>} work
+ * @param {(sarvam: Sarvam, time: { signal: AbortSignal, decideBy: AbortSignal }, headers: Headers) => Promise<T>} work
  *   `headers` go with whatever is answered, also when the work fails after adding one.
  */
 export async function answerLive(request, env, context, work) {
@@ -76,13 +91,7 @@ export async function answerLive(request, env, context, work) {
   const decide = new AbortController();
   const deciding = setTimeout(() => decide.abort(), TIME - TIME_TO_VOICE);
   const decideBy = AbortSignal.any([decide.signal, signal]);
-  const sarvam = createSarvam({
-    key: env.SARVAM_API_KEY ?? '',
-    address: env.SARVAM_ADDRESS,
-    // The listener is waiting, and is offered a retry of their own.
-    retryWaits: [],
-    meter: { after: (call) => context.waitUntil(count(env, call)) },
-  });
+  const sarvam = sarvamFor(env, context);
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   const status = async () => {
     try {

@@ -19,7 +19,7 @@ npm run test:playback             # or one of: typecheck, test:worker, test:pipe
 | Folder | Holds |
 | --- | --- |
 | `app/` | Screens and playback. All Kannada interface text is in `app/text.js` |
-| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, how answers are written and checked in `worker/answers.js`, and the database tables in `worker/migrations/` |
+| `worker/` | Live requests, the cut-offs that sort questions in `worker/sorting.js`, how answers are written and checked in `worker/answers.js`, which earlier replies she may mention in `worker/mentioning.js`, and the database tables in `worker/migrations/` |
 | `pipeline/` | Making episodes. Its steps are listed in `pipeline/steps.js`, and the review page's screens in `pipeline/review/screens.js` |
 | `shared/` | The published file formats and their one check, the Sarvam client, and Sarvam's prices and limits |
 | `tests/invented-books/` | Made-up books for local use and tests |

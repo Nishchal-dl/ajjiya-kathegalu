@@ -62,7 +62,7 @@ function whatToDo({ mode, talk }) {
 export const BackToStory = ({ state, send }) =>
   state.mode === 'refused' ? null : (
     <button class="quiet" onClick={() => send({ type: 'carryOn' })}>
-      {state.mode === 'listening' || state.mode === 'thinking' ? text.noCarryOn.kn : text.carryOnStory.kn}
+      {state.talk?.then === 'start' ? text.startStory.kn : state.mode === 'listening' || state.mode === 'thinking' ? text.noCarryOn.kn : text.carryOnStory.kn}
     </button>
   );
 

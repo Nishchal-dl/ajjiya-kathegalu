@@ -41,12 +41,13 @@ function moved() {
   scrollTo(0, 0);
 }
 
-/** @param {{ to: string, class?: string, 'aria-label'?: string, children: import('preact').ComponentChildren }} props */
-export function Link({ to, children, ...rest }) {
+/** @param {{ to: string, onFollow?: () => void, class?: string, 'aria-label'?: string, children: import('preact').ComponentChildren }} props `onFollow` runs within the tap. */
+export function Link({ to, onFollow, children, ...rest }) {
   /** @param {MouseEvent} event */
   const follow = (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    onFollow?.();
     go(to);
   };
   return (

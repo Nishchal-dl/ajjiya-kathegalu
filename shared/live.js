@@ -19,6 +19,13 @@
  * @typedef {({ recording: RecordingKind } | { lines: VoicedLine[] }) & { asked?: string, replied?: true }} Answered
  */
 
+/**
+ * What came of saying a name: the name in Kannada letters, her saying it back, and her greeting with it,
+ * which the phone keeps until the listener says that the name is right. Without a name nothing could be
+ * made out, or nothing that she would call anybody. `opening` is null when it couldn't be voiced in time.
+ * @typedef {{ name: string, said: VoicedLine, opening: VoicedLine | null } | { name: null }} NameHeard
+ */
+
 /** Listening stops by itself after this many seconds. Sarvam takes 30 at most. */
 export const LONGEST_SPEECH = 25;
 

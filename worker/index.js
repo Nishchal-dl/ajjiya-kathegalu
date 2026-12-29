@@ -1,6 +1,7 @@
 // The live requests. Every other address gets the app's one page: see `assets` in wrangler.jsonc.
 import { liveKeys } from '../shared/published.js';
-import { me, openPrivateLink, savePlace } from './listeners.js';
+import { me, openPrivateLink, opening, saveName, savePlace } from './listeners.js';
+import { takeName } from './name.js';
 import { askQuestion } from './questions.js';
 import { takeReply } from './replies.js';
 
@@ -11,6 +12,8 @@ import { takeReply } from './replies.js';
 
 /** Browsers always say which site a changing request comes from, and only the app's own may make one. @type {Record<string, (request: Request, env: WorkerEnv, context: ExecutionContext) => Promise<Response>>} */
 const changing = {
+  'POST /api/name': takeName,
+  'PUT /api/me': saveName,
   'PUT /api/progress': savePlace,
   'POST /api/question': askQuestion,
   'POST /api/reply': takeReply,
@@ -32,6 +35,7 @@ export default {
       const list = await env.FILES.get(liveKeys.recordings);
       return list ? fresh(await list.json()) : problem(404);
     }
+    if (area === 'api' && rest[0] === 'opening' && rest.length === 3) return opening(request, env, rest[1], rest[2]);
     if (area === 'api' && rest[0] === 'books') {
       if (rest.length === 1) return fresh({ books: await shelf(env) });
       if (rest.length === 2) {

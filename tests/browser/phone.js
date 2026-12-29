@@ -1,6 +1,6 @@
 // What the browser specs share: a phone whose sound and lock screen a test can reach, and a way to
 // get to a line without sitting through the ones before it.
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { text } from '../../app/text.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -48,9 +48,18 @@ export const preparePhone = (page, rate = 0.25) =>
     new MutationObserver(phone.setSpeed).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] });
   }, rate);
 
-/** Opens an episode on such a phone. @param {Page} page @param {string} address @param {number} [rate] */
+/** Makes a listener that Ajji knows already, who isn't asked for a name. The name screen has tests of its own. @param {Page} page */
+export async function knownListener(page) {
+  const origin = new URL(test.info().project.use.baseURL ?? '').origin;
+  const response = await page.request.put('/api/me', { headers: { Origin: origin }, data: { name: 'ಅನು' } });
+  // 409: they are known already.
+  expect([204, 409]).toContain(response.status());
+}
+
+/** Opens an episode on such a phone, as somebody she knows. @param {Page} page @param {string} address @param {number} [rate] */
 export async function open(page, address, rate) {
   await preparePhone(page, rate);
+  await knownListener(page);
   await page.goto(address);
   await expect(line(page)).toBeVisible();
 }
