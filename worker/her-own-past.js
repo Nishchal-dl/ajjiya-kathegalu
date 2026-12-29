@@ -1,7 +1,7 @@
 // Whether a reaction tells of Ajji's own past or family. The model invents such memories: "my mother used
 // to say that too". Prism is asked about them as well, but it passed some, so the program looks at the
 // words first. "I" may only say how she feels now. It would rather drop a good line than let one through.
-import { isFirstPerson, saysWhatIDid } from './first-person.js';
+import { isFirstPerson, saysWhatIDid } from '../shared/first-person.js';
 import { wordsOf } from '../shared/kannada.js';
 
 /** I or we, as the one who does something. */

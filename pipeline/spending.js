@@ -12,6 +12,8 @@ import { Refusal } from './files.js';
 
 /** In rupees. ₹200 more of the ₹1,000 is kept for live use and testing. */
 export const LIMITS = { episode: 60, pipeline: 700 };
+/** The whole budget. */
+export const TOTAL = 1000;
 
 /**
  * @typedef {object} Entry

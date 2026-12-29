@@ -1,7 +1,7 @@
 // The book says "I", and Ajji must say "she". Prism can't be asked whether a line does: it passed lines
 // spoken as the woman and failed true ones about her. So the program looks at the words themselves. It
 // would rather drop a good line than let Ajji speak as somebody else.
-import { QUOTED, wordsOf } from '../shared/kannada.js';
+import { QUOTED, wordsOf } from './kannada.js';
 
 const LETTERS = '\\p{Script=Kannada}*';
 /** I, we, my, our, to me and so on, but not ನಾನಾ (various), ನಮ್ರ (humble) or ನಾವೆ (boat). */

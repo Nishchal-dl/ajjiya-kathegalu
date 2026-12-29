@@ -2,7 +2,7 @@
 import { expect } from 'vitest';
 import { asAnswer, goodScript } from '../invented-books/long-life-script.js';
 import { longLife, modelReplies, usualReplies } from '../invented-books/long-life.js';
-import { reviewPage, scanImage } from './workshop.js';
+import { clip, reviewPage, scanImage } from './workshop.js';
 
 /** @typedef {import('./workshop.js').ReviewPage} ReviewPage */
 /** @typedef {import('../invented-books/long-life-script.js').AnswerLine} AnswerLine */
@@ -120,10 +120,37 @@ export function scripting(shop) {
       expect((await page.look()).data.isComplete).toBe(true);
     });
   }
+
+  /** Short clips, since a long recording takes long to encode. */
+  const voice = () => shop().sarvam.reply('speak', () => ({ value: clip({ before: 0, sound: length, after: 0 }) }), { always: true });
+  let length = 0.2;
+  /** Makes every clip from now on this many seconds long. @param {number} seconds */
+  const speakFor = (seconds) => void (length = seconds);
+
+  /** The same episode with everything approved, its recording too, ready to publish. Its files are in `books/life/`. */
+  async function approved() {
+    answers();
+    length = 0.2;
+    voice();
+    await shop().startFrom('approved', async () => {
+      await secondReviewed();
+      await shop().run('prepare-spoken life 1');
+      const ids = (await shop().text('work/life/claude/spoken/1/input.txt')).split('\n').filter(Boolean).map((line) => line.split(' | ')[0]);
+      await shop().put('work/life/claude/spoken/1/answer.txt', ids.map((id) => `SPOKEN | ${id} | ಅವತ್ತು ನಾನು ಹೋಗಿ ಮಾತಾಡ್ದೆ, ${id}.`).join('\n'));
+      expect(await shop().run('load-spoken life 1')).toMatchObject({ code: 0 });
+      expect(await shop().run('confirm-rights life', { answers: ['yes'] })).toMatchObject({ code: 0 });
+      await recordAndApprove();
+    });
+  }
+  /** Records what has no clip yet, and approves the recording. */
+  async function recordAndApprove() {
+    expect(await shop().run('record life 1 --yes')).toMatchObject({ code: 0 });
+    await approve(await reviewPage(shop(), 'listen life 1', 'listen/life/1'), 'recording');
+  }
   const script = () => shop().json(`${EPISODE}/script.json`);
   const review = () => reviewPage(shop(), 'script life 1', 'script/life/1');
 
-  return { answers, planned, drafted, firstReviewed, approveActs, secondReviewed, settlePlan, material, draft, script, review };
+  return { answers, planned, drafted, firstReviewed, approveActs, secondReviewed, approved, recordAndApprove, speakFor, settlePlan, material, draft, script, review };
 }
 
 /** The lines of a part, by its label. @param {any} data @param {string} label */

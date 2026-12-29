@@ -150,7 +150,7 @@ const ReadingPage = v.strictObject({
   page: counting,
   scan: counting,
   /** Null when there is no photo of the printed page. */
-  photo: v.nullable(key('public', 'jpg|webp')),
+  photo: v.nullable(key('public', 'jpg|png|webp')),
   /** Paragraphs of sentences. A sentence that runs over the page break is split between the two pages. */
   paragraphs: v.pipe(
     v.array(

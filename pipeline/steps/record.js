@@ -3,22 +3,19 @@
 // that is changed, never pays for another line.
 import { existsSync } from 'node:fs';
 import { limits } from '../../shared/prices.js';
-import { bytesOf, SarvamError, usageOf } from '../../shared/sarvam.js';
+import { usageOf } from '../../shared/sarvam.js';
 import { VOICE } from '../../shared/voice.js';
 import { Refusal, writeWhole } from '../files.js';
 import { saveMade } from '../made-for-lines.js';
 import { paidRun, savedResults } from '../paid.js';
 import { clipFile, joinRecording, markForRetake, recordingOf } from '../recording.js';
 import { openScript } from '../script.js';
-import { hasSpeech, samplesOf } from '../sound.js';
+import { FLASH, PRO, speaking } from '../voice.js';
 import { eachReviewed, lines } from './second-review.js';
 
 /** @typedef {import('../script.js').OpenScript} OpenScript */
 /** @typedef {import('../recording.js').Clip} Clip */
 /** @typedef {import('../recording.js').VoicedLine} VoicedLine */
-
-const PRO = 'bulbul:v4-pro';
-const FLASH = 'bulbul:v4-flash';
 
 /** @type {import('../steps.js').Step} */
 export default {
@@ -52,36 +49,21 @@ export default {
         while (voiced.refused.includes(file()) || voiced.clip?.file === file() || (saved.results.has(keyOf(file())) && !existsSync(book.work(file())))) take++;
         return { voiced, file: file() };
       });
-      /** Once Sarvam says that Pro is not to be had, nothing more is sent to it. */
-      let isProGone = flags.flash === true;
+      const isFlash = flags.flash === true;
+      const speak = speaking(print, isFlash);
       const made = await paidRun(context, {
         step: 'record',
         book,
         episode,
-        doing: `Record ${lines(jobs.length)} with ${isProGone ? 'v4 Flash, without emotion tags' : 'v4 Pro'}`,
+        doing: `Record ${lines(jobs.length)} with ${isFlash ? 'v4 Flash, without emotion tags' : 'v4 Pro'}`,
         jobs: jobs.map(({ voiced: { line, text }, file }) => ({
           key: keyOf(file),
-          estimate: [isProGone ? [FLASH, usageOf.speak(line.kn)] : [PRO, usageOf.speak(text)]],
+          estimate: [isFlash ? [FLASH, usageOf.speak(line.kn)] : [PRO, usageOf.speak(text)]],
           /** @returns {Promise<Clip>} */
           async run({ sarvam }) {
-            /** @param {Clip['model']} model @param {string} said */
-            const voice = async (model, said) => {
-              const bytes = bytesOf(await sarvam.speak({ model, text: said, ...VOICE }));
-              if (!hasSpeech(samplesOf(bytes))) throw new Refusal(`Sarvam sent only silence for line ${line.id}. What had arrived is saved, so running this again goes on from there.`);
-              await writeWhole(book.work(file), bytes);
-              return { text, said, model, ...VOICE, file, at: new Date().toISOString() };
-            };
-            if (!isProGone) {
-              try {
-                return await voice(PRO, text);
-              } catch (error) {
-                if (error instanceof SarvamError && error.retryable) print('If v4 Pro stays out of reach, --flash voices the rest with v4 Flash, without emotion tags.');
-                if (!isUnavailable(error)) throw error;
-                if (!isProGone) print(`WARNING: Sarvam says that v4 Pro is not available (${/** @type {Error} */ (error).message}). The rest is voiced with v4 Flash, without emotion tags.`);
-                isProGone = true;
-              }
-            }
-            return voice(FLASH, line.kn);
+            const { bytes, model, said } = await speak(sarvam, { pro: text, flash: line.kn, whose: `line ${line.id}` });
+            await writeWhole(book.work(file), bytes);
+            return { text, said, model, ...VOICE, file, at: new Date().toISOString() };
           },
         })),
       });
@@ -116,19 +98,6 @@ export default {
 
 /** What a clip's saved result is called. @param {string} file */
 const keyOf = (file) => /** @type {string} */ (file.split('/').at(-1)).replace(/\.wav$/, '');
-
-/**
- * Whether Sarvam refuses v4 Pro itself, and not the key, the text or for want of credits. A service that is
- * busy or down is no reason to change her voice in the middle of an episode: then the command stops, and
- * `--flash` is the owner's own decision. Asked for a model that doesn't exist, Sarvam answers 400 with
- * "- model: Input should be …". A text it refuses may name the model too, and must not change her voice.
- * @param {unknown} error
- */
-function isUnavailable(error) {
-  if (!(error instanceof SarvamError) || error.service !== PRO || error.code === 'invalid_api_key_error') return false;
-  if (error.status === 404) return true;
-  return (error.kind === 'bad-key' || error.kind === 'refused') && /^\W*model:|(model|v4-pro)\b.*(not found|not available|unavailable|not supported|no longer|deprecated)|access|permission/im.test(`${error.code ?? ''} ${error.detail ?? ''}`);
-}
 
 /** @param {number} seconds */
 const inTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

@@ -18,8 +18,10 @@ const isDone = (statuses, episode) => {
   return that.length > 0 && that.every((s) => s.state === 'done');
 };
 
-/** Refuses unless everything this step needs is done. @param {Book} book @param {Step} step @param {Step[]} steps @param {number | null} episode */
+/** Refuses unless everything this step needs is done, and says what isn't. @param {Book} book @param {Step} step @param {Step[]} steps @param {number | null} episode */
 export async function refuseUnlessReady(book, step, steps, episode) {
+  /** @type {string[]} */
+  const blockers = [];
   for (const name of step.needs) {
     const needed = /** @type {Step} */ (steps.find((s) => s.name === name));
     const statuses = await statusOf(book, needed);
@@ -28,8 +30,12 @@ export async function refuseUnlessReady(book, step, steps, episode) {
       throw new Refusal(`${step.name} can't start: there is no episode ${episode} in the list of episodes. Run: node pipeline choose ${book.name}`);
     }
     const { state, note } = statuses.find((s) => s.state !== 'done' && (episode === null || s.episode === undefined || s.episode === episode)) ?? { state: 'to do', note: undefined };
-    throw new Refusal(`${step.name} can't start: ${name} is ${inWords(state)}${note ? ` (${note})` : ''}. Run: ${command(needed, book, episode)}`);
+    blockers.push(`${name} is ${inWords(state)}${note ? ` (${note})` : ''}. Run: ${command(needed, book, episode)}`);
+    // The others mostly wait for this one, except before publishing, where the owner wants to see all of it.
+    if (!step.namesAll) break;
   }
+  if (blockers.length === 1) throw new Refusal(`${step.name} can't start: ${blockers[0]}`);
+  if (blockers.length) throw new Refusal(`${step.name} can't start. In this order:\n${blockers.map((b) => `  - ${b}`).join('\n')}`);
 }
 
 /** @param {(line: string) => void} print @param {Book} book @param {Step[]} steps */

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Choose } from './choose.jsx';
 import { Listen } from './listen.jsx';
 import { Plan } from './plan.jsx';
+import { Recordings } from './recordings.jsx';
 import { Script } from './script.jsx';
 import { SecondReview } from './second-review.jsx';
 import { Settle } from './settle.jsx';
@@ -18,7 +19,7 @@ import { Settle } from './settle.jsx';
  */
 
 /** By the names in `screens.js`. @type {Record<string, import('preact').ComponentType<ScreenProps<any>>>} */
-const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle, 'second-review': SecondReview, listen: Listen };
+const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle, 'second-review': SecondReview, listen: Listen, recordings: Recordings };
 
 /** @param {string} path @param {unknown} [input] @param {RequestInit} [more] */
 async function request(path, input, more) {
@@ -49,6 +50,7 @@ function Books() {
     <main class="books">
       <h1>Review</h1>
       {error && <p class="error" role="alert">{error}</p>}
+      <p class="row"><a href="#/recordings">Ajji's shared recordings, for every book</a></p>
       {books?.length === 0 && <p>There are no books yet.</p>}
       {books?.map((book) => (
         <section key={book.name}>
@@ -85,7 +87,8 @@ function Screen({ path }) {
     <>
       <header>
         <a href="#/">All books</a>
-        {shown && <h1><span lang="kn">{shown.book.title.kn}</span> <span class="quiet">{shown.book.title.en}{shown.episode !== null && `, episode ${shown.episode}`}</span></h1>}
+        {shown && !shown.book && <h1>{shown.screen}</h1>}
+        {shown?.book && <h1><span lang="kn">{shown.book.title.kn}</span> <span class="quiet">{shown.book.title.en}{shown.episode !== null && `, episode ${shown.episode}`}</span></h1>}
       </header>
       {error && <p class="error floating" role="alert">{error} <button class="plain" onClick={() => setError('')}>Close</button></p>}
       {shown && Component ? <Component shown={shown} act={act} tell={tell} /> : !error && <p class="loading">Loading…</p>}

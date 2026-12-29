@@ -4,7 +4,7 @@ import { PASS, claimOf, wholeLine } from '../shared/checks.js';
 import { wordsOf } from '../shared/kannada.js';
 import { spokenLines } from '../shared/published.js';
 import { answersQuestions, instructionsFor } from './answers.js';
-import { speaksAsHer, toldAboutHer } from './first-person.js';
+import { speaksAsHer, toldAboutHer } from '../shared/first-person.js';
 
 /** A line that cites more than this shows no page that supports it. */
 const MOST_CITED = 4;

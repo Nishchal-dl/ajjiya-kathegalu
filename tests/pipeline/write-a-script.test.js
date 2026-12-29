@@ -223,6 +223,17 @@ describe('her father', () => {
   });
 });
 
+test('a book line that speaks as the woman waits for a person, unless the words are quoted', async () => {
+  await planned();
+  await draft({ change: all(swap('1.1', 0, { kn: 'ಆಗ ನಾನು ಹೊಳೆ ಹತ್ರ ಹೋದೆ.' }), swap('1.1', 1, { kn: 'ಅವಳು ಹೇಳ್ತಾಳೆ, “ನಾನು ಹೋಗಲ್ಲ”.' })) });
+  const page = await review();
+  const { data, approvals } = await page.look();
+  const [asHer, quote] = linesOf(data, '1.1');
+  expect(found(data, asHer.id, 'decide')).toEqual(['Speaks as the woman. Ajji tells about her, as "she".']);
+  expect(found(data, quote.id, 'decide')).toEqual([]);
+  expect(approvals[act(data, 1)].problems).toEqual(['Reword or accept 1 flagged line.']);
+});
+
 describe('drafting again', () => {
   test('one scene, with the lines around it, leaves every other line and ID alone', async () => {
     await drafted();
