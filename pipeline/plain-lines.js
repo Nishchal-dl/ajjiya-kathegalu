@@ -18,6 +18,7 @@ export class BadLine extends Error {}
  * @typedef {object} Request
  * @property {string} system
  * @property {string} prompt
+ * @property {string} [example] Lines of a good answer about another story. Without them the real model often leaves out the first word.
  * @property {number} maxTokens
  * @property {Record<string, (...fields: string[]) => T>} kinds Reads the fields of each kind of line, or throws a `BadLine`.
  * @property {(lines: T[]) => string[]} [missing] What the reply still lacks.
@@ -32,9 +33,12 @@ const BAD_SHARE = 0.2;
 export const NOTHING = 'NONE';
 
 /** @template T @param {Request<T>} request */
-const messagesOf = ({ system, prompt }) => [
+const messagesOf = ({ system, prompt, example, kinds }) => [
   { role: /** @type {const} */ ('system'), content: system },
-  { role: /** @type {const} */ ('user'), content: prompt },
+  { role: /** @type {const} */ ('user'), content: example ? `${prompt}
+
+Begin every line with ${Object.keys(kinds).join(' or ')}. This is the form of an answer about another story. Use none of its words:
+${example}` : prompt },
 ];
 
 /**
@@ -68,7 +72,7 @@ async function askForLines(sarvam, name, request) {
       faults = ['It was empty or far too long.'];
       continue;
     }
-    const { lines, dropped, saidNothing } = readLines(text, request.kinds);
+    const { lines, dropped, saidNothing } = readLines(text, request.kinds, true);
     const missing = request.missing?.(lines) ?? [];
     faults = [...dropped.map((d) => `"${d.text.slice(0, 80)}": ${d.why}`), ...missing];
     if (!lines.length && !saidNothing) {
@@ -84,8 +88,13 @@ async function askForLines(sarvam, name, request) {
   throw new Refusal(`Sarvam gave no usable answer for ${name}, even after ${RETRIES} more tries: ${faults[0]} What had arrived is saved, so running this again goes on from there.`);
 }
 
-/** Reads lines in the caller's form. Those that fail its checks come back in `dropped`. @template T @param {string} text @param {Request<T>['kinds']} kinds */
-export function readLines(text, kinds) {
+/**
+ * Reads lines in the caller's form. Those that fail its checks come back in `dropped`.
+ * @template T @param {string} text @param {Request<T>['kinds']} kinds
+ * @param {boolean} [isLenient] Whether to read a line that only lacks its first word, or has a number in its
+ *   place, when it can be of one kind only. Its fields are checked like any others.
+ */
+export function readLines(text, kinds, isLenient = false) {
   /** @type {T[]} */
   const lines = [];
   /** @type {Dropped[]} */
@@ -100,7 +109,9 @@ export function readLines(text, kinds) {
       saidNothing = true;
       continue;
     }
-    const [kind, ...fields] = line.split('|').map((field) => field.trim());
+    const [kind, ...fields] = inForm(line.split('|').map((field) => field.trim()), kinds, isLenient);
+    // "CONTENT | NONE": there is none of that kind, beside others.
+    if (isLenient && fields.length && fields.every((field) => field === NOTHING)) continue;
     try {
       const reader = Object.hasOwn(kinds, kind) ? kinds[kind] : undefined;
       if (!reader) throw new BadLine(`it does not start with ${Object.keys(kinds).join(', ')}`);
@@ -115,6 +126,19 @@ export function readLines(text, kinds) {
     }
   }
   return { lines, dropped, saidNothing };
+}
+
+/** What the real model does to the start of a line, undone. @param {string[]} parts @param {Record<string, Function>} kinds @param {boolean} isLenient */
+function inForm(parts, kinds, isLenient) {
+  const [first] = parts;
+  if (!isLenient || Object.hasOwn(kinds, first)) return parts;
+  // "ACT 1 | …" for "ACT | 1 | …"
+  const [, word, rest] = /^([A-Z]+)[ :]+(\S+)$/.exec(first) ?? [];
+  if (word && Object.hasOwn(kinds, word)) return [word, rest, ...parts.slice(1)];
+  const [[only, reader], ...others] = Object.entries(kinds);
+  if (others.length) return parts;
+  if (parts.length === reader.length) return [only, ...parts];
+  return parts.length === reader.length + 1 && /^([\dIVX]+[.)]?|)$/.test(first) ? [only, ...parts.slice(1)] : parts;
 }
 
 // ---------- fields

@@ -82,6 +82,7 @@ Where a sentence is split in two, translate each part by itself, so that the two
 
 Write one line for every sentence without a *, all ${some.length} of them, in the same order:
 EN | ID | the sentence in English`,
+    example: 'EN | 41.2 | The lamp had gone out.\nEN | 41.7 | I asked him where the key was.',
     maxTokens: 6_000,
     kinds: {
       EN: (id, en) => {
