@@ -103,7 +103,7 @@ node pipeline publish-recordings        # makes the preview use them; --live for
   - **Pauses:** 0.4 seconds after a line, 1 after a scene, and 10 after each of the two questions inside the episode. You can change any on the listening page, which costs nothing.
   - **Kept:** every clip in `work/<book>/clips/<n>/`, and every joined recording in `work/<book>/recordings/<n>/<run>/`, with a `recording.json` that lists its clips and the time of each line. Your approval is for exactly those two MP3s.
 - **Publishing:** refused until everything is approved and up to date, and the command lists what is left. New files go up first, under new names, and the files that point to them are replaced last. So a run that stops halfway changes nothing for listeners: run it again.
-  - **Needs:** both versions set up as under Deploying, and `npx wrangler login`. The command says what is missing.
+  - **Needs:** the preview, or live, set up as under Deploying, and `npx wrangler login`. The command says what is missing.
   - **Older versions:** no file is ever deleted, and `books/<book>/published.json` lists every version. Keep that file in Git.
   - **Photos of the reading pages:** taken from the images or the PDF in `source/`. For a page without one, put `<image number>.jpg` or `.png` in `work/<book>/photos/`, then publish again. Everything in the file but the picture is left out, such as where it was taken.
   - **Private:** the book's sentences, spoken Kannada and life map go only into a file that no address leads to. So does the backup of each recording run's clips, as one `.tar`.

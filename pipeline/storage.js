@@ -23,6 +23,8 @@ const project = fileURLToPath(new URL('..', import.meta.url));
 const CONFIG = join(project, 'wrangler.jsonc');
 const SPENT = 'SELECT coalesce(sum(rupees), 0) AS rupees FROM spending';
 
+const named = (/** @type {Version} */ version) => (version === 'live' ? 'the live version' : 'the preview');
+
 /** @param {string} root @param {boolean} isProject @returns {(version: Version) => Promise<Storage>} */
 export const storageOf = (root, isProject) => (version) => (isProject ? cloudStorage(version) : laptopStorage(version, join(root, 'storage', version)));
 
@@ -32,7 +34,7 @@ async function laptopStorage(version, folder) {
   const { env, dispose } = await getPlatformProxy({ configPath: CONFIG, persist: { path: join(folder, 'v3') } });
   const { FILES, DB } = /** @type {WorkerEnv} */ (/** @type {unknown} */ (env));
   return {
-    where: `the ${version} on this laptop, in ${folder}`,
+    where: `${named(version)} on this laptop, in ${folder}`,
     async get(key) {
       const file = await FILES.get(key);
       return file && new Uint8Array(await file.arrayBuffer());
@@ -40,7 +42,7 @@ async function laptopStorage(version, folder) {
     put: async (key, path, type) => void (await FILES.put(key, await readFile(path), { httpMetadata: { contentType: type } })),
     async spent() {
       const row = await DB.prepare(SPENT).first().catch(() => {
-        throw new Refusal(`the ${version} on this laptop has no database`);
+        throw new Refusal(`${named(version)} on this laptop has no database`);
       });
       return Number(row?.rupees);
     },
@@ -84,7 +86,7 @@ export async function cloudStorage(version, { config = CONFIG, target = ['--remo
     return new Refusal(`Cloudflare's own tool, wrangler, stopped: ${error}`);
   };
   return {
-    where: `the ${version}`,
+    where: named(version),
     async get(key) {
       const { code, output, error } = await wrangler(['r2', 'object', 'get', `${bucket}/${key}`, '--pipe', ...common]);
       if (code === 0) return output;
