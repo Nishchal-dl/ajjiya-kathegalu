@@ -88,15 +88,38 @@ export function scripting(shop) {
     await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given)).map((l) => (l.kind === 'STOPS' && !isLast ? { ...l, kind: 'ASIDE' } : l))));
     return shop().run(`load-draft life 1${options}`);
   }
-  /** A short script whose first review is complete: every line checked, every act approved. @param {{ pictures?: boolean, moments?: string[] }} [given] */
-  async function firstReviewed(given = {}) {
+  /**
+   * A short script whose first review is complete: every line checked, every act approved.
+   * @param {{ pictures?: boolean, moments?: string[], corrected?: boolean }} [given] `corrected`: see `correct()`.
+   */
+  async function firstReviewed({ corrected = false, ...given } = {}) {
     answers();
-    await shop().startFrom(`first reviewed ${JSON.stringify(given)}`, async () => {
+    await shop().startFrom(`first reviewed ${JSON.stringify([given, corrected])}`, async () => {
       await planned(given);
       expect(await draft({ change: shortest })).toMatchObject({ code: 0 });
+      if (corrected) await correct();
       expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
       await approveActs();
     });
+  }
+  /**
+   * Prism doubts the first line of five scenes. Claude fixes four and keeps the fifth, which a person
+   * passes. The person also rewrites the second that Claude fixed.
+   */
+  async function correct() {
+    for (const label of ['1.1', '1.2', '1.3', '2.1', '2.2']) shop().sarvam.reply('prism', { value: { whole: 0.21 } }, { when: `"claim":"ಅವಳು ${label} ನೇ ಜಾಗದಲ್ಲಿ ನಿಂತು ರಂಗಜ್ಜನ್ನ 1 ಸಲ ` });
+    expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
+    await shop().run('prepare-recheck life 1');
+    const work = 'work/life/claude/recheck/1';
+    const asked = [...(await shop().text(`${work}/input.txt`)).matchAll(/^(L\d+) \| BOOK \| ([^|]+) \| (.*)$/gm)];
+    await shop().put(`${work}/answer.txt`, asked.map(([, label, ids, kn], i) => (i < 4 ? `FIX | ${label} | ${ids} | ${kn.replace('ಕೂಗ್ತಾಳೆ', 'ಕರೀತಾಳೆ')} | She calls, and does not shout (${i + 1})` : `KEEP | ${label} | The page says the same`)).join('\n'));
+    expect(await shop().run('load-recheck life 1')).toMatchObject({ code: 0, said: expect.stringContaining('fixed 4') });
+    const page = await review();
+    const [line] = linesOf((await page.look()).data, '1.2');
+    await page.save('edit', edited(line, { kn: 'ಅವಳು ರಂಗಜ್ಜನ್ನ ಮೆಲ್ಲಗೆ ಕರೀತಾಳೆ.' }));
+    const settling = await reviewPage(shop(), 'settle life 1', 'settle/life/1');
+    const kept = (await settling.look()).data.scenes.flatMap((/** @type {any} */ s) => s.lines).find((/** @type {any} */ l) => l.claude?.verdict === 'keep');
+    expect(await settling.save('pass', { line: kept.id, print: kept.print, reason: 'The page says so' })).toMatchObject({ status: 200 });
   }
   /** Approves every act that is not approved. */
   async function approveActs() {
@@ -129,8 +152,7 @@ export function scripting(shop) {
   /** Makes every clip from now on this many seconds long. @param {number} seconds */
   const speakFor = (seconds) => void (length = seconds);
 
-  /** The same episode with everything approved, its recording too, ready to publish. Its files are in `books/life/`. */
-  /** @param {Parameters<typeof firstReviewed>[0]} [given] */
+  /** The same episode with everything approved, its recording too, ready to publish. Its files are in `books/life/`. @param {Parameters<typeof firstReviewed>[0]} [given] */
   async function approved(given = {}) {
     answers();
     length = 0.2;
