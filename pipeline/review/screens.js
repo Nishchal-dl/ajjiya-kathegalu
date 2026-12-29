@@ -5,9 +5,12 @@
 //   POST /api/<screen>/<book>[/<episode>]/<action>   saves one decision, and answers like GET
 //   POST /api/<screen>/<book>[/<episode>]/approve    { what, print } from the GET: approves what was shown
 //   GET  /files/<screen>/<book>[/<episode>]/<name>   a file of the book's that `file` allows, such as a page's original
+//
+// A screen with a `home` is about no book, so its addresses have none in them.
 import choose from './choose.js';
 import listen from './listen.js';
 import plan from './plan.js';
+import recordings from './recordings.js';
 import script from './script.js';
 import secondReview from './second-review.js';
 import settle from './settle.js';
@@ -30,6 +33,7 @@ import settle from './settle.js';
  * @typedef {object} Screen
  * @property {string} name
  * @property {string} title
+ * @property {(root: string) => Book} [home] Only for a screen that is about no book. Its address has no book in it, and this is what stands in its place.
  * @property {(book: Book) => Promise<number[]>} [episodes] Only for a screen about one episode: those it can show now.
  * @property {(book: Book, episode: number | null) => Promise<{ data: object, approvable: Record<string, Approvable> }>} show `approvable` is by the name each approval has in `approvals.json`.
  * @property {Record<string, Action>} actions
@@ -37,4 +41,4 @@ import settle from './settle.js';
  */
 
 /** @type {Screen[]} */
-export const screens = [choose, plan, settle, script, secondReview, listen];
+export const screens = [choose, plan, settle, script, secondReview, listen, recordings];

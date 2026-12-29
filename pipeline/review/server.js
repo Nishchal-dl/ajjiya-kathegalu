@@ -18,7 +18,8 @@ import { screens as allScreens } from './screens.js';
 
 /** @typedef {import('./screens.js').Screen} Screen */
 /** @typedef {{ state: import('../approvals.js').ApprovalState, at: string | null, print: string, problems: string[] }} Approval */
-/** What every screen gets. @template [T=any] @typedef {{ book: { name: string, title: import('../../shared/published.js').Both, woman: import('../../shared/published.js').Both }, episode: number | null, data: T, approvals: Record<string, Approval> }} Shown */
+/** @typedef {{ name: string, title: import('../../shared/published.js').Both, woman: import('../../shared/published.js').Both }} ShownBook */
+/** What every screen gets. `book` is null on a screen about no book. @template [T=any] @typedef {{ screen: string, book: ShownBook, episode: number | null, data: T, approvals: Record<string, Approval> }} Shown */
 /** `file` is sent from the disk in place of `body`. @typedef {{ status: number, type: string, body: string | Uint8Array, file?: string }} Reply */
 
 /** Used when it is free, so that a page left open works again after a restart. */
@@ -92,11 +93,12 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
       if (!file) throw new WrongRequest(404, 'There is nothing here.');
       return file;
     }
-    const [name, bookName, ...rest] = pathname.slice('/api/'.length).split('/').map(decode);
-    if (name === 'books' && bookName === undefined && !saves) return json(await listBooks());
+    const [name, ...rest] = pathname.slice('/api/'.length).split('/').map(decode);
+    if (name === 'books' && !rest.length && !saves) return json(await listBooks());
 
     const screen = screens.find((s) => s.name === name);
-    if (!screen || !bookName || !(await bookNames(root)).includes(bookName)) throw new WrongRequest(404, 'There is no such screen or book.');
+    const bookName = screen?.home ? null : rest.shift();
+    if (!screen || (bookName !== null && !(await isBook(bookName)))) throw new WrongRequest(404, 'There is no such screen or book.');
     const episode = screen.episodes ? Number(rest.shift()) : null;
     if (episode !== null && !(Number.isInteger(episode) && episode > 0)) throw new WrongRequest(404, 'There is no such episode.');
     const [action, ...more] = rest;
@@ -105,7 +107,7 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
 
     const input = await jsonOf(request);
     const saved = saving.then(async () => {
-      const book = await openBook(root, bookName);
+      const book = await open(screen, bookName);
       if (action === 'approve') await approve(screen, book, episode, input);
       else {
         if (!Object.hasOwn(screen.actions, action)) throw new WrongRequest(404, `${screen.title} can't do "${action}".`);
@@ -119,15 +121,21 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
   }
 
   /** @param {string[]} path @returns {Promise<Reply>} */
-  async function fileFor([name, bookName, ...rest]) {
+  async function fileFor([name, ...rest]) {
     const screen = screens.find((s) => s.name === name);
-    if (!screen?.file || !(await bookNames(root)).includes(bookName)) throw new WrongRequest(404, 'There is nothing here.');
+    const bookName = screen?.home ? null : rest.shift();
+    if (!screen?.file || (bookName !== null && !(await isBook(bookName)))) throw new WrongRequest(404, 'There is nothing here.');
     const episode = screen.episodes ? Number(rest.shift()) : null;
-    const file = await screen.file(await openBook(root, bookName), episode, rest.join('/'));
+    const file = await screen.file(await open(screen, bookName), episode, rest.join('/'));
     const type = file && TYPES[extname(file).slice(1).toLowerCase()];
     if (!file || !type) throw new WrongRequest(404, 'There is nothing here.');
     return { status: 200, type, body: '', file };
   }
+
+  /** @param {string | undefined} name */
+  const isBook = async (name) => name !== undefined && (await bookNames(root)).includes(name);
+  /** The book, or what stands in its place on a screen about no book. @param {Screen} screen @param {string | null | undefined} name */
+  const open = async (screen, name) => (screen.home ? screen.home(root) : openBook(root, /** @type {string} */ (name)));
 
   const listBooks = async () =>
     Promise.all(
@@ -135,7 +143,7 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
         const book = await openBook(root, name);
         /** @type {{ path: string, title: string }[]} */
         const links = [];
-        for (const s of screens) {
+        for (const s of screens.filter((one) => !one.home)) {
           if (!s.episodes) links.push({ path: `${s.name}/${name}`, title: s.title });
           else for (const n of await s.episodes(book)) links.push({ path: `${s.name}/${name}/${n}`, title: `${s.title} ${n}` });
         }
@@ -143,14 +151,14 @@ async function startReview({ root, port = PORT, screens = allScreens }) {
       }),
     );
 
-  /** @param {Screen} screen @param {string} name @param {number | null} episode @returns {Promise<Shown>} */
+  /** @param {Screen} screen @param {string | null | undefined} name @param {number | null} episode @returns {Promise<Shown>} */
   async function show(screen, name, episode) {
-    const book = await openBook(root, name);
+    const book = await open(screen, name);
     const { data, approvable } = await screen.show(book, episode);
     const approvals = await approvalsOf(book, episode);
-    const { title, woman } = book.settings;
     return {
-      book: { name, title, woman },
+      screen: screen.title,
+      book: screen.home ? /** @type {any} */ (null) : { name: book.name, title: book.settings.title, woman: book.settings.woman },
       episode,
       data,
       approvals: Object.fromEntries(

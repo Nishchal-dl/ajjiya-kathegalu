@@ -1,4 +1,4 @@
-// Runs one pipeline command: `<step> <book> [episode] [--flags]`, or `status [book]`.
+// Runs one pipeline command: `<step> <book> [episode] [--flags]`, a tool such as `spend`, or `status [book]`.
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { realClock, SARVAM_ADDRESS, SarvamError } from '../shared/sarvam.js';
@@ -6,7 +6,8 @@ import { bookNames, openBook } from './books.js';
 import { Refusal } from './files.js';
 import { openReview } from './review/server.js';
 import { printSpending, printStatus, refuseUnlessReady } from './status.js';
-import { steps as allSteps } from './steps.js';
+import { steps as allSteps, tools } from './steps.js';
+import { storageOf } from './storage.js';
 
 /**
  * What a command is given. Everything outside the `root` folder comes in through here.
@@ -20,6 +21,7 @@ import { steps as allSteps } from './steps.js';
  * @property {Record<string, string | undefined>} values
  * @property {AbortSignal} [stop] Ends a command that would otherwise run until it is stopped, such as the review page.
  * @property {number} [port] Where the review page is served.
+ * @property {(version: import('./storage.js').Version) => Promise<import('./storage.js').Storage>} openStorage Where published files go.
  * @property {Pick<Parameters<typeof import('../shared/sarvam.js').createSarvam>[0], 'timeouts' | 'retryWaits'>} sarvam
  */
 
@@ -30,7 +32,7 @@ import { steps as allSteps } from './steps.js';
  * @returns {Promise<number>} The exit code
  */
 export async function runPipeline(args, { steps = allSteps, isProject = false, clock = realClock, sarvam = {}, ...given }) {
-  const { print, root, env } = given;
+  const { print, root, env, openStorage = storageOf(given.root, isProject) } = given;
   try {
     const [name, ...rest] = args;
     if (name === 'status') {
@@ -43,27 +45,31 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
     }
     if (name === 'review') {
       if (rest.length) throw new Refusal('Usage: node pipeline review');
-      await openReview({ ...given, clock, sarvam, flags: {}, values: {} });
+      await openReview({ ...given, clock, sarvam, openStorage, flags: {}, values: {} });
       return 0;
     }
     const step = steps.find((s) => s.name === name);
-    if (!step) {
+    const tool = tools.find((t) => t.name === name);
+    const command = step ?? tool;
+    if (!command) {
       print(usage(steps));
       return name === undefined || name === 'help' || name === '--help' ? 0 : 1;
     }
 
-    const { flags, values, positionals } = parse(step, rest);
+    const { flags, values, positionals } = parse(command, rest);
     const [bookName, number, ...extra] = positionals;
-    const episode = step.forEpisode ? Number(number) : null;
-    if (!bookName || extra.length || (episode === null ? number !== undefined : !Number.isInteger(episode) || episode < 1)) {
-      throw new Refusal(`Usage: ${usageOf(step)}`);
-    }
+    const episode = command.forEpisode ? Number(number) : null;
+    const isUsed = tool && !tool.forBook ? !positionals.length : bookName && !extra.length && (episode === null ? number === undefined : Number.isInteger(episode) && episode > 0);
+    if (!isUsed) throw new Refusal(`Usage: ${usageOf(command)}`);
     if (isProject && env.SARVAM_ADDRESS && env.SARVAM_ADDRESS !== SARVAM_ADDRESS) {
       throw new Refusal('SARVAM_ADDRESS points at a stand-in, whose invented replies must not mix with real books. Set PIPELINE_FOLDER to another folder as well.');
     }
-    const book = await openBook(root, bookName);
-    await refuseUnlessReady(book, step, steps, episode);
-    await step.run({ ...given, clock, sarvam, flags, values }, book, episode);
+    const context = { ...given, clock, sarvam, openStorage, flags, values };
+    if (step) {
+      const book = await openBook(root, bookName);
+      await refuseUnlessReady(book, step, steps, episode);
+      await step.run(context, book, episode);
+    } else if (tool) await tool.run(context, tool.forBook ? await openBook(root, bookName) : null);
     return 0;
   } catch (error) {
     if (error instanceof SarvamError) print(`STOPPED: ${explain(error)}`);
@@ -73,7 +79,9 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
   }
 }
 
-/** @param {import('./steps.js').Step} step @param {string[]} args */
+/** @typedef {import('./steps.js').Step | import('./steps.js').Tool} Command */
+
+/** @param {Command} step @param {string[]} args */
 function parse(step, args) {
   try {
     /** @param {'boolean' | 'string'} type @param {Record<string, string>} [named] */
@@ -90,14 +98,14 @@ function parse(step, args) {
   }
 }
 
-/** @param {import('./steps.js').Step} step */
+/** @param {Command} step */
 const usageOf = (step) =>
-  ['node pipeline', step.name, '<book>', step.forEpisode && '<episode>', ...Object.keys(step.values ?? {}).map((name) => `[--${name} …]`), ...Object.keys(step.options).map((name) => `[--${name}]`)].filter(Boolean).join(' ');
+  ['node pipeline', step.name, (!('forBook' in step) || step.forBook) && '<book>', step.forEpisode && '<episode>', ...Object.keys(step.values ?? {}).map((name) => `[--${name} …]`), ...Object.keys(step.options).map((name) => `[--${name}]`)].filter(Boolean).join(' ');
 
 /** @param {import('./steps.js').Step[]} steps */
 const usage = (steps) =>
   [
-    ...steps.flatMap((step) => [usageOf(step), `    ${step.summary}`, ...Object.entries({ ...step.values, ...step.options }).map(([name, does]) => `    --${name}: ${does}`)]),
+    ...[...steps, ...tools].flatMap((step) => [usageOf(step), `    ${step.summary}`, ...Object.entries({ ...step.values, ...step.options }).map(([name, does]) => `    --${name}: ${does}`)]),
     'node pipeline review',
     '    Open the review page for every book',
     'node pipeline status [book]',
