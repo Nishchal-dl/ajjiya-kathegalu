@@ -2,6 +2,7 @@
 // they are voiced, how they sound.
 import * as v from 'valibot';
 import { Both } from '../../shared/published.js';
+import { VERSIONS } from '../../shared/published.js';
 import { KINDS, kinds, openRecordings, saveWording, sharedHome, VOICE_APPROVAL, wordingApproval } from '../shared-recordings.js';
 import { action } from './action.js';
 
@@ -17,7 +18,7 @@ async function show(home) {
         kind,
         when: KINDS[kind].when,
         rule: KINDS[kind].rule ?? null,
-        most: KINDS[kind].count[1],
+        most: VERSIONS[kind][1],
         versions: versions.map(({ id, kn, en, voiced }) => ({ id, kn, en, sound: voiced && `${voiced.mp3.split('/')[1]}`, isFlash: voiced?.model === 'bulbul:v4-flash' })),
       })),
       unvoiced: unvoiced.length,

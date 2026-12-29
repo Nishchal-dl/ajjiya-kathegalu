@@ -15,6 +15,7 @@ beforeEach(async () => {
 });
 const { secondReviewed, approved, approveActs, recordAndApprove, speakFor, review } = scripting(() => shop);
 
+const NOTE = { kn: 'ಮೂಲದಲ್ಲಿ ಈ ಮಾತು ಬೇರೆ ಥರ ಇದೆ.', en: 'The original says this differently.' };
 const publish = (more = '', /** @type {object} */ given = {}) => shop.run(`publish life 1${more}`, given);
 /** Does something with the app, and closes it again, since one storage has one user at a time. @template T @param {(app: Awaited<ReturnType<typeof theApp>>) => Promise<T>} work @param {'preview' | 'live'} [version] */
 async function inApp(work, version) {
@@ -92,6 +93,10 @@ describe('a published episode', () => {
   test('is what was approved, in the preview only, with the private part where no address leads', async () => {
     await approved();
     await shop.put('work/life/photos/25.jpg', photoOf(35));
+    const page = await reviewPage(shop, 'second-review life 1', 'second-review/life/1');
+    await page.look();
+    expect(await page.save('edition-note', { sentence: '26.4', kn: NOTE.kn, en: '' })).toMatchObject({ status: 409, error: expect.stringContaining('both languages') });
+    await page.save('edition-note', { sentence: '26.4', ...NOTE });
     const { code, said } = await publish();
     expect({ code, said }).toMatchObject({ code: 0, said: expect.stringContaining('This is version 1') });
     // Nothing is hidden about what is missing.
@@ -126,6 +131,9 @@ describe('a published episode', () => {
       const events = answers.lifeMap.timeline.map((/** @type {any} */ e) => scenes.indexOf(e.from));
       expect(events.some((/** @type {number} */ at) => at >= 0)).toBe(true);
       expect(answers.lifeMap.timeline.at(-1).from).toBe(null);
+      // The book's only episode, so nothing is ever "coming".
+      expect(Object.values(answers.lifeMap).flat().some((/** @type {any} */ e) => e.isComing)).toBe(false);
+      expect(moment.passages[0].editionNote).toEqual(NOTE);
 
       // No public file holds the sentences, the spoken source, their English or the life map, except
       // the passages and reading pages that listeners are shown.
@@ -147,6 +155,19 @@ describe('a published episode', () => {
         for (const path of [`/files/${hidden}`, `/files/../${hidden}`, `/files/%2e%2e/${hidden}`, `/${hidden}`]) expect((await app.ask(path)).status).toBe(404);
       }
       expect(await app.keys('private/')).toHaveLength(1);
+    });
+  });
+
+  test('says what is still to come only where a later episode was chosen for it', async () => {
+    await approved({ moments: ['26.4', '39.4'] });
+    expect(await publish()).toMatchObject({ code: 0 });
+    const { moments } = await shop.json('books/life/life-map.json');
+    await inApp(async (app) => {
+      const [key] = await app.keys('private/');
+      const { lifeMap } = JSON.parse(/** @type {string} */ (await app.text(key)));
+      const coming = moments.filter((/** @type {any} */ _, /** @type {number} */ i) => lifeMap.moments[i].isComing);
+      expect(coming.map((/** @type {any} */ m) => m.sentence)).toEqual(['39.4']);
+      expect(lifeMap.timeline.filter((/** @type {any} */ m) => m.from === null && !m.isComing).length).toBeGreaterThan(0);
     });
   });
 

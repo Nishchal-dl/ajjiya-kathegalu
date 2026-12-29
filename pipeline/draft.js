@@ -1,6 +1,7 @@
 // What Claude is asked when it drafts an episode's script, or one part of it, and how its answer is read.
 import { AJJI } from '../shared/ajji.js';
 import { COPIED_RUN } from '../shared/kannada.js';
+import { QUESTIONS } from '../shared/published.js';
 import { BadLine, inKannada, sentenceIds } from './plain-lines.js';
 import { asidesIn, ASIDES, jobs, LONGEST, percent, TARGET, viewOf, withDraft } from './script.js';
 import { wordTable } from './word-list.js';
@@ -59,7 +60,7 @@ export function draftWork(book, episode, view, chosen, { only, replace }) {
       IMAGINED: (label, kn) => ({ part: partAt(label).key, type: 'dramatised', kn: spoken(kn), sentences: [], job: null }),
       QUESTION: (label, kn) => {
         const part = partAt(label);
-        const job = part.jobs.find((j) => ['act-1', 'before-moment', 'closing'].includes(j));
+        const job = part.jobs.find((j) => QUESTIONS.some((q) => q === j));
         if (!job) throw new BadLine(`${label} has no QUESTION line. Write a question of hers there as an ASIDE`);
         return { part: part.key, type: 'aside', kn: spoken(kn), sentences: [], job };
       },

@@ -157,7 +157,11 @@ export const putBack = {
       await replaceLive(storage, book, liveKeys.book(book.name), published('book', chosen.book));
       nowPlaying(log, version, chosen.book);
       await saveLog(book, log);
+      /** @param {import('../../shared/published.js').BookFile} file */
+      const numbers = (file) => file.episodes.map((e) => e.episode);
+      const gone = numbers(before).filter((n) => !numbers(chosen.book).includes(n));
       print(`Version ${chosen.number} plays again in ${storage.where}, in place of version ${now}. To take that back: node pipeline put-back ${book.name} --version ${now}${more}`);
+      if (gone.length) print(`WARNING: that version has no episode ${gone.join(' or ')}, so listeners can't open ${gone.length === 1 ? 'it' : 'them'} now. To bring back only what is missing, publish ${gone.length === 1 ? 'it' : 'each'} again.`);
     } finally {
       await storage.close();
     }

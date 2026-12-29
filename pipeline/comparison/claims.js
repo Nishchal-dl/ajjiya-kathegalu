@@ -33,7 +33,7 @@ const OVERLAP = 5;
 /**
  * Does a line say something about the woman, her life or her times, whatever kind of line it is?
  * State: `narrator`, the Kannada name of the woman; `before`, the lines just before it; `line`.
- * Not measured on the real service yet.
+ * Of 20 invented lines, the real Prism gave claims 0.79 or more and others 0.48 or less.
  * @type {PrismQuestion}
  */
 export const makesClaim = {
@@ -49,7 +49,8 @@ export const makesClaim = {
 /**
  * Is everything in a claim supported by the passages? This is `wholeLine` of `shared/checks.js`, with the
  * claim in the question and not beside the passages, so that several can share one request and no claim
- * can seem to be support for another. State: `narrator` and `passages`. Not measured on the real service yet.
+ * can seem to be support for another. State: `narrator` and `passages`. Beside 12 sentences, the real
+ * Prism gave supported claims 0.91 or more and others 0.42 or less, and the same twice.
  * @param {string} claim From `claimOf()`. @param {string[]} before @returns {PrismQuestion}
  */
 export const isSupported = (claim, before) => ({

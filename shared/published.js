@@ -119,6 +119,8 @@ const Passage = v.strictObject({
   editionNote: v.nullable(Both),
 });
 
+/** Which of Ajji's three questions a line can be. */
+export const QUESTIONS = /** @type {const} */ (['act-1', 'before-moment', 'closing']);
 const Line = v.variant('type', [
   v.strictObject({ type: v.literal('book'), id, kn: text, en: text, passages: v.pipe(v.array(Passage), v.minLength(1)) }),
   v.strictObject({ type: v.literal('dramatised'), id, kn: text, en: text }),
@@ -128,7 +130,7 @@ const Line = v.variant('type', [
     kn: text,
     en: text,
     /** Set on Ajji's questions: which of the three this is. */
-    question: v.optional(v.picklist(['act-1', 'before-moment', 'closing'])),
+    question: v.optional(v.picklist(QUESTIONS)),
   }),
 ]);
 const lines = v.pipe(v.array(Line), v.minLength(1));
@@ -250,13 +252,14 @@ const EpisodeFile = v.pipe(
 
 // ---------- answer file
 
-/** The scene from which the listener has heard enough to be told this. Null: not in this episode. */
-const from = v.nullable(id);
 const LifeMapEntry = v.strictObject({
   kn: text,
   en: text,
   pages: v.pipe(v.array(counting), v.minLength(1)),
-  from,
+  /** The scene from which the listener has heard enough to be told this. Null: not in this episode. */
+  from: v.nullable(id),
+  /** Not in this episode, but in one after it. Only then may Ajji say that it is coming. */
+  isComing: v.boolean(),
 });
 
 const AnswerFile = v.strictObject({
@@ -291,6 +294,23 @@ const AnswerFile = v.strictObject({
 
 // ---------- shared recordings
 
+/** The fewest and most versions of each kind of shared recording. */
+export const VERSIONS = /** @satisfies {Record<string, [fewest: number, most: number]>} */ ({
+  thinking: [3, 4],
+  'not-in-book': [3, 4],
+  'coming-later': [3, 4],
+  'off-topic': [3, 4],
+  'not-heard': [3, 4],
+  'not-sure': [3, 4],
+  'wont-say': [3, 4],
+  'ai-character': [3, 4],
+  apology: [3, 4],
+  reaction: [3, 4],
+  bridging: [6, 10],
+  introduction: [1, 1],
+  'settling-on-child': [1, 1],
+});
+
 /** One version of a shared recording. All of it is an aside of Ajji's. */
 const SharedRecording = v.strictObject({
   kn: text,
@@ -314,27 +334,27 @@ const RecordingList = v.strictObject({
   format: v.literal(FORMAT),
   recordings: v.strictObject({
     /** Played as soon as a question is sent. */
-    thinking: versions(3, 4),
-    'not-in-book': versions(3, 4),
-    'coming-later': versions(3, 4),
-    'off-topic': versions(3, 4),
+    thinking: versions(...VERSIONS.thinking),
+    'not-in-book': versions(...VERSIONS['not-in-book']),
+    'coming-later': versions(...VERSIONS['coming-later']),
+    'off-topic': versions(...VERSIONS['off-topic']),
     /** She couldn't hear, and asks to say it again. */
-    'not-heard': versions(3, 4),
+    'not-heard': versions(...VERSIONS['not-heard']),
     /** Not sure enough to say. It must not say that the book is silent. */
-    'not-sure': versions(3, 4),
+    'not-sure': versions(...VERSIONS['not-sure']),
     /** "I won't go into that", for graphic detail. */
-    'wont-say': versions(3, 4),
-    'ai-character': versions(3, 4),
+    'wont-say': versions(...VERSIONS['wont-say']),
+    'ai-character': versions(...VERSIONS['ai-character']),
     /** Something went wrong: she is sorry and goes on. */
-    apology: versions(3, 4),
+    apology: versions(...VERSIONS.apology),
     /** A general one, for any reply: also a painful one or a guess, so neither cheerful nor a word on whether it is right. */
-    reaction: versions(3, 4),
+    reaction: versions(...VERSIONS.reaction),
     /** Bridging lines. */
-    bridging: versions(6, 10),
+    bridging: versions(...VERSIONS.bridging),
     /** The name screen: who she is, and the question what to call the listener. */
-    introduction: versions(1, 1),
+    introduction: versions(...VERSIONS.introduction),
     /** The name screen: settling on ಮಗು. */
-    'settling-on-child': versions(1, 1),
+    'settling-on-child': versions(...VERSIONS['settling-on-child']),
   }),
 });
 

@@ -13,12 +13,13 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import * as v from 'valibot';
-import { contentSubjects, FORMAT, liveKeys, published } from '../shared/published.js';
+import { contentSubjects, FORMAT, liveKeys, published, QUESTIONS } from '../shared/published.js';
 import { printOf } from './approvals.js';
 import { readJson, Refusal, writeJson, writeWhole } from './files.js';
 import { madeFor } from './made-for-lines.js';
 import { recordingOf } from './recording.js';
 import { openScript } from './script.js';
+import { readChoices } from './choices.js';
 import { episodeSources, passagesOf, prepared } from './sources.js';
 import { readingPagesOf } from './second-review.js';
 import { planSentences } from './plan.js';
@@ -33,8 +34,6 @@ import { planSentences } from './plan.js';
 /** @typedef {Awaited<ReturnType<typeof episodeParts>>} EpisodeParts */
 
 export const JSON_TYPE = 'application/json';
-/** Which of Ajji's questions a line can be. */
-const QUESTIONS = /** @type {const} */ (['act-1', 'before-moment', 'closing']);
 
 // ---------- one episode
 
@@ -100,9 +99,16 @@ export async function episodeParts(book, episode) {
       const { page, scan, kn } = /** @type {import('./life-map.js').BookSentence} */ (story.sentences.get(id));
       return { number: numbers.get(id), page, scan, kn, spoken: spoken.get(id)?.spoken, en: english.get(id)?.en, from: sources.sceneOf(id) };
     }),
-    lifeMap: lifeMapFor(lifeMap, story, plan, spoken),
+    lifeMap: lifeMapFor(lifeMap, story, plan, spoken, await comingAfter(book, episode)),
   };
   return { file, readingPages, answers: published('answer', answers), latest };
+}
+
+/** The sentences that later episodes will surely tell: their chosen moments, and all of each approved plan. @param {Book} book @param {number} episode */
+async function comingAfter(book, episode) {
+  const later = (await readChoices(book)).episodes.filter((e) => e.episode > episode);
+  const sources = await Promise.all(later.map((e) => episodeSources(book, e.episode)));
+  return new Set([...later.map((e) => e.moment.sentence), ...sources.flatMap((one) => one?.used.map((s) => s.id) ?? [])]);
 }
 
 /**
@@ -110,20 +116,22 @@ export async function episodeParts(book, episode) {
  * the listener has heard of it. A name is told with the first sentence that has it. An event is told only
  * once the last of its sentences is.
  * @param {import('./life-map.js').LifeMap} lifeMap @param {import('./timeline.js').Story} story @param {import('./plan.js').Plan} plan
- * @param {Map<string, { spoken: string }>} spoken
+ * @param {Map<string, { spoken: string }>} spoken @param {Set<string>} coming Sentences that later episodes tell.
  */
-function lifeMapFor({ people, places, timeline, moments }, story, plan, spoken) {
+function lifeMapFor({ people, places, timeline, moments }, story, plan, spoken, coming) {
   const scenes = planSentences(plan);
   const order = new Map(plan.acts.flatMap((a) => a.scenes).map((s, i) => [s.id, i]));
   /** The scenes that tell some of these sentences, in order. @param {string[]} sentences */
   const tellingOf = (sentences) => [...new Set(sentences.flatMap((id) => scenes.get(id) ?? []))].sort((a, b) => Number(order.get(a)) - Number(order.get(b)));
+  /** @param {string[]} sentences @param {string | undefined} from */
+  const place = (sentences, from) => ({ from: from ?? null, isComing: !from && sentences.some((id) => coming.has(id)) });
   /** @param {import('./life-map.js').Named[]} named @returns {LifeMapEntry[]} */
-  const names = (named) => named.map(({ kn, en, sentences, pages }) => ({ kn, en, pages, from: tellingOf(sentences)[0] ?? null }));
+  const names = (named) => named.map(({ kn, en, sentences, pages }) => ({ kn, en, pages, ...place(sentences, tellingOf(sentences)[0]) }));
   /** @param {string[]} sentences @param {string} en @param {number[]} pages @returns {LifeMapEntry[]} */
   const event = (sentences, en, pages) => {
     const told = sentences.find((id) => scenes.has(id)) ?? sentences[0];
     const kn = spoken.get(told)?.spoken ?? story.sentences.get(told)?.kn;
-    return kn ? [{ kn, en, pages, from: tellingOf(sentences).at(-1) ?? null }] : [];
+    return kn ? [{ kn, en, pages, ...place(sentences, tellingOf(sentences).at(-1)) }] : [];
   };
   return {
     people: names(people),

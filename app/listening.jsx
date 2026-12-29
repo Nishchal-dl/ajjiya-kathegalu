@@ -241,7 +241,12 @@ function usePlayback(story, greeting) {
   useEffect(() => {
     const talkSounds = createSounds(recordings);
     const created = createPlayer(episode.audio, { send, onTrouble: () => setTrouble(true), addressOf: talkSounds.addressOf });
-    const asked = createQuestions({ book: book.book, episode: episode.episode, send });
+    const asked = createQuestions({
+      book: book.book,
+      episode: episode.episode,
+      sceneOf: (line) => episode.acts.flatMap((act) => act.scenes).find((scene) => scene.lines.some(({ id }) => id === line))?.id ?? null,
+      send,
+    });
     const lock = createLockScreen(story, send);
     sounds.current = talkSounds;
     player.current = created;

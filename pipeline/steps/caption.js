@@ -3,7 +3,7 @@
 // decides on every caption in the second review.
 import { AJJI } from '../../shared/ajji.js';
 import { usageOf } from '../../shared/sarvam.js';
-import { asShe } from '../caption-person.js';
+import { asShe } from '../../shared/caption-person.js';
 import { fingerprint, Refusal } from '../files.js';
 import { saveMade } from '../made-for-lines.js';
 import { oneForEach } from '../one-each.js';

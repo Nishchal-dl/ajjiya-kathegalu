@@ -83,12 +83,14 @@ export function scripting(shop) {
   async function draft({ change = (l) => l, options = '', work = WORK, given } = {}) {
     const prepared = await shop().run(`prepare-draft life 1${options}`);
     expect(prepared).toMatchObject({ code: 0 });
-    await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given))));
+    // With an episode to come, it ends with a teaser.
+    const isLast = (await material(work)).instructions.includes('STOPS |');
+    await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given)).map((l) => (l.kind === 'STOPS' && !isLast ? { ...l, kind: 'ASIDE' } : l))));
     return shop().run(`load-draft life 1${options}`);
   }
   /**
    * A short script whose first review is complete: every line checked, every act approved.
-   * @param {{ pictures?: boolean, corrected?: boolean }} [given] `corrected`: see `correct()`.
+   * @param {{ pictures?: boolean, moments?: string[], corrected?: boolean }} [given] `corrected`: see `correct()`.
    */
   async function firstReviewed({ corrected = false, ...given } = {}) {
     answers();

@@ -304,7 +304,7 @@ The owner chose this episode on ${when(choice.at)}, before the plain version was
 - **Sarvam** ${choice.source === 'scan' ? 'read the scanned pages, ' : ''}helped plan the episode, checked the lines, wrote the captions, and voiced both versions in the same voice at the same pace.
 - **A person** ${choice.source === 'scan' ? 'checked the page numbers, ' : ''}chose the moments, approved the plan, every act, passage, caption and the recording, and here checked the failed claims and picked the clips.
 
-The harness version was edited by a person${edits.length ? ` (${edits.join(', ')})` : ', who could change any line but changed none by hand'}. ${edits.length ? 'It was also corrected by Claude after the checks, and ' : 'Claude corrected it after the checks, and '}the plain version was not touched by either.${plain ? plainNotes(plain) : ''}
+The harness version was ${edits.length ? `edited by a person (${edits.join(', ')})` : 'read by a person, who could change any line but changed none by hand'}. Claude corrected ${count(choice.firstDraft.fixedByClaude, 'line')} of it after the checks. The plain version was not touched by either.${plain ? plainNotes(plain) : ''}
 
 | | Harness version | Plain version |
 | --- | --- | --- |
