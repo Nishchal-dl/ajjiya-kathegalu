@@ -3,6 +3,7 @@
 import caption from './steps/caption.js';
 import checkPages from './steps/check-pages.js';
 import choose from './steps/choose.js';
+import compare from './steps/compare.js';
 import confirmRights from './steps/confirm-rights.js';
 import { loadDraft, prepareDraft } from './steps/draft.js';
 import listen from './steps/listen.js';
@@ -65,4 +66,4 @@ export const steps = [
 ];
 
 /** @type {Tool[]} */
-export const tools = [putBack, recordings, voiceRecordings, publishRecordings, spend];
+export const tools = [putBack, compare, recordings, voiceRecordings, publishRecordings, spend];
