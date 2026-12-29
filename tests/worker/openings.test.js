@@ -206,6 +206,7 @@ describe('an opening', () => {
     expect(await opening(1)).toBe(204);
     expect(await opening(3)).toBe(204);
     expect(await opening(2, {})).toBe(204);
+    expect(await opening(/** @type {any} */ ('two'))).toBe(204);
     const [key] = await clips();
     for (const path of [`/files/${key}`, `/files/../${key}`]) expect((await exports.default.fetch(new Request(SITE + path))).status).toBe(404);
   });
