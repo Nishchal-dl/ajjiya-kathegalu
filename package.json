@@ -17,6 +17,7 @@
     "test:worker": "vitest run --project worker",
     "test:pipeline": "vitest run --project pipeline",
     "test:browser": "vite build && playwright test",
+    "test-books": "node scripts/test-books.js",
     "deploy:preview": "node scripts/deploy.js preview",
     "deploy:live": "node scripts/deploy.js live"
   },

@@ -14,13 +14,16 @@ import { recordings } from './recordings.js';
 /** @typedef {{ key: string, body: string | Uint8Array, contentType: string }} PublishedFile */
 
 const RATE = 24000;
-/** Real episodes use 0.4 seconds between lines, 1 between scenes and 10 after a question. */
-const PAUSE = { line: 0.1, scene: 0.2, question: 1 };
+/** @typedef {{ spoken: number, line: number, scene: number, question: number }} Lengths In seconds: a line, and the pauses after a line, a scene and a question. */
+/** @type {Lengths} */
+const SHORT = { spoken: 0.5, line: 0.1, scene: 0.2, question: 1 };
+/** With the pauses of a real episode, to try on a phone. @type {Lengths} */
+export const REAL = { spoken: 8, line: 0.4, scene: 1, question: 10 };
 
 export const inventedBooks = [holeyaDari, galigudda];
 
-/** Every file of the shelf and the shared recordings, in the order to upload: the live files last. @param {InventedBook[]} [books] */
-export async function publishedFiles(books = inventedBooks) {
+/** Every file of the shelf and the shared recordings, in the order to upload: the live files last. @param {InventedBook[]} [books] @param {Lengths} [lengths] */
+export async function publishedFiles(books = inventedBooks, lengths = SHORT) {
   /** @type {PublishedFile[]} */
   const files = [];
   /** @type {PublishedFile[]} */
@@ -32,7 +35,7 @@ export async function publishedFiles(books = inventedBooks) {
       const folder = `${details.book}/${episode.episode}`;
       /** @param {'main' | 'ending'} name @param {InventedLine[][]} scenes */
       const record = async (name, scenes) => {
-        const { mp3, seconds, times } = joinClips(clips(scenes), RATE);
+        const { mp3, seconds, times } = joinClips(clips(scenes, lengths), RATE);
         const file = await named(`public/${folder}/${name}`, 'mp3', mp3);
         files.push({ key: file, body: mp3, contentType: 'audio/mpeg' });
         return { file, seconds, times };
@@ -141,13 +144,13 @@ function sentence(episode, number) {
   return found;
 }
 
-/** @param {InventedLine[][]} scenes */
-const clips = (scenes) =>
+/** @param {InventedLine[][]} scenes @param {Lengths} lengths */
+const clips = (scenes, { spoken, ...pause }) =>
   scenes.flatMap((lines) =>
     lines.map((line, i) => ({
       line: line.id,
-      samples: tone(line.type === 'book' ? 330 : 220, 0.5),
-      pause: line.question ? PAUSE.question : i === lines.length - 1 ? PAUSE.scene : PAUSE.line,
+      samples: tone(line.type === 'book' ? 330 : 220, spoken),
+      pause: line.question ? pause.question : i === lines.length - 1 ? pause.scene : pause.line,
     })),
   );
 
