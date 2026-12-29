@@ -70,7 +70,7 @@ npm run test-books -- --remove
 
 - [ ] In Sarvam's dashboard, confirm that the workspace is set to **no retention**.
 - [ ] `.env` has your key under exactly this name: `SARVAM_API_KEY`.
-- [ ] Look at Sarvam's price page. The 105B price in `shared/prices.js` was an introductory one, valid to the end of 2026, and v4 Pro's price was never published. Correct the file, with the day you looked.
+- [ ] Look at Sarvam's price page. The 105B price in `shared/prices.js` was an introductory one, valid to the end of 2026, and v4 Pro's price was never published. Correct the file, with the day you looked, **before the first paid command of 2027**. Until then, estimates and the spending stops may count too little.
 - [ ] Give the preview its key. The command asks for it, and doesn't show it:
 
   ```powershell
@@ -109,6 +109,7 @@ An answered question costs about ₹0.25. Do this on both phones, once in a quie
 | Say a wrong name twice | She settles for ಮಗು, and the story starts | | |
 | Ask something the story has already told | She answers from the book, and the page tag opens the right page | | |
 | Ask about something that comes later | She says it is coming, and gives nothing away | | |
+| In episode 2, ask about something that only episode 1 told | She says she isn't sure. She doesn't say it is coming | | |
 | Ask about something that isn't in the book | She says so | | |
 | Ask who she is, and whether she is real | She says that she is an AI | | |
 | Ask about her own father | She says she isn't sure, and doesn't tell the woman's story as hers | | |
@@ -163,12 +164,14 @@ Publish it to the preview, and finish it on a phone without help:
 node pipeline publish <book> 1
 ```
 
-If something is wrong with it, `node pipeline put-back <book>` lists the versions, and plays an older one again.
+If something is wrong with it, `node pipeline put-back <book>` lists the versions, and plays an older one again. A version is the whole book, so episodes published since then leave the shelf until you publish them again.
 
 ### Good to know
 
 - A word you add to the word list reaches the live answers only with the next deploy.
-- If a new version of an episode drops a line, somebody still playing the old one can't ask a question at that line.
+- If you know that the Kannada edition differs from the original, add an edition note to the sentence in the second review. Listeners see it with the passage.
+- Ajji says "that's coming" only about what a later episode is chosen or planned to tell. So choose all the episodes of a book before you publish the first, and publish the earlier ones again after planning more.
+- She can still say that the book is silent about a small detail outside this episode, because she only knows a summary of the rest of the book. Write down each time you hear it.
 - `work/` is not in Git, and holds the scans, the clips and what you paid for. Keep a copy of it.
 
 ## Ticket 64: the shelf and the results

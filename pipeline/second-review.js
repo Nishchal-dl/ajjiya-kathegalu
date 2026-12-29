@@ -8,7 +8,7 @@
 //
 // Every approval is for one thing by itself, so a change to one line or sentence asks only about that.
 import { existsSync } from 'node:fs';
-import { saysI } from './caption-person.js';
+import { saysI } from '../shared/caption-person.js';
 import { madeFor } from './made-for-lines.js';
 import { readPages } from './steps/read.js';
 import { mostTags } from './tags.js';

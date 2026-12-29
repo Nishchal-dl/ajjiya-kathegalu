@@ -10,7 +10,7 @@ import * as v from 'valibot';
 import { namesHerFather } from '../shared/ajji.js';
 import { genderedAddress, otherLetters, wordsOf } from '../shared/kannada.js';
 import { limits } from '../shared/prices.js';
-import { Both, FORMAT, published } from '../shared/published.js';
+import { Both, FORMAT, published, VERSIONS } from '../shared/published.js';
 import { VOICE } from '../shared/voice.js';
 import { approvalsOf } from './approvals.js';
 import { fingerprint, readJson, Refusal, writeJson } from './files.js';
@@ -20,21 +20,21 @@ import { PRO } from './voice.js';
 /** @typedef {v.InferOutput<typeof Voiced>[string]} VoicedClip */
 /** @typedef {Awaited<ReturnType<typeof openRecordings>>} OpenRecordings */
 
-/** When each is played, how many versions it needs, and what its words must keep to. @type {Record<Kind, { when: string, count: [fewest: number, most: number], rule?: string }>} */
+/** When each is played, and what its words must keep to. @type {Record<Kind, { when: string, rule?: string }>} */
 export const KINDS = {
-  thinking: { when: 'As soon as a question is sent', count: [3, 4] },
-  'not-in-book': { when: 'The book is silent about it', count: [3, 4] },
-  'coming-later': { when: 'The answer comes later in the story', count: [3, 4], rule: 'Not a word about what comes.' },
-  'off-topic': { when: 'The question has nothing to do with the story', count: [3, 4] },
-  'not-heard': { when: "She couldn't hear, and asks to say it again", count: [3, 4] },
-  'not-sure': { when: 'She is not sure enough to say', count: [3, 4], rule: 'It must not say that the book is silent.' },
-  'wont-say': { when: 'Graphic detail was asked for', count: [3, 4] },
-  'ai-character': { when: 'Somebody asks whether she is real', count: [3, 4], rule: 'It must say plainly that she is an AI.' },
-  apology: { when: 'Something went wrong, and the story goes on', count: [3, 4] },
-  reaction: { when: 'Any reply to her question, when nothing better can be said', count: [3, 4], rule: 'It must suit a painful reply and a guess too: not cheerful, no question, and no hint such as "right".' },
-  bridging: { when: 'From an answer back into the story', count: [6, 10] },
-  introduction: { when: 'On the name screen: who she is, and what to call the listener', count: [1, 1], rule: 'It must say plainly that she is an AI.' },
-  'settling-on-child': { when: 'On the name screen: she settles on ಮಗು', count: [1, 1] },
+  thinking: { when: 'As soon as a question is sent' },
+  'not-in-book': { when: 'The book is silent about it' },
+  'coming-later': { when: 'The answer comes later in the story', rule: 'Not a word about what comes.' },
+  'off-topic': { when: 'The question has nothing to do with the story' },
+  'not-heard': { when: "She couldn't hear, and asks to say it again" },
+  'not-sure': { when: 'She is not sure enough to say', rule: 'It must not say that the book is silent.' },
+  'wont-say': { when: 'Graphic detail was asked for' },
+  'ai-character': { when: 'Somebody asks whether she is real', rule: 'It must say plainly that she is an AI.' },
+  apology: { when: 'Something went wrong, and the story goes on' },
+  reaction: { when: 'Any reply to her question, when nothing better can be said', rule: 'It must suit a painful reply and a guess too: not cheerful, no question, and no hint such as "right".' },
+  bridging: { when: 'From an answer back into the story' },
+  introduction: { when: 'On the name screen: who she is, and what to call the listener', rule: 'It must say plainly that she is an AI.' },
+  'settling-on-child': { when: 'On the name screen: she settles on ಮಗು' },
 };
 export const kinds = /** @type {Kind[]} */ (Object.keys(KINDS));
 
@@ -106,7 +106,7 @@ const SAYS_AI = /(?<!\p{Script=Kannada})ಎಐ(?!\p{Script=Kannada})/u;
 
 /** What must be put right before a kind can be approved. @param {Kind} kind @param {import('../shared/published.js').Both[]} versions */
 function problemsIn(kind, versions) {
-  const [fewest, most] = KINDS[kind].count;
+  const [fewest, most] = VERSIONS[kind];
   const problems = [];
   if (versions.length < fewest || versions.length > most) problems.push(`It has ${versions.length} versions, and needs ${fewest === most ? fewest : `${fewest} to ${most}`}.`);
   if (new Set(versions.map((one) => one.kn)).size < versions.length) problems.push('Two versions say the same.');

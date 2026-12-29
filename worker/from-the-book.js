@@ -1,5 +1,6 @@
 // Answers about the woman and her life. They are written from the spoken source and the life map, and
 // checked against the book's own words, which are also what the page tags show.
+import { asShe } from '../shared/caption-person.js';
 import { PASS, claimOf, wholeLine } from '../shared/checks.js';
 import { wordsOf } from '../shared/kannada.js';
 import { spokenLines } from '../shared/published.js';
@@ -53,14 +54,6 @@ book | 513,514 | ಮಳೆ ಬಂದ್ರೆ ಅದ್ರಲ್ಲೇ ಮೂರ
 Question: "ಅವತ್ತು ಅಂಗಡಿ ಯಾಕೆ ಮುಚ್ಚಿತ್ತು?"
 book | 527 | ಅಂಗಡಿಯವನಿಗೆ ಜ್ವರ ಬಂದಿತ್ತು ಮಗು, ಅದಕ್ಕೇ ಮುಚ್ಚಿತ್ತು.`,
   );
-
-const SHE = new Map(Object.entries({ i: 'she', me: 'her', my: 'her', mine: 'hers', myself: 'herself', "i'm": 'she is', "i've": 'she has', "i'd": 'she would', "i'll": 'she will', am: 'is', we: 'they', us: 'them', our: 'their', ours: 'theirs', ourselves: 'themselves' }));
-
-/**
- * The book's English with "she" for "I", except in quotes. Given the "I", the real model captioned Ajji's
- * lines as if the woman spoke, and given nothing it took an oar (ಹುಟ್ಟು) for a birth. @param {string} en
- */
-const asShe = (en) => en.replace(/[“"][^”"]*[”"]|\b(I['’](m|ve|d|ll)|I|me|my|mine|myself|am|we|us|our|ours|ourselves)\b/giu, (word) => SHE.get(word.toLowerCase().replace('’', "'")) ?? word);
 
 /**
  * @param {import('../shared/published.js').Both} woman @param {import('../shared/published.js').EpisodeFile} episode

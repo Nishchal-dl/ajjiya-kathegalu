@@ -15,6 +15,7 @@ beforeEach(async () => {
 });
 const { secondReviewed, approved, approveActs, recordAndApprove, speakFor, review } = scripting(() => shop);
 
+const NOTE = { kn: 'ಮೂಲದಲ್ಲಿ ಈ ಮಾತು ಬೇರೆ ಥರ ಇದೆ.', en: 'The original says this differently.' };
 const publish = (more = '', /** @type {object} */ given = {}) => shop.run(`publish life 1${more}`, given);
 /** Does something with the app, and closes it again, since one storage has one user at a time. @template T @param {(app: Awaited<ReturnType<typeof theApp>>) => Promise<T>} work @param {'preview' | 'live'} [version] */
 async function inApp(work, version) {
@@ -92,6 +93,10 @@ describe('a published episode', () => {
   test('is what was approved, in the preview only, with the private part where no address leads', async () => {
     await approved();
     await shop.put('work/life/photos/25.jpg', photoOf(35));
+    const page = await reviewPage(shop, 'second-review life 1', 'second-review/life/1');
+    await page.look();
+    expect(await page.save('edition-note', { sentence: '26.4', kn: NOTE.kn, en: '' })).toMatchObject({ status: 409, error: expect.stringContaining('both languages') });
+    await page.save('edition-note', { sentence: '26.4', ...NOTE });
     const { code, said } = await publish();
     expect({ code, said }).toMatchObject({ code: 0, said: expect.stringContaining('This is version 1') });
     // Nothing is hidden about what is missing.
@@ -126,6 +131,13 @@ describe('a published episode', () => {
       const events = answers.lifeMap.timeline.map((/** @type {any} */ e) => scenes.indexOf(e.from));
       expect(events.some((/** @type {number} */ at) => at >= 0)).toBe(true);
       expect(answers.lifeMap.timeline.at(-1).from).toBe(null);
+      // Said to be coming only when a later episode was chosen for it.
+      const { episodes } = await shop.json('books/life/episodes.json');
+      const later = episodes.slice(1).map((/** @type {any} */ e) => e.moment.sentence);
+      const moments = lifeMap.moments.map((/** @type {any} */ m, /** @type {number} */ i) => ({ isLater: later.includes(m.sentence), ...answers.lifeMap.moments[i] }));
+      expect(moments.filter((/** @type {any} */ m) => m.isLater).length).toBeGreaterThan(0);
+      for (const { isLater, from, isComing } of moments) expect(isComing).toBe(isLater && from === null);
+      expect(moment.passages[0].editionNote).toEqual(NOTE);
 
       // No public file holds the sentences, the spoken source, their English or the life map, except
       // the passages and reading pages that listeners are shown.

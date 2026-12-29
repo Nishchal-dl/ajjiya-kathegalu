@@ -5,6 +5,7 @@
 import * as v from 'valibot';
 import { bookName, episodeNumber, permanentId, spokenLines } from '../shared/published.js';
 import { findEpisode } from './episodes.js';
+import { limited } from './live.js';
 import { asName } from './names.js';
 import { forgetOpening, makeOpening, readOpening } from './opening.js';
 
@@ -184,11 +185,10 @@ function cookie(code, request) {
  */
 async function bodyOf(request, shape) {
   if (!/^application\/json\b/.test(request.headers.get('Content-Type') ?? '')) return null;
-  if (Number(request.headers.get('Content-Length') ?? 0) > LONGEST_BODY) return null;
-  const body = await request.text();
-  if (body.length > LONGEST_BODY) return null;
+  const body = await limited(request, LONGEST_BODY);
+  if (!body) return null;
   try {
-    const result = v.safeParse(shape, JSON.parse(body));
+    const result = v.safeParse(shape, JSON.parse(await new Response(body).text()));
     return result.success ? result.output : null;
   } catch {
     return null;

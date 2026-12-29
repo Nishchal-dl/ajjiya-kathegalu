@@ -126,7 +126,7 @@ function answerFile(book, scanOffset, invented) {
   /** @param {import('./parts.js').SceneAt} at */
   const sceneId = ([act, scene]) => invented.acts[act - 1].scenes[scene - 1].id;
   /** @param {import('./parts.js').MapEntry[]} entries */
-  const placed = (entries) => entries.map((entry) => ({ ...entry, from: entry.from && sceneId(entry.from) }));
+  const placed = (entries) => entries.map((entry) => ({ ...entry, from: entry.from && sceneId(entry.from), isComing: entry.isComing ?? false }));
   const { people, places, timeline, moments } = invented.lifeMap;
   return {
     format: FORMAT,

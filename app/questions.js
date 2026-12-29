@@ -9,8 +9,8 @@ import { NoMicrophone, record } from './microphone.js';
 
 /** @typedef {{ address: string, fields: Record<string, string> }} TalkRequest Where a recording goes, and what goes with it. */
 
-/** @param {{ book: string, episode: number, send: (event: PlaybackEvent) => void }} options */
-export const createQuestions = ({ book, episode, send }) =>
+/** @param {{ book: string, episode: number, sceneOf: (line: string) => string | null, send: (event: PlaybackEvent) => void }} options */
+export const createQuestions = ({ book, episode, sceneOf, send }) =>
   createTalk({
     send,
     /** @param {Extract<TalkAction, { type: 'send' }>} action */
@@ -20,6 +20,7 @@ export const createQuestions = ({ book, episode, send }) =>
         book,
         episode: String(episode),
         line,
+        ...(sceneOf(line) && { scene: /** @type {string} */ (sceneOf(line)) }),
         ...(replyTo && { replyTo }),
         ...(previous && {
           previousQuestion: previous.question.slice(0, LONGEST_PREVIOUS.question),

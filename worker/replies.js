@@ -39,9 +39,9 @@ export async function takeReply(request, env, context) {
   return answerLive(request, env, context, async (sarvam, time, headers) => {
     const [words, answers] = await Promise.all([hear(sarvam, recording, seconds, time.signal), found.answers()]);
     if (!words) return { recording: 'not-heard' };
-    const { told, later } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
+    const { told, later, elsewhere } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
     const heard = { question: words, previous: previousOf(form) };
-    const { isReply, wantsToDie, painful, sorted } = await sortReply(sarvam, { ...heard, herQuestion: herQuestion.kn, beforeMoment: which === 'before-moment', woman: found.book.woman.kn, told, later }, time.signal);
+    const { isReply, wantsToDie, painful, sorted } = await sortReply(sarvam, { ...heard, herQuestion: herQuestion.kn, beforeMoment: which === 'before-moment', woman: found.book.woman.kn, told, later, elsewhere }, time.signal);
 
     if (isReply) await saveReply(request, env, headers, { book, episode, question: which, words });
     // Nothing is made up on the spot for somebody who says this.

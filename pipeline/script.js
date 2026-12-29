@@ -13,7 +13,7 @@ import * as v from 'valibot';
 import { bookishWords, childAfterName, copiedRun, genderedAddress, lengthOf } from '../shared/kannada.js';
 import { namesHerFather } from '../shared/ajji.js';
 import { speaksAsHer } from '../shared/first-person.js';
-import { permanentId } from '../shared/published.js';
+import { permanentId, QUESTIONS } from '../shared/published.js';
 import { approvalsOf } from './approvals.js';
 import { fingerprint, readJson, Refusal, writeJson } from './files.js';
 import { newId } from './ids.js';
@@ -212,7 +212,7 @@ export const jobs = {
   closing: { type: 'aside', where: 'The closing must end with the closing question' },
   'book-stops': { type: 'aside', where: 'The farewell must say that the book stops here' },
 };
-const questions = /** @type {Job[]} */ (['act-1', 'before-moment', 'closing']);
+const questions = /** @type {readonly Job[]} */ (QUESTIONS);
 
 /** @param {Book} book @param {import('./plan.js').OpenPlan} open @param {Script} script @param {(Place & { lines: ScriptLine[], isWritten: boolean })[]} parts @param {import('./word-list.js').Word[]} wordList */
 function noticesOf({ settings }, { story, moment, lifeMap, chosen, content }, script, parts, wordList) {

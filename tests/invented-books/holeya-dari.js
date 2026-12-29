@@ -108,11 +108,12 @@ export default {
         places: [{ kn: 'ಹೊಳೆಕೊಪ್ಪ, ಹೊಳೆಯ ಈಚೆ ದಡದ ಊರು', en: 'Holekoppa, the village on the near bank', pages: [12], from: [1, 1] }],
         timeline: [
           { kn: 'ಮಳೆ ಹೆಚ್ಚಾದ ವರ್ಷ ಹೊಳೆ ಉಕ್ಕಿತು', en: 'The river overflowed in the year of heavy rain', pages: [15], from: [2, 2] },
-          { kn: 'ಮುಂದೆ ದಡದಲ್ಲಿ ದೀಪ ಇಟ್ಟಳು', en: 'Later she put a lamp on the bank', pages: [25], from: null },
+          { kn: 'ಮುಂದೆ ದಡದಲ್ಲಿ ದೀಪ ಇಟ್ಟಳು', en: 'Later she put a lamp on the bank', pages: [25], from: null, isComing: true },
+          { kn: 'ವಯಸ್ಸಾದ ಮೇಲೆ ಪೇಟೆಗೆ ಹೋದಳು', en: 'In old age she moved to the town and sold her loom', pages: [90], from: null },
         ],
         moments: [
           { kn: 'ತುಂಗವ್ವ ಮೊದಲ ಸಲ ಹುಟ್ಟು ಹಿಡಿದದ್ದು', en: 'Tungavva takes the oar for the first time', pages: [17], from: [3, 1] },
-          { kn: 'ದಡದಲ್ಲಿ ದೀಪ ಇಟ್ಟದ್ದು', en: 'She puts a lamp on the bank', pages: [25], from: null },
+          { kn: 'ದಡದಲ್ಲಿ ದೀಪ ಇಟ್ಟದ್ದು', en: 'She puts a lamp on the bank', pages: [25], from: null, isComing: true },
         ],
       },
     },

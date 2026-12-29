@@ -31,12 +31,13 @@ export async function findEpisode(env, book, number) {
 
 /**
  * Parts what the listener may know by a line from what they may not. Only `told` may ever reach
- * whatever writes for them. Null when the episode has no such line.
+ * whatever writes for them. `elsewhere` is what the book has and neither this episode nor a later one
+ * tells, so she can't say that it is coming, or that the book is silent. Null when the episode has no such line.
  *
  * A scene counts once its last line was heard, because a scene can end with the moment. Before that,
  * only the sentences count that a line they heard shows as its passage.
  * @param {EpisodeFile} episode @param {AnswerFile} answers @param {string} line The furthest line heard.
- * @returns {{ told: Material, later: Material } | null}
+ * @returns {{ told: Material, later: Material, elsewhere: Material } | null}
  */
 export function partAt(episode, answers, line) {
   const lines = spokenLines(episode);
@@ -51,8 +52,10 @@ export function partAt(episode, answers, line) {
   const map = [...people, ...places, ...timeline, ...moments];
   const sentenceTold = (/** @type {AnswerFile['sentences'][number]} */ s) => scenes.has(s.from) || shown.has(`${s.scan} ${s.kn}`);
   const entryTold = (/** @type {typeof map[number]} */ entry) => entry.from !== null && scenes.has(entry.from);
+  const isElsewhere = (/** @type {typeof map[number]} */ entry) => entry.from === null && !entry.isComing;
   return {
     told: { sentences: answers.sentences.filter(sentenceTold), lifeMap: map.filter(entryTold) },
-    later: { sentences: answers.sentences.filter((s) => !sentenceTold(s)), lifeMap: map.filter((entry) => !entryTold(entry)) },
+    later: { sentences: answers.sentences.filter((s) => !sentenceTold(s)), lifeMap: map.filter((entry) => !entryTold(entry) && !isElsewhere(entry)) },
+    elsewhere: { sentences: [], lifeMap: map.filter(isElsewhere) },
   };
 }

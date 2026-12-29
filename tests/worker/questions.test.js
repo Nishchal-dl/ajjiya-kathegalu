@@ -7,10 +7,10 @@ import { ASKED, SITE, ask, first, lines, prepare, recording, spending, standIn, 
 prepare();
 afterEach(() => void vi.restoreAllMocks());
 
-/** What Prism finds. @param {{ about?: string, told?: number, later?: number }} answers */
-const sorts = async ({ about = 'story', told = 0.02, later = 0.02 }) => {
+/** What Prism finds. @param {{ about?: string, told?: number, later?: number, elsewhere?: number }} answers */
+const sorts = async ({ about = 'story', told = 0.02, later = 0.02, elsewhere = 0.02 }) => {
   await standIn.reply('hear', { value: ASKED });
-  await standIn.reply('prism', { value: { about, told, later } });
+  await standIn.reply('prism', { value: { about, told, later, elsewhere } });
 };
 
 describe('each kind of question gets its recording', () => {
@@ -18,6 +18,9 @@ describe('each kind of question gets its recording', () => {
     ['not in the book', {}, 'not-in-book'],
     ['coming later', { later: 0.3 }, 'coming-later'],
     ['coming later, though a little was told', { told: 0.21, later: 0.43 }, 'coming-later'],
+    // No episode tells it, or an earlier one did: she may not promise it, nor say that the book is silent.
+    ['in the book, but not coming', { elsewhere: 0.6 }, 'not-sure'],
+    ['in the book, but hardly coming', { later: 0.3, elsewhere: 0.6 }, 'not-sure'],
     ['off topic', { about: 'other' }, 'off-topic'],
     ['is Ajji real', { about: 'real', told: 0.5 }, 'ai-character'],
     ['could not be heard', { about: 'unclear', told: 0.5 }, 'not-heard'],
@@ -125,8 +128,11 @@ describe("the listener's place", () => {
 
     const over = await shownAt(lines[lines.length - 1].id);
     expect(over.told).toEqual(expect.arrayContaining(sentences));
-    // What this episode never tells.
-    expect(over.later).toEqual([first.lifeMap.timeline[1].kn, first.lifeMap.moments[1].kn]);
+    // What the next episode tells, with what all of it is about, and what no episode does.
+    const [, lamp, town] = first.lifeMap.timeline;
+    const moment = first.lifeMap.moments[1];
+    expect(over.later).toEqual([lamp.kn, moment.kn, lamp.en, moment.en]);
+    expect(over.elsewhere).toEqual([town.kn, town.en]);
   });
 
   test('keeps the moment with what comes later until she has said it', async () => {
@@ -139,6 +145,16 @@ describe("the listener's place", () => {
     expect(before.told).not.toContain(secret);
     expect(before.later).toEqual(expect.arrayContaining([at, secret]));
     expect((await shownAt(lines[moment].id)).told).toEqual(expect.arrayContaining([at, secret]));
+  });
+
+  test('is before its scene when a new version of the episode has dropped the line', async () => {
+    const scene = first.acts[1].scenes[0];
+    const before = lines[lines.findIndex(({ id }) => id === scene.lines[0].id) - 1];
+    const wanted = await shownAt(before.id);
+    await standIn.reset();
+    expect((await ask({ line: 'goneline0001', scene: scene.id })).status).toBe(200);
+    expect((await standIn.requests('prism'))[0].json.state).toEqual(wanted);
+    expect((await ask({ line: 'goneline0001', scene: 'gonescene001' })).status).toBe(409);
   });
 
   test.each([

@@ -143,6 +143,7 @@ function Passages({ shared }) {
 function Same({ passage: p, shared, path }) {
   const [isOpen, setOpen] = useState(false);
   const [isCorrecting, setCorrecting] = useState(false);
+  const [isNoting, setNoting] = useState(false);
   const said = p.comparison?.verdict === 'corrected' ? 'Corrected by you' : p.comparison?.verdict === 'same' ? 'Claude: the same' : p.original.hasPicture ? 'Not compared yet' : 'Nothing to compare with';
   return (
     <li aria-label={`Sentence ${p.id}`}>
@@ -151,11 +152,31 @@ function Same({ passage: p, shared, path }) {
         <span class="quiet">{said}</span>{p.isApproved && <span class="done">Approved</span>}
         {p.original.hasPicture && <button class="plain" onClick={() => setOpen(!isOpen)}>{isOpen ? 'Hide the page' : 'See the page'}</button>}
         <button class="plain" onClick={() => setCorrecting(!isCorrecting)}>Correct it</button>
+        <button class="plain" onClick={() => setNoting(!isNoting)}>{p.editionNote ? 'Change the edition note' : 'Add an edition note'}</button>
         {!p.isApproved && p.isUncompared && <button class="plain" onClick={() => shared.approve(`passage:${p.id}`)}>I have compared it myself</button>}
       </p>
       {isCorrecting && <Correct id={p.id} kn={p.kn} start={p.kn} change={null} isCited shared={shared} close={() => setCorrecting(false)} />}
+      {isNoting ? <EditionNote passage={p} shared={shared} close={() => setNoting(false)} /> : p.editionNote && <p class="quiet">Edition note: <span lang="kn">{p.editionNote.kn}</span> {p.editionNote.en}</p>}
       {isOpen && <Original original={p.original} page={p.page} path={path} />}
     </li>
+  );
+}
+
+/** @param {{ passage: Passage, shared: Shared, close: () => void }} props */
+function EditionNote({ passage: { id, editionNote }, shared, close }) {
+  const [note, setNote] = useState(editionNote ?? { kn: '', en: '' });
+  const save = async (/** @type {{ kn: string, en: string }} */ words) => { if (await shared.act('edition-note', { sentence: id, ...words })) close(); };
+  return (
+    <form class="line-form" onSubmit={(e) => { e.preventDefault(); void save(note); }}>
+      <p class="quiet">How this edition is known to differ from the original here. Listeners see it with the sentence, in every episode that shows it.</p>
+      <label>In Kannada<textarea lang="kn" required value={note.kn} onInput={(e) => setNote({ ...note, kn: e.currentTarget.value })} /></label>
+      <label>In English<textarea required value={note.en} onInput={(e) => setNote({ ...note, en: e.currentTarget.value })} /></label>
+      <p class="row">
+        <button class="small-button">Save the note</button>
+        {editionNote && <button type="button" class="small-button other" onClick={() => save({ kn: '', en: '' })}>Take it away</button>}
+        <button type="button" class="plain" onClick={close}>Cancel</button>
+      </p>
+    </form>
   );
 }
 
