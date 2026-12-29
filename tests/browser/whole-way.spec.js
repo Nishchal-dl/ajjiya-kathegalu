@@ -50,10 +50,10 @@ for (const { invented, source } of /** @type {const} */ ([{ invented: holeyaDari
     /** @type {Awaited<ReturnType<typeof serve>> | null} */
     let app = null;
     try {
-      const said = await takeTheWholeWay(shop, invented, source);
-      expect(said).toContain('This is version 1');
+      const published = await takeTheWholeWay(shop, invented, source);
+      expect(published).toContain('This is version 1');
       // Every reading page has its photo, and Ajji's shared recordings are the approved ones.
-      expect(said).not.toContain('WARNING');
+      expect(published).not.toContain('WARNING');
       app = await serve(shop);
 
       await preparePhone(page, 1);
@@ -66,12 +66,18 @@ for (const { invented, source } of /** @type {const} */ ([{ invented: holeyaDari
       const shown = page.waitForResponse('**/episode-*.json');
       await card.getByRole('link', { name: invented.episodes[0].title.en }).click();
       const episode = await (await shown).json();
+
+      // Nobody knows this listener, so she introduces herself first, with one of the shared recordings.
+      const wording = await shop.json('recordings/wording.json');
+      const said = page.getByTestId('said');
+      await expect(said).toContainText(wording.introduction[0].kn);
+      await button(page, text.noName).click();
+      // Then the story starts by itself.
       await expect(line(page)).toContainText(episode.opening[0].kn);
 
       // To the moment, and the passage behind it.
       const lines = mainLines(episode);
       const moment = lines.findIndex((l) => /** @type {any} */ (l).id === episode.momentLine);
-      await button(page, text.play).click();
       await hearTo(page, episode, moment);
       await button(page, text.pause).click();
       await line(page).getByRole('button', { name: /ಪುಟ/ }).click();
@@ -91,10 +97,9 @@ for (const { invented, source } of /** @type {const} */ ([{ invented: holeyaDari
       // Under 0.4 seconds counts as a slip of the finger.
       await page.waitForTimeout(1000);
       await button(page, text.doneAsking).click();
-      const answer = page.getByTestId('said');
-      await expect(answer).toContainText(kn, { timeout: GIVE_UP_AFTER * 1000 });
-      await expect(answer.locator('.caption')).toHaveText('She took the oar herself, child.');
-      await answer.getByRole('button').click();
+      await expect(said).toContainText(kn, { timeout: GIVE_UP_AFTER * 1000 });
+      await expect(said.locator('.caption')).toHaveText('She took the oar herself, child.');
+      await said.getByRole('button').click();
       await expect(page.getByRole('dialog')).toContainText('ಪುಟ 26 ರಲ್ಲಿ ಹೇಳಿದ 4 ನೆಯ ಮಾತು ಇದು');
       await page.keyboard.press('Escape');
 
