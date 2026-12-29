@@ -69,6 +69,12 @@ node pipeline put-back <book>           # lists the published versions; --versio
 node pipeline spend                     # adds up the pipeline, the preview and live, against ₹1,000
 ```
 
+To show what all this changes, compare an approved episode with a plain version of the same story:
+
+```sh
+node pipeline compare <book> <n>        # run it again after each part: it does what comes next, and says what that is
+```
+
 What Ajji says in every book is made once:
 
 ```sh
@@ -108,6 +114,13 @@ node pipeline publish-recordings        # makes the preview use them; --live for
   - **Photos of the reading pages:** taken from the images or the PDF in `source/`. For a page without one, put `<image number>.jpg` or `.png` in `work/<book>/photos/`, then publish again. Everything in the file but the picture is left out, such as where it was taken.
   - **Private:** the book's sentences, spoken Kannada and life map go only into a file that no address leads to. So does the backup of each recording run's clips, as one `.tar`.
   - **Shared recordings:** until yours are published, the test ones stay, or listeners can't ask anything. `publish` says so.
+- **Comparison:** `compare` writes `doc/harness-results.md`. It is refused until the episode's recording is approved.
+  1. You choose the episode. The choice, its time and the harness version as it is then are kept in `episodes/<n>/comparison/`, before the plain version is asked for. A choice can't be taken back: another episode is added below it.
+  2. Claude writes the plain version from the same sentences, with one simple prompt in one attempt. Use a new session of Claude Code. It is refused only when it has no Kannada or a line too long to voice, and then only its line breaks may change.
+  3. Prism finds the claims in both, whatever the kind of line, and checks each against all of the episode's source sentences. The plain version is voiced. This is paid for, and counts towards the episode's ₹60.
+  4. You decide on the claims that failed, mixed and without being told which version each came from. The counts come only when you have finished.
+  5. You pick a clip of about a minute from each version. `compare` captions the plain one, uploads both clips and both recordings to the preview, or with `--live` to the live version, and links to them. It asks for the site's address once, or takes `--site`. No file of the app points to them.
+  - **Yours:** everything outside the markers in the document. If a marker, or what is between two of them, was changed by hand, the command stops and changes nothing. `work/harness-results-last.md` is the document as the command last left it.
 - **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it. It is built into the Worker, so the live answers use a new word only after the next deploy.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 
