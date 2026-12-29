@@ -60,7 +60,7 @@ export const contrast = {
 /**
  * Does a caption add nothing, and does it say what the line says? Both are asked together about one
  * caption. State: `line`, in Kannada; `caption`; `before`, the lines just before it; `speaker`, who "I"
- * is. Not measured on the real service yet.
+ * is.
  */
 export const captionQuestions = {
   added: /** @type {PrismQuestion} */ ({

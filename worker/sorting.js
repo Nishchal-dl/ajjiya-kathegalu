@@ -5,7 +5,7 @@
 /**
  * - `answerable`: by what the listener has heard so far
  * - `about-ajji`: by her profile
- * - `not-sure`: the book may hold an answer, but too doubtfully to say anything about it
+ * - `not-sure`: the book may hold an answer, but too doubtfully to say anything about it, or in a part that no episode from here on tells
  *
  * `graphic` says that they want to hear how something painful was done or what it looked like, which she
  * won't go into.
@@ -20,7 +20,7 @@
  *
  * They lean away from the worst mistakes. Nothing after the listener's place can be given away, because
  * only this verdict leaves here. Saying that the book is silent when it isn't is a false claim about the
- * book, so both scores must be very low for that, and between that and a clear score she isn't sure.
+ * book, so every score must be very low for that, and between that and a clear score she isn't sure.
  */
 const CUT_OFFS = {
   /** She must never leave it open whether she is real, so a hint is enough. */
@@ -33,7 +33,7 @@ const CUT_OFFS = {
   hers: 0.05,
   /** Asking to say it again costs little. */
   unclear: 0.4,
-  /** Both scores below this: the book is silent. */
+  /** Every score below this: the book is silent. */
   silent: 0.1,
   /** From here on, an answer is there. */
   found: 0.2,
@@ -102,6 +102,7 @@ const questions = {
     criteria: { true: 'It is about what Ajji herself is', false: 'It is about anything else' },
   },
   later: { type: 'noul', instructions: 'Do the sentences in `later` answer the `question`, at least in part?' },
+  elsewhere: { type: 'noul', instructions: 'Do the sentences in `elsewhere` answer the `question`, at least in part?' },
 };
 
 const AFTER_HER_QUESTION =
@@ -169,7 +170,7 @@ const alone = {
 /**
  * One request to Prism. It may see what comes later, because it writes nothing: only the sort leaves here.
  * @param {import('../shared/sarvam.js').Sarvam} sarvam
- * @param {import('./answers.js').Heard & { woman: string, told: Material, later: Material }} asked
+ * @param {import('./answers.js').Heard & { woman: string, told: Material, later: Material, elsewhere: Material }} asked
  * @param {AbortSignal} signal @returns {Promise<Sorted>}
  */
 export const sortQuestion = async (sarvam, asked, signal) => sortedBy(asked.question, await answersTo(sarvam, questions, asked, signal));
@@ -206,34 +207,36 @@ const ANOTHER_WAY = 'Prism answered in another way';
  * @param {import('../shared/sarvam.js').Sarvam} sarvam @param {typeof questions} wanted
  * @param {Parameters<typeof sortQuestion>[1]} asked @param {AbortSignal} signal @param {Record<string, string>} [more] For the state.
  */
-function answersTo(sarvam, wanted, { question, previous, woman, told, later }, signal, more) {
+function answersTo(sarvam, wanted, { question, previous, woman, told, later, elsewhere }, signal, more) {
   const wordsOf = (/** @type {Material} */ { sentences, lifeMap }) => [...sentences, ...lifeMap].map(({ kn }) => kn);
+  // Of an event that was not told there is one sentence of the book, and what all of it is about in English.
+  const allOf = (/** @type {Material} */ material) => [...wordsOf(material), ...material.lifeMap.map(({ en }) => en)];
   return sarvam.prism({
-    state: { ...more, question, ...(previous && { previous }), woman, told: wordsOf(told), later: wordsOf(later) },
+    state: { ...more, question, ...(previous && { previous }), woman, told: wordsOf(told), later: allOf(later), elsewhere: allOf(elsewhere) },
     questions: previous ? Object.fromEntries(Object.entries(wanted).map(([id, one]) => [id, { ...one, instructions: one.instructions + FOLLOW_UP }])) : wanted,
     signal,
   });
 }
 
 /** @param {string} question @param {Awaited<ReturnType<typeof answersTo>>} answers @returns {Sorted} */
-function sortedBy(question, { about, graphic, told, later, whatSheIs }) {
-  if (about.type !== 'choice' || whatSheIs.type !== 'noul' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul') throw new Error(ANOTHER_WAY);
+function sortedBy(question, { about, graphic, told, later, elsewhere, whatSheIs }) {
+  if (about.type !== 'choice' || whatSheIs.type !== 'noul' || graphic.type !== 'noul' || told.type !== 'noul' || later.type !== 'noul' || elsewhere.type !== 'noul') throw new Error(ANOTHER_WAY);
   if (whatSheIs.noul >= CUT_OFFS.whatSheIs || (WHAT_SHE_IS.test(question) && (YOU.test(question) || whatSheIs.noul >= CUT_OFFS.hint))) return { sort: 'ai-character', graphic: false };
-  return { sort: sortOf(question, about, told.noul, later.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
+  return { sort: sortOf(question, about, told.noul, later.noul, elsewhere.noul), graphic: graphic.noul >= CUT_OFFS.graphic };
 }
 
 /** "You" and "your", which only Ajji can be. */
 const YOU = /(?<!\p{Script=Kannada})(ನೀ(ವು|ನು|ವೇ|ನೇ|ವ್|ನ್)|ನಿ(ಮ್ಮ|ನ್ನ|ಮಗ|ನಗ|ಮ್ಗ|ಂಗ|ನ್ಗ|ಮ್))/u;
 
-/** @param {string} question @param {Extract<import('../shared/sarvam.js').PrismAnswer, { type: 'choice' }>} about @param {number} before @param {number} after @returns {Sort} */
-function sortOf(question, about, before, after) {
+/** @param {string} question @param {Extract<import('../shared/sarvam.js').PrismAnswer, { type: 'choice' }>} about @param {number} before @param {number} after @param {number} elsewhere @returns {Sort} */
+function sortOf(question, about, before, after, elsewhere) {
   if ((about.probabilities.real ?? 0) >= CUT_OFFS.real) return 'ai-character';
   if ((about.probabilities.unclear ?? 0) >= CUT_OFFS.unclear) return 'not-heard';
   if (about.choice === 'ajji') return 'about-ajji';
   // "What did your father do?" was taken for one about the story, and answered with the woman's uncle.
   if (YOU.test(question) && (about.probabilities.ajji ?? 0) >= CUT_OFFS.hers && before < CUT_OFFS.sure) return 'about-ajji';
-  if (about.choice === 'other' && Math.max(before, after) < CUT_OFFS.found) return 'off-topic';
-  if (Math.max(before, after) < CUT_OFFS.silent) return 'not-in-book';
+  if (about.choice === 'other' && Math.max(before, after, elsewhere) < CUT_OFFS.found) return 'off-topic';
+  if (Math.max(before, after, elsewhere) < CUT_OFFS.silent) return 'not-in-book';
   if (before >= CUT_OFFS.sure || before >= after) return before >= CUT_OFFS.found ? 'answerable' : 'not-sure';
-  return after >= CUT_OFFS.found ? 'coming-later' : 'not-sure';
+  return after >= CUT_OFFS.found && after >= elsewhere ? 'coming-later' : 'not-sure';
 }

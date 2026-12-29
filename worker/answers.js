@@ -4,6 +4,7 @@
 // The writer may write anything, and what a listener says may try to steer it. So nothing it writes is
 // said unless it passes the checks, and the check of what a line claims never sees the listener's words.
 // Draft lines hold only what the listener may already know: see `partAt()` in `episodes.js`.
+import { saysI } from '../shared/caption-person.js';
 import { SarvamError } from '../shared/sarvam.js';
 import { bookishWords, childAfterName, copiedRun, genderedAddress, lengthOf, otherLetters, wordsOf } from '../shared/kannada.js';
 import { VOICE } from '../shared/voice.js';
@@ -318,16 +319,12 @@ OUTPUT: one line for each numbered sentence and nothing else: number | English s
   { role: 'user', content: lines.flatMap(({ kn, numbers }, i) => [`${i + 1} | ${kn}`, ...behind(numbers).map((en) => `from: ${en}`)]).join('\n') },
 ];
 
-/** In a caption of a line about the book, these would make Ajji speak as the woman, unless she quotes her. */
-const AS_HER = /\b(I|me|my|mine|we|us|our|ours)\b/iu;
-const QUOTE = /[“"][^”"]*[”"]/gu;
-
 /** By the number of the line. @param {string} text @param {Source['type']} type @returns {Map<number, string>} */
 const captionsIn = (text, type) =>
   new Map(
     text.split('\n').flatMap((line) => {
       const [, number, en] = /^\W*(\d)\s*\|\s*(.*[a-z].*)$/iu.exec(line.trim()) ?? [];
-      return en && en.length <= 400 && !lengthOf(en) && !(type === 'book' && AS_HER.test(en.replace(QUOTE, ''))) ? [[Number(number), en.trim()]] : [];
+      return en && en.length <= 400 && !lengthOf(en) && !(type === 'book' && saysI(en)) ? [[Number(number), en.trim()]] : [];
     }),
   );
 

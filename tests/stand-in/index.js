@@ -348,7 +348,7 @@ function pageCounts({ pages }) {
 
 /** A noul is high when nothing is wrong. These ask whether something is, or for something rare. @type {Record<string, number>} */
 const USUAL = Object.fromEntries(
-  ['graphic', 'whatSheIs', 'asks', 'guess', 'painful', 'wantsToDie', 'fact', 'verdict', 'memory', 'advice', 'cheerful', 'added', 'wrong', 'insult', 'rude', 'names', 'private', 'empty'].map((id) => [id, 0.03]),
+  ['graphic', 'whatSheIs', 'asks', 'guess', 'painful', 'wantsToDie', 'fact', 'verdict', 'memory', 'advice', 'cheerful', 'added', 'wrong', 'insult', 'rude', 'names', 'private', 'empty', 'elsewhere'].map((id) => [id, 0.03]),
 );
 
 /** @param {{ type: string, criteria?: any }} question @param {any} wanted */

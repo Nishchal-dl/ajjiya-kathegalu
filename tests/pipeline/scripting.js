@@ -83,10 +83,12 @@ export function scripting(shop) {
   async function draft({ change = (l) => l, options = '', work = WORK, given } = {}) {
     const prepared = await shop().run(`prepare-draft life 1${options}`);
     expect(prepared).toMatchObject({ code: 0 });
-    await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given))));
+    // With an episode to come, it ends with a teaser.
+    const isLast = (await material(work)).instructions.includes('STOPS |');
+    await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given)).map((l) => (l.kind === 'STOPS' && !isLast ? { ...l, kind: 'ASIDE' } : l))));
     return shop().run(`load-draft life 1${options}`);
   }
-  /** A short script whose first review is complete: every line checked, every act approved. @param {{ pictures?: boolean }} [given] */
+  /** A short script whose first review is complete: every line checked, every act approved. @param {{ pictures?: boolean, moments?: string[] }} [given] */
   async function firstReviewed(given = {}) {
     answers();
     await shop().startFrom(`first reviewed ${JSON.stringify(given)}`, async () => {
@@ -103,11 +105,11 @@ export function scripting(shop) {
     for (const n of [1, 2, 3, 4]) if (approvals[act(data, n)].state !== 'approved') expect((await approve(page, act(data, n))).approvals[act(data, n)].state).toBe('approved');
   }
 
-  /** The same script with its second review complete too: captions, and the tags given, by line number from 1. @param {Record<number, string>} [tags] */
-  async function secondReviewed(tags = {}) {
+  /** The same script with its second review complete too: captions, and the tags given, by line number from 1. @param {Record<number, string>} [tags] @param {Parameters<typeof firstReviewed>[0]} [given] */
+  async function secondReviewed(tags = {}, given = {}) {
     answers();
-    await shop().startFrom(`second reviewed ${JSON.stringify(tags)}`, async () => {
-      await firstReviewed();
+    await shop().startFrom(`second reviewed ${JSON.stringify([tags, given])}`, async () => {
+      await firstReviewed(given);
       expect(await shop().run('caption life 1 --yes')).toMatchObject({ code: 0 });
       await shop().run('prepare-tags life 1');
       const all = Object.entries(tags);
@@ -128,12 +130,13 @@ export function scripting(shop) {
   const speakFor = (seconds) => void (length = seconds);
 
   /** The same episode with everything approved, its recording too, ready to publish. Its files are in `books/life/`. */
-  async function approved() {
+  /** @param {Parameters<typeof firstReviewed>[0]} [given] */
+  async function approved(given = {}) {
     answers();
     length = 0.2;
     voice();
-    await shop().startFrom('approved', async () => {
-      await secondReviewed();
+    await shop().startFrom(`approved ${JSON.stringify(given)}`, async () => {
+      await secondReviewed({}, given);
       await shop().run('prepare-spoken life 1');
       const ids = (await shop().text('work/life/claude/spoken/1/input.txt')).split('\n').filter(Boolean).map((line) => line.split(' | ')[0]);
       await shop().put('work/life/claude/spoken/1/answer.txt', ids.map((id) => `SPOKEN | ${id} | ಅವತ್ತು ನಾನು ಹೋಗಿ ಮಾತಾಡ್ದೆ, ${id}.`).join('\n'));

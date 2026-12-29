@@ -3,7 +3,7 @@
 /** @typedef {import('../../shared/published.js').Both} Both */
 /** @typedef {[act: number, scene: number]} SceneAt Counted from 1. */
 /** @typedef {{ number: number, page: number, from: SceneAt, kn: string, spoken: string, en: string, editionNote?: Both }} Sentence */
-/** @typedef {{ kn: string, en: string, pages: number[], from: SceneAt | null }} MapEntry */
+/** @typedef {{ kn: string, en: string, pages: number[], from: SceneAt | null, isComing?: true }} MapEntry `isComing`: a later episode tells it. */
 /**
  * @typedef {{ type: 'book' | 'dramatised' | 'aside', id: string, kn: string, en: string,
  *   cites?: number[], moment?: boolean, question?: 'act-1' | 'before-moment' | 'closing' }} InventedLine

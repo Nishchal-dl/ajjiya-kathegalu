@@ -18,6 +18,8 @@ export const speechFields = {
   episode: v.pipe(v.string(), v.regex(/^\d{1,3}$/), v.transform(Number), episodeNumber),
   /** The listener's place: the furthest line heard. */
   line: permanentId,
+  /** The scene it is in, for when the episode has changed since the phone fetched it. */
+  scene: v.optional(permanentId),
   seconds: SpokenSeconds,
   recording: Recording,
   /** What the listener asked just before, and what she said. Only the phone keeps it. */
@@ -48,8 +50,21 @@ export async function takeSpeech(request, env, shape) {
   if (!(await isGenuine(form.recording))) return refuse(415);
   const found = await findEpisode(env, form.book, form.episode);
   if (!found) return refuse(404);
-  // The phone may still have an older version of the episode.
-  return spokenLines(found.episode).some(({ id }) => id === form.line) ? { form, found } : refuse(409);
+  const place = placeNow(found.episode, form);
+  return place ? { form: { ...form, line: place }, found } : refuse(409);
+}
+
+/**
+ * The listener's place in the episode as it is now. The phone may still have an older version, with a line
+ * that is gone. Then only what comes before that line's scene is sure to have been heard. Null when the
+ * scene is gone too.
+ * @param {import('./episodes.js').EpisodeFile} episode @param {Speech} speech
+ */
+function placeNow(episode, { line, scene }) {
+  const lines = spokenLines(episode);
+  if (lines.some(({ id }) => id === line)) return line;
+  const first = episode.acts.flatMap((act) => act.scenes).find(({ id }) => id === scene)?.lines[0].id;
+  return first ? lines[Math.max(0, lines.findIndex(({ id }) => id === first) - 1)].id : null;
 }
 
 /** @param {Request} request @param {WorkerEnv} env @param {import('@cloudflare/workers-types').ExecutionContext} context */
@@ -62,9 +77,9 @@ export async function askQuestion(request, env, context) {
   return answerLive(request, env, context, async (sarvam, time) => {
     const [question, answers] = await Promise.all([hear(sarvam, recording, seconds, time.signal), found.answers()]);
     if (!question) return { recording: 'not-heard' };
-    const { told, later } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
+    const { told, later, elsewhere } = /** @type {NonNullable<ReturnType<typeof partAt>>} */ (partAt(found.episode, answers, line));
     const heard = { question, previous: previousOf(form) };
-    const sorted = await sortQuestion(sarvam, { ...heard, woman: found.book.woman.kn, told, later }, time.signal);
+    const sorted = await sortQuestion(sarvam, { ...heard, woman: found.book.woman.kn, told, later, elsewhere }, time.signal);
     return answerTo(sarvam, found, heard, sorted, told, time);
   });
 }

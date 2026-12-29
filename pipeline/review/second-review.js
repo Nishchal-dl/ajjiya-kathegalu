@@ -14,7 +14,7 @@ import { Refusal } from '../files.js';
 import { saveMade } from '../made-for-lines.js';
 import { openScript } from '../script.js';
 import { captionApproval, captionContent, originalsOf, pageApproval, pageContent, passageApproval, passageContent, secondReviewOf, tagApproval, tagContent } from '../second-review.js';
-import { prepared } from '../sources.js';
+import { prepared, readEditionNotes, saveEditionNote } from '../sources.js';
 import { TAGS, tagsWork, withTag } from '../tags.js';
 import { action } from './action.js';
 import { open } from './script.js';
@@ -43,7 +43,7 @@ async function show(book, number) {
   const { episode, view, review } = await openBoth(book, number);
   const { passages, pages, captions, tags } = review;
   const first = firstReview(view, await checksOf(book, episode, view));
-  const english = await prepared(book, 'english', view.open.story.sentences.values());
+  const [english, notes] = await Promise.all([prepared(book, 'english', view.open.story.sentences.values()), readEditionNotes(book)]);
   /** @param {string} name */
   const command = (name) => `node pipeline ${name} ${book.name} ${episode}`;
   const citing = (/** @type {string} */ id) => view.parts.flatMap((p) => p.lines).filter((l) => l.sentences.includes(id)).map((l) => l.kn);
@@ -66,7 +66,7 @@ async function show(book, number) {
       /** Lines can go back to it from here, when a page turns out to say something else. */
       firstReview: { isComplete: first.isComplete, commands: [...(passages.some((p) => !english.has(p.sentence.id)) ? [command('translate')] : []), command('score'), command('script')] },
       commands: { passages: claudeWork(compared, 'passages'), tags: claudeWork(tagged, 'tags'), caption: review.uncaptioned.length || review.uncheckedCaptions.length ? command('caption') : null, record: command('record') },
-      passages: passages.map(({ sentence: { id, kn, page, scan }, comparison, isApproved, isDoubtful, isUncompared, ...original }) => ({ id, kn, page, comparison, isApproved, isDoubtful, isUncompared, original: shownOriginal(original, scan), lines: citing(id) })),
+      passages: passages.map(({ sentence: { id, kn, page, scan }, comparison, isApproved, isDoubtful, isUncompared, ...original }) => ({ id, kn, page, comparison, isApproved, isDoubtful, isUncompared, original: shownOriginal(original, scan), lines: citing(id), editionNote: notes[id] ?? null })),
       matching: matching.length,
       pages: pages.map(({ scan, page, sentences, leftOut, isApproved, ...original }) => ({
         scan,
@@ -149,6 +149,16 @@ export default {
       if (!/\p{Script=Kannada}/u.test(now)) throw new Refusal('Write the sentence as it is printed, in Kannada.');
       const corrected = await correctPage(book, { sentence, was, now, change });
       if (isCited) await (await approvalsOf(corrected, episode)).approve(passageApproval(sentence), passageContent(now));
+    }),
+
+    /** Shown with the passage in every episode. Both languages blank takes it away. Writing it approves it. */
+    'edition-note': action(v.strictObject({ sentence: v.string(), kn: v.string(), en: v.string() }), async (book, { sentence, ...given }, number) => {
+      const { review } = await openBoth(book, number);
+      if (!review.passages.some((p) => p.sentence.id === sentence)) throw new Refusal('No line of this episode shows that sentence.');
+      const [kn, en] = [given.kn, given.en].map((one) => one.normalize('NFC').replace(/\s+/g, ' ').trim());
+      if (!kn && !en) return saveEditionNote(book, sentence, null);
+      if (!/\p{Script=Kannada}/u.test(kn) || !/[a-z]/i.test(en) || /\p{Script=Kannada}/u.test(en)) throw new Refusal('Write the note in both languages: Kannada, and English.');
+      await saveEditionNote(book, sentence, { kn, en });
     }),
 
     /** A caption in a person's own words is approved by writing it. */

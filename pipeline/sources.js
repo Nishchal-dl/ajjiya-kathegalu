@@ -7,6 +7,7 @@
 // `spoken-source.json` has no page and no `kn`, so nothing in it has the shape of a passage either, and
 // `isOnItsPage()` finds any passage whose words are not the book's.
 import * as v from 'valibot';
+import { Both } from '../shared/published.js';
 import { fingerprint, readJson, Refusal, writeJson } from './files.js';
 import { openPlan, planApproval, planSentences } from './plan.js';
 import { readPages } from './steps/read.js';
@@ -71,11 +72,26 @@ export async function episodeSources(book, episode) {
   };
 }
 
+const EDITION_NOTES = 'edition-notes.json';
+const EditionNotes = v.record(v.string(), Both);
+/** What a person wrote where this edition is known to differ from the original, by sentence. @param {Book} book @returns {Promise<v.InferOutput<typeof EditionNotes>>} */
+export async function readEditionNotes(book) {
+  const checked = v.safeParse(EditionNotes, (await readJson(book.at(EDITION_NOTES))) ?? {});
+  if (checked.success) return checked.output;
+  throw new Refusal(`${book.at(EDITION_NOTES)} needs correcting: each sentence needs a note with "kn" and "en".`);
+}
+
+/** @param {Book} book @param {string} sentence @param {import('../shared/published.js').Both | null} note Null takes it away. */
+export async function saveEditionNote(book, sentence, note) {
+  const { [sentence]: _, ...others } = await readEditionNotes(book);
+  await writeJson(book.at(EDITION_NOTES), { ...others, ...(note && { [sentence]: note }) });
+}
+
 /** The only maker of passages. @param {Book} book */
 export async function passagesOf(book) {
   const records = await readPages(book);
   const sentences = new Map(sentencesIn(records).map((s) => [s.id, s]));
-  const english = await prepared(book, 'english', sentences.values());
+  const [english, notes] = await Promise.all([prepared(book, 'english', sentences.values()), readEditionNotes(book)]);
   return {
     /** @param {string} id A sentence of the book. @returns {Passage} */
     cite(id) {
@@ -83,7 +99,7 @@ export async function passagesOf(book) {
       if (!sentence) throw new Refusal(`The book has no sentence ${id}.`);
       const en = english.get(id)?.en;
       if (!en) throw new Refusal(`Sentence ${id} has no English yet. Run translate for this episode again.`);
-      return { page: sentence.page, scan: sentence.scan, kn: sentence.kn, en, editionNote: null };
+      return { page: sentence.page, scan: sentence.scan, kn: sentence.kn, en, editionNote: Object.hasOwn(notes, id) ? notes[id] : null };
     },
     /** Whether these are the book's own words, on the page they name. @param {Pick<Passage, 'page' | 'scan' | 'kn'>} passage */
     isOnItsPage: ({ page, scan, kn }) =>

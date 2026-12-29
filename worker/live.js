@@ -167,7 +167,7 @@ async function count(env, { service, result, ms, usage, rupees }) {
 }
 
 /** The whole body, or null as soon as it is larger than allowed. @param {Request} request @param {number} most */
-async function limited(request, most) {
+export async function limited(request, most) {
   if (!request.body) return new Uint8Array();
   /** @type {Uint8Array[]} */
   const parts = [];
