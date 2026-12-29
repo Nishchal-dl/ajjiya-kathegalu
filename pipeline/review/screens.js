@@ -8,6 +8,7 @@
 //
 // A screen with a `home` is about no book, so its addresses have none in them.
 import choose from './choose.js';
+import compare from './compare.js';
 import listen from './listen.js';
 import plan from './plan.js';
 import recordings from './recordings.js';
@@ -41,4 +42,4 @@ import settle from './settle.js';
  */
 
 /** @type {Screen[]} */
-export const screens = [choose, plan, settle, script, secondReview, listen, recordings];
+export const screens = [choose, plan, settle, script, secondReview, listen, compare, recordings];

@@ -243,3 +243,23 @@ iframe.original { height: 78vh; min-height: 420px; }
 .recordings .said label { display: grid; gap: 2px; font-size: 14px; color: var(--grey); }
 .recordings .said textarea, .recordings .said input { width: 100%; color: var(--ink); }
 .recordings audio { width: 100%; max-width: 420px; }
+
+.claims { display: grid; gap: 14px; margin: 16px 0; list-style: none; padding: 0; }
+.claims > li { background: #fff; border: 1.5px solid var(--rule); padding: 12px 16px; display: grid; gap: 8px; }
+.claims .before { font-size: 15px; }
+.claims .claim { font-size: 20px; }
+.compare .to-decide { border-left: 4px solid var(--maroon); }
+.compare .row { gap: 10px; align-items: center; }
+.compare .chip { background: #fff; color: var(--ink); font: 14px var(--small); padding: 4px 10px; margin: 0; cursor: pointer; border: 1.5px solid var(--rule); }
+.compare .chip[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.compare .source ol { max-height: 60vh; overflow-y: auto; display: grid; gap: 8px; padding-left: 0; list-style: none; }
+.compare .source [lang='kn'] { font-size: 16px; }
+.compare .source input { width: 100%; }
+.compare.clips { max-width: 1500px; margin: 0 auto; padding: 20px; }
+.clips audio { width: 100%; }
+.telling { list-style: none; padding: 0; max-height: 65vh; overflow-y: auto; }
+.telling li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; padding: 6px 8px; border-top: 1px solid var(--rule); align-items: start; }
+.telling input { flex: 1; min-width: 0; }
+.telling .ends { display: grid; gap: 2px; justify-items: end; font-size: 14px; }
+.telling .ends [aria-pressed='true'] { font-weight: 600; text-decoration: none; }
+.in-clip { background: #e3e7f4; }
