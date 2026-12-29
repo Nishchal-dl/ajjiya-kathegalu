@@ -234,12 +234,15 @@ test('the lock screen makes sense during a talk', async ({ page }) => {
 });
 
 test("a question after one of Ajji's own keeps the maroon screen until the story goes on", async ({ page }) => {
-  await answers(page, { json: { recording: 'off-topic' } });
+  // It may be a reply, so that is where it goes. The Worker found that it is a question.
+  await page.route('**/api/reply', (route) => route.fulfill({ json: { recording: 'off-topic' } }));
   const question = lines.findIndex((l) => l.question);
   await playTo(page, question);
   const screen = page.getByRole('main');
-  await askNow(page);
+  await button(page, text.askAjji).click();
+  await expect(page.getByText(text.listeningToReply.kn)).toBeVisible();
   await expect(screen).toHaveCSS('background-color', 'rgb(122, 31, 43)');
+  await speak(page);
   await button(page, text.doneAsking).click();
   await expect(said(page)).toContainText(oneOf('off-topic'));
   await expect(screen).toHaveCSS('background-color', 'rgb(122, 31, 43)');
