@@ -81,7 +81,7 @@ export function modelReplies(changed = {}) {
     }
     if (prompt.includes('CARD | scene number')) return { value: say.cards(prompt.split(/^SCENE /m).slice(1).map((part) => ({ number: parseInt(part), ids: idsIn(part) }))).join('\n') };
     if (prompt.includes('TITLE | in Kannada')) return { value: say.titles().join('\n') };
-    if (prompt.includes('CAPTION | number')) return { value: say.captions([...prompt.matchAll(/^Line (\d+) \((?:BOOK|ASIDE|IMAGINED)\): (.*)$/gm)].map(([, number, kn]) => [number, kn])).join('\n') };
+    if (prompt.includes('CAPTION | number')) return { value: say.captions([...prompt.matchAll(/^Line (\d+)(?: \((?:BOOK|ASIDE|IMAGINED)\))?: (.*)$/gm)].map(([, number, kn]) => [number, kn])).join('\n') };
     if (prompt.includes('EN | ID')) return { value: say.english(idsIn(prompt)).join('\n') || 'NONE' };
     const scans = [.../** @type {string} */ (prompt).matchAll(/^(\d+)\.1 \| /gm)].map((m) => Number(m[1]));
     const lines = prompt.includes('PERSON | IDs') ? say.part(scans) : prompt.includes('MOMENT | ID') ? say.moments(scans) : prompt.includes('order the book TELLS') ? say.order(prompt) : say.names(prompt);

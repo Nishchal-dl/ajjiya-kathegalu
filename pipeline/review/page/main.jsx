@@ -4,6 +4,7 @@ import './style.css';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Choose } from './choose.jsx';
+import { Compare } from './compare.jsx';
 import { Listen } from './listen.jsx';
 import { Plan } from './plan.jsx';
 import { Recordings } from './recordings.jsx';
@@ -19,7 +20,7 @@ import { Settle } from './settle.jsx';
  */
 
 /** By the names in `screens.js`. @type {Record<string, import('preact').ComponentType<ScreenProps<any>>>} */
-const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle, 'second-review': SecondReview, listen: Listen, recordings: Recordings };
+const screens = { choose: Choose, plan: Plan, script: Script, settle: Settle, 'second-review': SecondReview, listen: Listen, compare: Compare, recordings: Recordings };
 
 /** @param {string} path @param {unknown} [input] @param {RequestInit} [more] */
 async function request(path, input, more) {

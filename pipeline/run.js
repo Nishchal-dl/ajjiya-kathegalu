@@ -69,7 +69,13 @@ export async function runPipeline(args, { steps = allSteps, isProject = false, c
       const book = await openBook(root, bookName);
       await refuseUnlessReady(book, step, steps, episode);
       await step.run(context, book, episode);
-    } else if (tool) await tool.run(context, tool.forBook ? await openBook(root, bookName) : null);
+    } else if (tool) {
+      const book = tool.forBook ? await openBook(root, bookName) : null;
+      const { needs = [] } = tool;
+      await tool.run(context, book, episode, async () => {
+        if (book) await refuseUnlessReady(book, { name: tool.name, needs, namesAll: true }, steps, episode);
+      });
+    }
     return 0;
   } catch (error) {
     if (error instanceof SarvamError) print(`STOPPED: ${explain(error)}`);
