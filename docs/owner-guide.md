@@ -172,6 +172,7 @@ If something is wrong with it, `node pipeline put-back <book>` lists the version
 - If you know that the Kannada edition differs from the original, add an edition note to the sentence in the second review. Listeners see it with the passage.
 - Ajji says "that's coming" only about what a later episode is chosen or planned to tell. So choose all the episodes of a book before you publish the first, and publish the earlier ones again after planning more.
 - She can still say that the book is silent about a small detail outside this episode, because she only knows a summary of the rest of the book. Write down each time you hear it.
+- Node crashed a few times while the tests made sound on a busy laptop, and the cause was not found. If `record` stops without a message, run it again: it keeps the clips it paid for. Close other programs while it runs, and listen to each recording to its end before you approve it.
 - `work/` is not in Git, and holds the scans, the clips and what you paid for. Keep a copy of it.
 
 ## Ticket 64: the shelf and the results
@@ -196,6 +197,16 @@ If something is wrong with it, `node pipeline put-back <book>` lists the version
 
 3. Three books with at least three episodes each. For the second and third, write down every fix you had to make by hand. If one needed a change in the code, that is a finding.
 4. In each episode, open the passage of every book line once, and check that it says what Ajji says.
-5. Do the comparison and fill in the blanks in `doc/harness-results.md`. Only real results go in.
+5. Compare one approved episode with a plain version. Run this, do what it says, and run it again, until it says that the document is up to date:
+
+   ```powershell
+   node pipeline compare <book> <episode>
+   ```
+
+   - Choose the episode for a good reason, since the choice stays in the document whichever version does better.
+   - Let Claude write the plain version in a **new** session of Claude Code. It has one attempt.
+   - Read the plain version before it is uploaded: nothing checks it for painful content.
+   - The document and the files beside it hold sentences of the book, and this repo is public. Check that your rights cover that before you push them.
+   - Then fill in the blanks in `doc/harness-results.md`. Only real results go in.
 6. Ask three other people to try the preview on their own phones. For each, without a name: phone and browser, whether they finished, whether they needed help, whether their question was answered, and where they got stuck.
 7. Last, do what the whole app is for: interrupt Ajji, reply to her, finish the episode, close the page, come back by your private link another day, and see whether she remembers.
