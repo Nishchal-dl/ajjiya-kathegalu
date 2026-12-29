@@ -18,7 +18,7 @@ const isDone = (statuses, episode) => {
   return that.length > 0 && that.every((s) => s.state === 'done');
 };
 
-/** Refuses unless everything this step needs is done, and says what isn't. @param {Book} book @param {Step} step @param {Step[]} steps @param {number | null} episode */
+/** Refuses unless everything this step needs is done, and says what isn't. @param {Book} book @param {Pick<Step, 'name' | 'needs' | 'namesAll'>} step @param {Step[]} steps @param {number | null} episode */
 export async function refuseUnlessReady(book, step, steps, episode) {
   /** @type {string[]} */
   const blockers = [];

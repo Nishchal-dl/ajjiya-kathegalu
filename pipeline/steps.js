@@ -44,15 +44,16 @@ import translate from './steps/translate.js';
  * @property {(book: import('./books.js').Book) => Promise<Status | Status[]> | Status | Status[]} status One for the book, or one for each episode.
  */
 /**
- * A command that is no step in making an episode, so it needs nothing done first and has no place in `status`.
+ * A command that is no step in making an episode, so it has no place in `status`.
  * @typedef {object} Tool
  * @property {string} name
  * @property {string} summary
  * @property {boolean} forBook Whether it takes a book.
- * @property {undefined} [forEpisode]
+ * @property {boolean} [forEpisode] Whether it also takes an episode number.
+ * @property {string[]} [needs] Steps that must be done when the tool asks with `ready`.
  * @property {Record<string, string>} options
  * @property {Record<string, string>} [values]
- * @property {(context: import('./run.js').Context, book: import('./books.js').Book | null) => Promise<void> | void} run
+ * @property {(context: import('./run.js').Context, book: import('./books.js').Book | null, episode: number | null, ready: () => Promise<void>) => Promise<void> | void} run `ready` refuses unless everything in `needs` is done.
  */
 
 /** @type {Step[]} */
