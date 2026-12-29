@@ -86,15 +86,41 @@ export function scripting(shop) {
     await shop().put(`${work}/answer.txt`, asAnswer(change(goodScript((await material(work)).input, given))));
     return shop().run(`load-draft life 1${options}`);
   }
-  /** A short script whose first review is complete: every line checked, every act approved. @param {{ pictures?: boolean }} [given] */
-  async function firstReviewed(given = {}) {
+  /**
+   * A short script whose first review is complete: every line checked, every act approved.
+   * @param {{ pictures?: boolean, corrected?: boolean }} [given] `corrected`: see `correct()`.
+   */
+  async function firstReviewed({ corrected = false, ...given } = {}) {
     answers();
-    await shop().startFrom(`first reviewed ${JSON.stringify(given)}`, async () => {
+    await shop().startFrom(`first reviewed ${JSON.stringify([given, corrected])}`, async () => {
       await planned(given);
       expect(await draft({ change: shortest })).toMatchObject({ code: 0 });
+      if (corrected) await correct();
       expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
       await approveActs();
     });
+  }
+  /**
+   * Prism doubts the first line of five scenes. Claude fixes four and keeps the fifth, which a person
+   * passes. The person also rewrites the second that Claude fixed.
+   */
+  async function correct() {
+    let isFirst = true;
+    const doubted = ['1.1', '1.2', '1.3', '2.1', '2.2'];
+    shop().sarvam.reply('prism', ({ json: { state } }) => ({ value: isFirst && doubted.some((label) => state.claim?.includes(` ${label} `) && state.claim.includes(' 1 ಸಲ ')) ? { whole: 0.21 } : {} }), { always: true });
+    expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
+    isFirst = false;
+    await shop().run('prepare-recheck life 1');
+    const work = 'work/life/claude/recheck/1';
+    const asked = [...(await shop().text(`${work}/input.txt`)).matchAll(/^(L\d+) \| BOOK \| ([^|]+) \| (.*)$/gm)];
+    await shop().put(`${work}/answer.txt`, asked.map(([, label, ids, kn], i) => (i < 4 ? `FIX | ${label} | ${ids} | ${kn.replace('ಕೂಗ್ತಾಳೆ', 'ಕರೀತಾಳೆ')} | She calls, and does not shout (${i + 1})` : `KEEP | ${label} | The page says the same`)).join('\n'));
+    expect(await shop().run('load-recheck life 1')).toMatchObject({ code: 0, said: expect.stringContaining('fixed 4') });
+    const page = await review();
+    const [line] = linesOf((await page.look()).data, '1.2');
+    await page.save('edit', edited(line, { kn: 'ಅವಳು ರಂಗಜ್ಜನ್ನ ಮೆಲ್ಲಗೆ ಕರೀತಾಳೆ.' }));
+    const settling = await reviewPage(shop(), 'settle life 1', 'settle/life/1');
+    const kept = (await settling.look()).data.scenes.flatMap((/** @type {any} */ s) => s.lines).find((/** @type {any} */ l) => l.claude?.verdict === 'keep');
+    expect(await settling.save('pass', { line: kept.id, print: kept.print, reason: 'The page says so' })).toMatchObject({ status: 200 });
   }
   /** Approves every act that is not approved. */
   async function approveActs() {
@@ -103,11 +129,11 @@ export function scripting(shop) {
     for (const n of [1, 2, 3, 4]) if (approvals[act(data, n)].state !== 'approved') expect((await approve(page, act(data, n))).approvals[act(data, n)].state).toBe('approved');
   }
 
-  /** The same script with its second review complete too: captions, and the tags given, by line number from 1. @param {Record<number, string>} [tags] */
-  async function secondReviewed(tags = {}) {
+  /** The same script with its second review complete too: captions, and the tags given, by line number from 1. @param {Record<number, string>} [tags] @param {Parameters<typeof firstReviewed>[0]} [given] */
+  async function secondReviewed(tags = {}, given = {}) {
     answers();
-    await shop().startFrom(`second reviewed ${JSON.stringify(tags)}`, async () => {
-      await firstReviewed();
+    await shop().startFrom(`second reviewed ${JSON.stringify([tags, given])}`, async () => {
+      await firstReviewed(given);
       expect(await shop().run('caption life 1 --yes')).toMatchObject({ code: 0 });
       await shop().run('prepare-tags life 1');
       const all = Object.entries(tags);
@@ -127,13 +153,13 @@ export function scripting(shop) {
   /** Makes every clip from now on this many seconds long. @param {number} seconds */
   const speakFor = (seconds) => void (length = seconds);
 
-  /** The same episode with everything approved, its recording too, ready to publish. Its files are in `books/life/`. */
-  async function approved() {
+  /** The same episode with everything approved, its recording too, ready to publish. Its files are in `books/life/`. @param {Parameters<typeof firstReviewed>[0]} [given] */
+  async function approved(given = {}) {
     answers();
     length = 0.2;
     voice();
-    await shop().startFrom('approved', async () => {
-      await secondReviewed();
+    await shop().startFrom(`approved ${JSON.stringify(given)}`, async () => {
+      await secondReviewed({}, given);
       await shop().run('prepare-spoken life 1');
       const ids = (await shop().text('work/life/claude/spoken/1/input.txt')).split('\n').filter(Boolean).map((line) => line.split(' | ')[0]);
       await shop().put('work/life/claude/spoken/1/answer.txt', ids.map((id) => `SPOKEN | ${id} | ಅವತ್ತು ನಾನು ಹೋಗಿ ಮಾತಾಡ್ದೆ, ${id}.`).join('\n'));
