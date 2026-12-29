@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The top level is for local development and tests only. `npm run deploy:preview` and
+  // `npm run deploy:live` use the two environments below.
+  "name": "ajjiya-kathegalu-local",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // Everything that is not a request to the Worker gets the one page of the app.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/files/*", "/l/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ajjiya-kathegalu-local", "database_id": "local", "migrations_dir": "worker/migrations" }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "ajjiya-kathegalu-local" }],
+  // Cloudflare's own request logs hold addresses, and an address can hold a listener's private code.
+  "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } },
+  "logpush": false,
+  "preview_urls": false,
+  "env": {
+    "preview": {
+      "name": "ajjiya-kathegalu-preview",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ajjiya-kathegalu-preview",
+          "database_id": "PASTE-PREVIEW-DATABASE-ID-HERE",
+          "migrations_dir": "worker/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "ajjiya-kathegalu-preview" }],
+      "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } }
+    },
+    "live": {
+      "name": "ajjiya-kathegalu",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ajjiya-kathegalu-live",
+          "database_id": "PASTE-LIVE-DATABASE-ID-HERE",
+          "migrations_dir": "worker/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "ajjiya-kathegalu-live" }],
+      "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } }
+    }
+  }
+}
