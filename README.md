@@ -72,7 +72,7 @@ node pipeline review                  # the same page, for every book
 - **Claude's work:** a `prepare-` command prints one line to give Claude Code. Claude writes `answer.txt`, and the `load-` command loads it only when all of it is right. A new pair of commands describes its work once: see `pipeline/claude-work.js`.
 - **Script:** `episodes/<n>/script.json` holds every line by its permanent ID, `script-changes.json` who changed what, and `drafts/` everything Claude answered, unedited.
   - **Refused when loading, and stops approval:** letters of another script, a citation the plan doesn't have, a missing or misplaced question, moment or spoken note, a second dramatised line in an act, one in a scene with adult content, and asides over 22% of the scenes.
-  - **Loaded, but waits until you reword or accept it:** four or more of the book's words in a row outside an introduced quote, gendered address, ಮಗು straight after a name, and Ajji mentioning her father.
+  - **Loaded, but waits until you reword or accept it:** four or more of the book's words in a row outside an introduced quote, gendered address, ಮಗು straight after a name, a book line that speaks as the woman ("I saw"), and Ajji mentioning her father.
   - **Only pointed out:** bookish words, asides in scenes with adult content, and Ajji's questions in a marked episode.
 - **Checks:** `score` asks only about what has changed since it last ran: the changed lines, and the three after each, since those were checked with the lines before them. It never changes a line. The pass marks are in `shared/checks.js`.
   - **Flagged:** a book line under 0.8 as a whole or with a word under 0.3, and an aside or dramatised line under 0.8 for holding no book fact.

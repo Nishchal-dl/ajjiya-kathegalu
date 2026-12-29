@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import * as v from 'valibot';
 import { bookishWords, childAfterName, copiedRun, genderedAddress, lengthOf } from '../shared/kannada.js';
 import { namesHerFather } from '../shared/ajji.js';
+import { speaksAsHer } from '../shared/first-person.js';
 import { permanentId } from '../shared/published.js';
 import { approvalsOf } from './approvals.js';
 import { fingerprint, readJson, Refusal, writeJson } from './files.js';
@@ -241,7 +242,6 @@ function noticesOf({ settings }, { story, moment, lifeMap, chosen, content }, sc
         if (!sentences.length) fault(part, line, 'This book line cites no sentence of the book.');
         const gone = sentences.filter((id) => !story.sentences.has(id));
         if (gone.length) fault(part, line, `This line cites ${gone.join(', ')}, which ${gone.length === 1 ? 'is' : 'are'} no longer in the book.`);
-        // A book line that speaks as the woman ("I saw") belongs here, as a `decide`: Prism passes it.
       }
       if (type === 'dramatised' && !scene) fault(part, line, 'Dramatised lines belong only in scenes.');
       if (type === 'dramatised' && isAdult) fault(part, line, 'A scene with adult content has no dramatised lines.');
@@ -250,7 +250,10 @@ function noticesOf({ settings }, { story, moment, lifeMap, chosen, content }, sc
       if (kn.length > LONGEST) fault(part, line, `This line has ${kn.length} characters, and at most ${LONGEST} can be voiced.`);
 
       const copied = copiedRun(kn, planned) ?? copiedRun(kn, sentences.flatMap((id) => story.sentences.get(id)?.kn ?? []));
-      if (copied) decide(part, line, 'copied', "Copies the book's own words. Say it her way, or put a real quote in quotation marks and introduce it.", copied);
+      // Prism passes a line that says "I", since the book says the same.
+      const asHer = type === 'book' && speaksAsHer(kn) ? 'Speaks as the woman. Ajji tells about her, as "she".' : null;
+      if (copied) decide(part, line, 'copied', `Copies the book's own words. Say it her way, or put a real quote in quotation marks and introduce it.${asHer ? ` ${asHer}` : ''}`, copied);
+      else if (asHer) decide(part, line, 'speaker', asHer, null);
       const [gendered] = genderedAddress(kn);
       if (gendered) decide(part, line, 'gendered', 'Calls the listener a man or a woman.', gendered);
       const name = childAfterName(kn, names);

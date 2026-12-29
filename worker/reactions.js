@@ -6,7 +6,7 @@
 import { AJJI, namesHerFather } from '../shared/ajji.js';
 import { copiedRun, wordsOf } from '../shared/kannada.js';
 import { instructionsFor, quoted } from './answers.js';
-import { toldAboutHer } from './first-person.js';
+import { toldAboutHer } from '../shared/first-person.js';
 import { tellsOfHerPast } from './her-own-past.js';
 
 /** @typedef {import('./answers.js').Source} Source */
