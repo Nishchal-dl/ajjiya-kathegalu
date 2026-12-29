@@ -9,13 +9,13 @@ import { SarvamError } from '../shared/sarvam.js';
 import { quoted, voiced } from './answers.js';
 import { isRemembered } from './listeners.js';
 import { Recording, SpokenSeconds, answerLive, formOf, hear, isGenuine } from './live.js';
-import { SHORTEST_NAME, asName, bare, greeting } from './names.js';
+import { SHORTEST_NAME, asName, bare, greeting, withoutFiller } from './names.js';
 
 /** @typedef {import('../shared/sarvam.js').Sarvam} Sarvam */
 
 const Speech = v.strictObject({ seconds: SpokenSeconds, recording: Recording });
-/** From this score on it is an insult. NOT TUNED. */
-const INSULT = 0.5;
+/** From this score on it is an insult. Nine harmless names scored 0.32 or less on the real Prism, and six insults 0.50 or more. */
+const INSULT = 0.4;
 
 /** @param {Request} request @param {WorkerEnv} env @param {import('@cloudflare/workers-types').ExecutionContext} context */
 export async function takeName(request, env, context) {
@@ -75,7 +75,7 @@ async function nameIn(sarvam, heard, signal) {
   });
   // The real model often drops the first word of a line.
   const [, words] = /^[\s>*-]*(?:name\s*)?\|?\s*([^|\n]+?)[\s."”]*$/iu.exec(text.trim().split('\n')[0]) ?? [];
-  const name = words ? asName(words.replace(/^["“]/u, '')) : null;
+  const name = words ? asName(withoutFiller(words.replace(/^["“]/u, ''))) : null;
   return name && wasSaid(name, heard) ? name : null;
 }
 

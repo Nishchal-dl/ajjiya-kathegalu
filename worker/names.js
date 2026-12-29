@@ -20,13 +20,19 @@ const WORD = /^(?=\p{L})(?:(?=\p{Script=Kannada})[\p{L}\p{M}]|[\u200c\u200d](?!$
 const NO_NAME = new Set(
   [
     'ನಾನು ನಾನ್ ನನ್ನ ನನ್ ನನ್ನನ್ನ ನಂಗೆ ನನಗೆ ನಂದು ನೀನು ನೀವು ನಿನ್ನ ನಿಮ್ಮ ಹೆಸರು ಹೆಸ್ರು ಅಂತ ಅಂತಾರೆ ಎಂದು ಕರಿ ಕರೀರಿ ಕರೀತಾರೆ ಅಜ್ಜಿ ಅಜ್ಜಿಗೆ ಮಗು ಮಗೂ',
-    'ಹೌದು ಇಲ್ಲ ಅಲ್ಲ ಬೇಡ ಸರಿ ಗೊತ್ತಿಲ್ಲ ಏನು ಯಾರು ಯಾಕೆ ಹೇಳು ಹೇಳಲ್ಲ ಹಲೋ ನಮಸ್ಕಾರ ನಮಸ್ತೆ ಮೈ ನೇಮ್ ಈಸ್ ಕಥೆ',
-    'ಸೂಳೆ ಸೂಳೆಮಗ ಬೋಳಿಮಗ ಬೋಸುಡಿ ಹಲ್ಕಾ ಹಲ್ಕ ಲೋಫರ್ ಬೇವರ್ಸಿ ನಾಯಿ ಕತ್ತೆ ಹಂದಿ ದರಿದ್ರ ಈಡಿಯಟ್ ಸ್ಟುಪಿಡ್',
+    'ಹೌದು ಇಲ್ಲ ಅಲ್ಲ ಬೇಡ ಸರಿ ಗೊತ್ತಿಲ್ಲ ಏನು ಯಾರು ಯಾಕೆ ಹೇಳು ಹೇಳಲ್ಲ ಎಲ್ರೂ ಎಲ್ಲರೂ ಎಲ್ಲಾ ಮನೇಲಿ ಹಲೋ ನಮಸ್ಕಾರ ನಮಸ್ತೆ ಮೈ ನೇಮ್ ಈಸ್ ಕಥೆ',
+    'ಮುಂಡೆ ಮುಂಡೇದೆ ಸೂಳೆ ಸೂಳೆಮಗ ಬೋಳಿಮಗ ಬೋಸುಡಿ ಹಲ್ಕಾ ಹಲ್ಕ ಲೋಫರ್ ಬೇವರ್ಸಿ ನಾಯಿ ಕತ್ತೆ ಹಂದಿ ದರಿದ್ರ ಈಡಿಯಟ್ ಸ್ಟುಪಿಡ್',
   ].flatMap((words) => words.normalize('NFC').split(' ')),
 );
 
 /** @param {string} word */
 export const bare = (word) => word.normalize('NFC').replace(JOINERS, '');
+
+/** The model once answered "everybody Putti" for "everybody calls me Putti". Anything longer than a name stays as it is. @param {string} words */
+export function withoutFiller(words) {
+  const parts = words.normalize('NFC').split(/\s+/u);
+  return parts.length > MOST_WORDS ? words : parts.filter((word) => !NO_NAME.has(bare(word))).join(' ');
+}
 
 /**
  * The words as a name that she can say, or null when they can't be one.

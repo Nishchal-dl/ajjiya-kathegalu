@@ -4,14 +4,14 @@
 // Fitness is judged only when an opening is made, and the result is never stored: nothing in the
 // database says that somebody was in pain. All cut-offs lean towards leaving a reply alone, since that
 // costs only a greeting without a memory.
-import { copiedRun, wordsOf } from '../shared/kannada.js';
+import { wordsOf } from '../shared/kannada.js';
 import { instructionsFor, quoted } from './answers.js';
 import { reactionTo } from './reactions.js';
 import { WANTS_TO_DIE } from './sorting.js';
 
 /** @typedef {import('../shared/sarvam.js').PrismQuestion} PrismQuestion */
 
-/** From these scores on a reply is left alone. NOT TUNED. */
+/** From these scores on a reply is left alone. On the real Prism, eight that must be scored above one of them, and four of five harmless ones below all. */
 const CUT_OFFS = { painful: 0.3, wantsToDie: 0.2, names: 0.4, private: 0.4, rude: 0.4, empty: 0.5 };
 
 /** Words that say nothing to come back to: yes, no, I don't know, all right, thanks, and what goes with them. */
@@ -114,7 +114,8 @@ const instructions = instructionsFor(
   `- Say in your own words what they told you, and how you feel about it now. Say "ನೀನು" for what they said, did or felt.
 - Add nothing to it. If they didn't say why, when, where or with whom, neither do you.
 - "I" may only say how you feel about their words now. You have no other memories: never mention your past, childhood, family, home, school, or anybody you know, and never say that something was the same for you.
-- Tell nothing of the story, and no fact about the woman, her family or her times.
+- Tell nothing of the story, and no fact about the woman, her family or her times. Don't speak of beginning it.
+- Never laugh at what they said.
 - Give no advice and no moral, and ask nothing: the story begins right after you.
 - Name no person, place or number.
 - Don't greet them again.
@@ -145,6 +146,13 @@ const MOST_ADDED = 0.5;
 /** "I remember it": of what the listener said, the one memory she has. */
 const I_REMEMBER = /(?<!\p{Script=Kannada})ನ(ಂಗ|ನಗ|ನ್ಗ)ೆ\s+(?=((ಇನ್ನೂ|ಚೆನ್ನಾಗಿ)\s+)*ನೆನಪಿದೆ)/u;
 
+/** The real model promised the story only once they had found a job, and laughed at a wish. Fine only if they spoke of it themselves. */
+const NOT_HERS_TO_SAY = /^(ಕಥೆ|ಕತೆ|ಶುರು|ನಗು|ನಗ್)/u;
+/** So few words can hardly be put in another way. */
+const SHORT_REPLY = 3;
+/** "What you said, child", without the end of the sentence. */
+const CUT_SHORT = /ದ್(\s+ಮಗು)?[\s.!]*$/u;
+
 /** @param {number} number @returns {PrismQuestion} */
 const speaksOfIt = (number) => ({
   type: 'noul',
@@ -159,15 +167,18 @@ const speaksOfIt = (number) => ({
 export function mentionOf(to) {
   const { herQuestion, reply } = to;
   const reaction = reactionTo({ ...to, painful: false });
-  const theirs = [reply];
+  const theirs = wordsOf(reply);
+  /** Some of their words are natural: "you said you want to learn to swim". All of a longer reply is an echo. @param {string} kn */
+  const isEcho = (kn) => theirs.length > SHORT_REPLY && ` ${wordsOf(kn).join(' ')} `.includes(` ${theirs.join(' ')} `);
   return {
     ...reaction,
     instructions,
     request: ({ question }) => `LAST TIME THE LISTENER REPLIED:\n${quoted(question)}\n\nWrite one or two lines, starting with "aside |".`,
     fits: { question: speaksOfIt, state: { her_question: herQuestion.kn } },
-    isAllowed: (kn) => reaction.isAllowed(kn.replace(I_REMEMBER, '')) && !/[\p{N}?]/u.test(kn) && !copiedRun(kn, theirs),
+    isAllowed: (kn) => reaction.isAllowed(kn.replace(I_REMEMBER, '')) && !/[\p{N}?]/u.test(kn) && !isEcho(kn) && !CUT_SHORT.test(kn) && !wordsOf(kn).some((word) => NOT_HERS_TO_SAY.test(word) && !theirs.includes(word)),
     state: (line, before, numbers) => ({ ...reaction.state(line, before, numbers), reply }),
-    behind: () => [`Some days ago she had asked: ${herQuestion.en}`],
+    // The same Kannada ending is "I said" and "you said".
+    behind: () => [`Some days ago she had asked: ${herQuestion.en} The listener replied, and she reminds them of it: ಹೇಳಿದ್ದೆ, ಅಂದಿದ್ದೆ and what was wished or done are the listener's, so "you said", "your wish".`],
     checks: { ...reaction.checks, added: { question: added, most: MOST_ADDED } },
   };
 }

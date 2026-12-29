@@ -168,6 +168,10 @@ describe('what she never says about a reply', () => {
   test.each([
     ['a memory of her own', 'ನಮ್ಮಮ್ಮನೂ ಹಾಗೇ ಹೇಳ್ತಿದ್ರು.'],
     ['a question', 'ನೀನು ಈಜು ಕಲ್ತೆ ಅಂದಿದ್ಯಲ್ಲ, ಈಗ್ಲೂ ಈಜ್ತೀಯಾ?'],
+    ['what they said, as something a woman said', 'ನೀನು ಈಜು ಕಲೀಬೇಕು ಅಂತ ಹೇಳಿದ್ಲು ಮಗು.'],
+    ['when the story begins', 'ನೀನು ಈಜು ಕಲ್ತ ಮೇಲೆ ಮಾತ್ರ ಕಥೆ ಶುರು ಮಾಡ್ತೀನಿ.'],
+    ['laughter at it', 'ಆ ಮಾತು ಕೇಳಿ ನಂಗೆ ಈಗಲೂ ನಗು ಬರ್ತಿದೆ.'],
+    ['a sentence cut short', 'ಈಜು ಕಲೀಬೇಕು ಅಂತ ನೀನು ಹೇಳಿದ್ ಮಗು.'],
     ['their own words, in full', `ನೀನು ಹೇಳಿದ್ದೆ, ${CLOSING}`],
     ['a sentence of the book', holeyaDari.episodes[0].sentences[0].spoken],
     ['a word for a man or a woman', 'ನೀನು ಜಾಣೆ ಮಗು.'],
