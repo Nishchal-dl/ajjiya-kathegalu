@@ -296,7 +296,7 @@ function aboutOne(open) {
   ].filter(Boolean);
   return `## ${plainText(choice.title.en)} (${open.name})
 
-The owner chose this episode on ${when(choice.at)}, before the plain version was asked for. Both versions tell what is in the same ${count(choice.sentences.length, 'sentence')} of ${plainText(book.settings.title.en)}.
+The owner chose this episode on ${when(choice.at)}, before the plain version was asked for. Both versions were made from the same ${count(choice.sentences.length, 'sentence')} of ${plainText(book.settings.title.en)}.
 
 ### Who did what
 
@@ -332,7 +332,7 @@ ${firstDraft(open)}
 | Does a caption add nothing? | Prism, then a person |
 | Is the whole script, and how it sounds, good enough? | A person |
 
-The plain version had none of these.
+The plain version had none of these. Its claims were only counted afterwards, for this page.
 
 ### Listen
 

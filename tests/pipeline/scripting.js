@@ -105,11 +105,8 @@ export function scripting(shop) {
    * passes. The person also rewrites the second that Claude fixed.
    */
   async function correct() {
-    let isFirst = true;
-    const doubted = ['1.1', '1.2', '1.3', '2.1', '2.2'];
-    shop().sarvam.reply('prism', ({ json: { state } }) => ({ value: isFirst && doubted.some((label) => state.claim?.includes(` ${label} `) && state.claim.includes(' 1 ಸಲ ')) ? { whole: 0.21 } : {} }), { always: true });
+    for (const label of ['1.1', '1.2', '1.3', '2.1', '2.2']) shop().sarvam.reply('prism', { value: { whole: 0.21 } }, { when: `"claim":"ಅವಳು ${label} ನೇ ಜಾಗದಲ್ಲಿ ನಿಂತು ರಂಗಜ್ಜನ್ನ 1 ಸಲ ` });
     expect(await shop().run('score life 1 --yes')).toMatchObject({ code: 0 });
-    isFirst = false;
     await shop().run('prepare-recheck life 1');
     const work = 'work/life/claude/recheck/1';
     const asked = [...(await shop().text(`${work}/input.txt`)).matchAll(/^(L\d+) \| BOOK \| ([^|]+) \| (.*)$/gm)];
