@@ -138,3 +138,7 @@ npm run deploy:live
 ```
 
 Until a version has a database, its command explains how to create one and stops.
+
+`npm run test-books` puts the invented books on the preview, with the pauses of a real episode, to try a phone. `npm run test-books -- --remove` takes them off its shelf.
+
+[docs/owner-guide.md](docs/owner-guide.md) lists what only the project owner can do: the phone checks, the real services and the first episodes.
