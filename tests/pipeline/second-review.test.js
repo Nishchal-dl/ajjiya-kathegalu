@@ -162,8 +162,8 @@ describe('captions', () => {
     const lines = data.parts.find((/** @type {any} */ p) => p.label === '1.2').lines;
     const prompts = shop.sarvam.requests('chat').map((r) => r.json.messages[1].content).filter((p) => p.includes('CAPTION | number'));
     expect(prompts).toHaveLength(data.parts.length);
-    const prompt = prompts.find((p) => p.includes(lines[0].kn) && p.includes('THE WHOLE SCENE') && p.includes(`| BOOK | ${lines[0].kn}`));
-    for (const line of lines) expect(prompt).toContain(`| BOOK | ${line.kn}`);
+    const prompt = prompts.find((p) => p.includes(lines[0].kn) && p.includes('THE WHOLE SCENE') && p.includes(`(BOOK): ${lines[0].kn}`));
+    for (const line of lines) expect(prompt).toMatch(new RegExp(`^Line \\d+ \\(BOOK\\): ${line.kn.replaceAll('.', '\\.')}$`, 'm'));
     expect(prompt).toMatch(/^ +from: This is what sentence \d+\.\d+ says$/m);
     expect(prompt).toContain('tells of Savantri Hallimane, and never speaks as her');
     expect(prompt).toContain('mostly mean "alone"');
@@ -173,7 +173,7 @@ describe('captions', () => {
 
   test('that may add something are flagged, and are never approved with the rest', async () => {
     await firstReviewed();
-    shop.sarvam.reply('prism', ({ json: { state } }) => ({ value: { added: state.line.includes(' 1.2 ') && state.line.includes(' 2 ಸಲ') ? 0.3 : 0.95, same: 0.95 } }), { always: true });
+    shop.sarvam.reply('prism', ({ json: { state } }) => ({ value: { added: state.line.includes(' 1.2 ') && state.line.includes(' 2 ಸಲ') ? 0.4 : 0.32, wrong: 0.49 } }), { always: true });
     expect((await shop.run('caption life 1 --yes')).said).toContain('1 may be wrong');
     const page = await second();
     let now = await page.look();
@@ -216,6 +216,16 @@ describe('captions', () => {
     expect(prompts).not.toMatch(/from: I/);
     const doubtful = allLines((await (await second()).look()).data).filter((/** @type {any} */ l) => l.doubt);
     expect(doubtful).toMatchObject([{ doubt: 'speaker', type: 'book', caption: { en: 'I took the oar' } }]);
+  });
+
+  test.each([
+    ['says "only" for "alone"', { en: 'I am the only one here' }, 'ನಾನು ಇಲ್ಲಿ ಒಬ್ಬಳೇ ಇರೋದು.', 'alone'],
+    ['says "only" where she does', { en: 'She has only one wish' }, 'ಅವಳಿಗೆ ಒಂದೇ ಆಸೆ.', null],
+    ['gets something wrong', { en: 'She leaves', wrong: 0.6 }, 'ಅವಳು ಬಿಡಲ್ಲ.', 'wrong'],
+    ['was written by a person', { en: 'She leaves', wrong: 0.6, by: 'person' }, 'ಅವಳು ಬಿಡಲ್ಲ.', null],
+  ])('one that %s', async (_, caption, kn, doubt) => {
+    const { doubtIn } = await import('../../pipeline/second-review.js');
+    expect(doubtIn(/** @type {any} */ ({ by: 'sarvam', added: 0.03, wrong: 0.03, ...caption }), { type: 'aside', kn })).toBe(doubt);
   });
 
   test('with an explanation in brackets are asked for again', async () => {

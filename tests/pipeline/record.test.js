@@ -161,10 +161,14 @@ describe('recording', () => {
 });
 
 describe('when v4 Pro fails', () => {
-  test('because it is not available, the rest is voiced with Flash without tags, and the record says so', async () => {
+  test.each([
+    ['is not found', 404, 'Model bulbul:v4-pro not found'],
+    // What the real service says of a model that doesn't exist.
+    ['is no longer a choice', 400, "Validation Error(s):\n- model: Input should be 'bulbul:v3' or 'bulbul:v4-flash'"],
+  ])('because it %s, the rest is voiced with Flash without tags, and the record says so', async (_, http, message) => {
     await secondReviewed({ 3: 'happy' });
     const usual = voice;
-    voice = (request) => (request.json.model === 'bulbul:v4-pro' ? { status: 404, body: { error: { code: 'not_found_error', message: 'Model bulbul:v4-pro not found' } } } : usual(request));
+    voice = (request) => (request.json.model === 'bulbul:v4-pro' ? { status: http, body: { error: { code: 'invalid_request_error', message } } } : usual(request));
     const { code, said } = await record();
     expect(code).toBe(0);
     expect(said).toContain('v4 Pro is not available');
@@ -174,6 +178,14 @@ describe('when v4 Pro fails', () => {
     expect(spoken().length - flash.length).toBeLessThanOrEqual(3);
     expect((await latest()).clips.every((/** @type {any} */ c) => c.model === 'bulbul:v4-flash')).toBe(true);
     expect(await status('record')).toContain('voiced with v4 Flash');
+  });
+
+  test('because it refuses a text, her voice is not changed', async () => {
+    await secondReviewed();
+    const usual = voice;
+    voice = (request) => (request.json.model === 'bulbul:v4-pro' ? { status: 400, body: { error: { code: 'invalid_request_error', message: 'Validation Error(s):\n- text: Too long for model bulbul:v4-pro' } } } : usual(request));
+    expect((await record()).code).toBe(1);
+    expect(spoken().filter((r) => r.model === 'bulbul:v4-flash')).toEqual([]);
   });
 
   test.each([['busy', 'busy'], ['down', 'error'], ['without credits', 'no-credits'], ['refusing the key', 'bad-key']])('because it is %s, her voice is not changed, and what was paid for is kept', async (_, fault) => {

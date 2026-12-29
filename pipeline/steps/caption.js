@@ -54,7 +54,7 @@ export default {
       });
       missing = found.missing;
       /** @param {string} en @returns {Caption} */
-      const written = (en) => ({ en, by: 'sarvam', added: null, same: null });
+      const written = (en) => ({ en, by: 'sarvam', added: null, wrong: null });
       await saveMade(book, episode, view, 'caption', new Map(items.flatMap(({ id, line }) => (found.lines.has(id) ? [[line.id, written(/** @type {{ en: string }} */ (found.lines.get(id)).en)]] : []))));
     }
 
@@ -79,8 +79,8 @@ export default {
           key,
           estimate: [['sarvam-prism', usageOf.prism(state, captionQuestions)]],
           async run({ sarvam }) {
-            const { added, same } = /** @type {Record<string, { noul: number }>} */ (/** @type {unknown} */ (await sarvam.prism({ state, questions: captionQuestions })));
-            return { added: added.noul, same: same.noul };
+            const { added, wrong } = /** @type {Record<string, { noul: number }>} */ (/** @type {unknown} */ (await sarvam.prism({ state, questions: captionQuestions })));
+            return { added: added.noul, wrong: wrong.noul };
           },
         })),
       });
@@ -132,7 +132,8 @@ Under a BOOK line, "from" is what the line was made from. Use it only to choose 
 ${start > 0 ? `JUST BEFORE\n${all.slice(Math.max(0, start - 3), start).map((l) => `* ${l.kn}`).join('\n')}\n\n` : ''}THE WHOLE ${part.scene ? `SCENE. Where: ${part.scene.place.en}. What she does: ${part.scene.action.en}` : part.label.toUpperCase()}
 ${part.lines
   .flatMap((line) => [
-    `${wanted.get(line.id)?.id ?? '*'} | ${kinds[line.type]} | ${line.kn}`,
+    // No "|" here: the real model copied the form of this list into its answer.
+    `${wanted.has(line.id) ? `Line ${wanted.get(line.id)?.id}` : '*'} (${kinds[line.type]}): ${line.kn}`,
     ...(wanted.has(line.id) ? line.sentences.map((id) => `    from: ${asShe(cite(id).en)}`) : []),
   ])
   .join('\n')}
@@ -140,10 +141,15 @@ ${part.lines
 Take care with these:
 - ಒಬ್ಬಳೇ and ಒಬ್ಬನೇ mostly mean "alone", not "the only one": ನಾನು ಮನೇಲಿ ಒಬ್ಬಳೇ ಇರೋದು is "I live alone at home".
 - Keep who does what, "not", numbers and times exactly, and a question a question.
+- Keep the tense of the line, even when "from" has another: ನೋಡ್ತಾಳೆ is "watches", not "watched".
+- When the line doesn't say who does it, don't name anybody: ನೀರು ತರ್ಬೇಕು is "Water has to be fetched", not "She has to fetch water".
 - Spell each name the same way everywhere.
 
 Write one line for every numbered line, all ${some.length} of them, in the same order. Lines marked * are only there to be read:
-CAPTION | number | the line in English`,
+CAPTION | number | the line in English
+For example, for a line 41 and a line 42 of another story:
+CAPTION | 41 | She shuts the door.
+CAPTION | 42 | Were you ever afraid of the dark, child?`,
     maxTokens: 200 + some.length * 120,
     kinds: {
       CAPTION: (id, en) => {

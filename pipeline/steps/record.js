@@ -120,13 +120,14 @@ const keyOf = (file) => /** @type {string} */ (file.split('/').at(-1)).replace(/
 /**
  * Whether Sarvam refuses v4 Pro itself, and not the key, the text or for want of credits. A service that is
  * busy or down is no reason to change her voice in the middle of an episode: then the command stops, and
- * `--flash` is the owner's own decision. No such refusal has been seen for real, so this goes by its words.
+ * `--flash` is the owner's own decision. Asked for a model that doesn't exist, Sarvam answers 400 with
+ * "- model: Input should be …". A text it refuses may name the model too, and must not change her voice.
  * @param {unknown} error
  */
 function isUnavailable(error) {
   if (!(error instanceof SarvamError) || error.service !== PRO || error.code === 'invalid_api_key_error') return false;
   if (error.status === 404) return true;
-  return (error.kind === 'bad-key' || error.kind === 'refused') && /model|v4-pro|access|permission/i.test(`${error.code ?? ''} ${error.detail ?? ''}`);
+  return (error.kind === 'bad-key' || error.kind === 'refused') && /^\W*model:|(model|v4-pro)\b.*(not found|not available|unavailable|not supported|no longer|deprecated)|access|permission/im.test(`${error.code ?? ''} ${error.detail ?? ''}`);
 }
 
 /** @param {number} seconds */

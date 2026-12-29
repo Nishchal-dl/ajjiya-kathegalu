@@ -92,7 +92,7 @@ async function show(book, number) {
         }),
       })),
       easy: Object.fromEntries(view.open.plan.acts.map(({ id }) => [id, easy(id).length])),
-      tags: { most: review.most, tooMany: review.tooMany, names: Object.entries(TAGS).map(([name, { isSeen, for: use }]) => ({ name, isSeen, use })) },
+      tags: { most: review.most, tooMany: review.tooMany, names: Object.entries(TAGS).map(([name, use]) => ({ name, use })) },
     },
     approvable: {
       [PASSAGES]: {
@@ -157,7 +157,7 @@ export default {
       const line = review.captions.find((c) => c.line.id === id)?.line;
       if (!line) throw new Refusal('That line is no longer in the script.');
       if (!/[a-z]/i.test(en) || /\p{Script=Kannada}/u.test(en)) throw new Refusal('A caption must be in English.');
-      await saveMade(book, episode, view, 'caption', new Map([[id, { en, by: 'person', added: null, same: null }]]));
+      await saveMade(book, episode, view, 'caption', new Map([[id, { en, by: 'person', added: null, wrong: null }]]));
       await view.approvals.approve(captionApproval(id), captionContent(line, en));
     }),
 

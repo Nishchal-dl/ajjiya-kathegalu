@@ -230,7 +230,8 @@ function Pages({ shared }) {
 const doubts = {
   speaker: 'It says "I" or "we", as if Ajji were the woman herself',
   added: 'It may say more than the line',
-  changed: 'It may not mean the same as the line',
+  wrong: 'It may say something else than the line, or leave something out',
+  alone: 'It says "only" where the line probably means "alone"',
   unchecked: 'Not checked yet',
 };
 const score = (/** @type {number | null | undefined} */ n) => (n === null || n === undefined ? '' : ` (${n.toFixed(2)})`);
@@ -283,7 +284,7 @@ function CaptionLine({ line: { id, kn, type, caption, isApproved, doubt }, numbe
         {draft === null ? (
           <>
             <p>{caption?.en ?? <span class="quiet">No caption yet.</span>}</p>
-            {isDoubtful && caption && <p class="doubt">{doubts[doubt]}{doubt === 'added' ? score(caption.added) : doubt === 'changed' ? score(caption.same) : ''}</p>}
+            {isDoubtful && caption && <p class="doubt">{doubts[doubt]}{doubt === 'added' ? score(caption.added) : doubt === 'wrong' ? score(caption.wrong) : ''}</p>}
             <p class="about">
               {isApproved && <span class="approved-line">Approved{caption?.by === 'person' && ', in your words'}</span>}
               {isDoubtful && <button class="plain" onClick={() => shared.approve(`caption:${id}`)}>It is right</button>}
@@ -313,8 +314,7 @@ function Tags({ shared }) {
         <h2>How should she say it?</h2>
         <p class="quiet">{count(tagged, 'line')} of {all.length} have a tag, and at most {data.tags.most} may. Every other line she says in her usual warm voice.</p>
         <ForClaude work={data.commands.tags} what="Claude has not suggested tags for every line yet." />
-        <dl class="tag-names">{data.tags.names.map((t) => <><dt>{t.name}{!t.isSeen && ' *'}</dt><dd>{t.use}</dd></>)}</dl>
-        <p class="quiet">* Not confirmed with Sarvam. Listen to these with special care: she might read the word aloud.</p>
+        <dl class="tag-names">{data.tags.names.map((t) => <><dt>{t.name}</dt><dd>{t.use}</dd></>)}</dl>
         <button class="plain" onClick={() => setAll(!isAll)}>{isAll ? 'Show only lines with a tag' : 'Show every line, to add a tag'}</button>
       </section>
       {data.parts.map((part) => {
@@ -330,7 +330,7 @@ function Tags({ shared }) {
                   <p class="row">
                     <select aria-label="Emotion tag" value={line.tag?.tag ?? ''} onChange={(e) => act('tag', { line: line.id, tag: e.currentTarget.value || null })}>
                       <option value="">No tag</option>
-                      {data.tags.names.map((t) => <option key={t.name} value={t.name}>{t.name}{!t.isSeen && ' *'}</option>)}
+                      {data.tags.names.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}
                     </select>
                     {line.tag?.tag && (line.isTagApproved ? <span class="approved-line">Approved</span> : <button class="small-button" onClick={() => approve(`tag:${line.id}`)}>Approve</button>)}
                   </p>

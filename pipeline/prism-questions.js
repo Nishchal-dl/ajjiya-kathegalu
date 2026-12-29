@@ -66,19 +66,26 @@ export const captionQuestions = {
   added: /** @type {PrismQuestion} */ ({
     type: 'noul',
     instructions:
-      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Does the caption say NOTHING that the line does not say?',
+      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Does the caption say something that is not in the line?',
     criteria: {
-      true: 'Everything in the caption is in the line, in other words or as a name in place of a pronoun',
-      false: 'The caption adds something: a detail, a reason, a feeling, an explanation, or a fact that the line does not hold',
+      true: 'It adds a detail, reason, feeling, explanation or fact that the line does not hold',
+      false: 'Everything in it is in the line, in other words or with a name for a pronoun',
     },
   }),
-  same: /** @type {PrismQuestion} */ ({
+  wrong: /** @type {PrismQuestion} */ ({
     type: 'noul',
     instructions:
-      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Where the line says "I", outside quoted words, it is `speaker`. Does the caption mean the SAME as the line?',
+      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Where the line says "I", outside quoted words, it is `speaker`. Does the caption get something wrong or leave something out?',
     criteria: {
-      true: 'A listener who reads only the caption understands the same thing: who, what, when, how many, and whether it is so',
-      false: 'The caption changes the meaning or leaves out something that matters, such as "I live alone" turned into "I am the only one"',
+      true: 'Who, what, when, how many, or whether it is so differs from the line, or a part of the line is missing. "I live alone" turned into "I am the only one" is wrong',
+      false: 'Who reads only the caption understands what the line says',
     },
   }),
 };
+
+/**
+ * From these scores up, a person decides on a caption by itself. Of 16 good captions by the real 105B this
+ * flags one, and of 7 bad ones it finds 6. Asked whether a caption adds nothing and means the same, Prism
+ * doubted 9 of the good ones.
+ */
+export const CAPTION_DOUBT = { added: 0.35, wrong: 0.5 };

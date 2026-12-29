@@ -10,15 +10,15 @@ import { BadLine, inEnglish, oneOf } from './plain-lines.js';
 /** @typedef {{ line: ScriptLine, tag: Tag, why: string }} Suggested */
 
 /**
- * The tags that may be used. Sarvam publishes no list for v4 Pro. `isSeen` when a request with it is known
- * to have worked: that was `<happy>`, on 28 December 2026. The others were only listened to when Ajji's
- * voice was chosen (issue 6), so the review page asks for a careful ear.
+ * The tags that may be used, and what for. Sarvam publishes no list for v4 Pro. These four were tried on
+ * 29 December 2026: each was obeyed and none was spoken. Any other word is read out loud, "less than" and
+ * "greater than" included, so nothing else may ever be sent.
  */
 export const TAGS = {
-  happy: { isSeen: true, for: 'delight, a joke, pride in somebody' },
-  sad: { isSeen: false, for: 'grief or loss, said quietly' },
-  whisper: { isSeen: false, for: 'a secret, or what is told close to the ear' },
-  angry: { isSeen: false, for: 'indignation at an injustice, and her stubborn arguing' },
+  happy: 'delight, a joke, pride in somebody',
+  sad: 'grief or loss, said quietly',
+  whisper: 'a secret, or what is told close to the ear',
+  angry: 'indignation at an injustice, and her stubborn arguing',
 };
 const names = /** @type {Tag[]} */ (Object.keys(TAGS));
 
@@ -55,7 +55,7 @@ Of the ${wanted.size} lines marked L, **tag at most ${room}**. Fewer is better: 
 
 | Tag | For |
 | --- | --- |
-${names.map((tag) => `| ${tag} | ${TAGS[tag].for} |`).join('\n')}
+${names.map((tag) => `| ${tag} | ${TAGS[tag]} |`).join('\n')}
 
 There are no others.
 

@@ -8,11 +8,11 @@
 //
 // Every approval is for one thing by itself, so a change to one line or sentence asks only about that.
 import { existsSync } from 'node:fs';
-import { PASS } from '../shared/checks.js';
 import { saysI } from './caption-person.js';
 import { madeFor } from './made-for-lines.js';
 import { readPages } from './steps/read.js';
 import { mostTags } from './tags.js';
+import { CAPTION_DOUBT } from './prism-questions.js';
 
 /** @typedef {import('./books.js').Book} Book */
 /** @typedef {import('./script.js').OpenScript} OpenScript */
@@ -28,9 +28,9 @@ import { mostTags } from './tags.js';
  * @typedef {{ verdict: 'same' | 'spelling' | 'meaning' | 'unsure' | 'corrected', kn: string | null, why: string | null }} Comparison
  */
 /**
- * A line's caption. `added` and `same` are what Prism thinks of it: that it adds nothing, and that it says
- * the same as the line. Both are null until it is asked, and for words that a person wrote.
- * @typedef {{ en: string, by: 'sarvam' | 'person', added: number | null, same: number | null }} Caption
+ * A line's caption. `added` and `wrong` are how likely Prism thinks it that the caption says more than the
+ * line, and that it says something else or less. Both are null until it is asked, and for words that a person wrote.
+ * @typedef {{ en: string, by: 'sarvam' | 'person', added: number | null, wrong: number | null }} Caption
  */
 /** A line's emotion tag. `tag` is null when it was decided that the line has none. @typedef {{ tag: import('./tags.js').Tag | null, why: string | null, by: 'claude' | 'person' }} TagMade */
 
@@ -82,14 +82,16 @@ export async function originalsOf(book) {
  * What speaks against a caption that no person wrote, so that a person decides on it by itself.
  * - `unchecked`: Prism has not been asked yet
  * - `speaker`: Ajji seems to speak as the woman
- * - `added`, `changed`: Prism doubts that it adds nothing, or that it means the same
- * @param {Caption} caption @param {ScriptLine['type']} type @returns {'unchecked' | 'speaker' | 'added' | 'changed' | null}
+ * - `alone`: "the only one" for a word that mostly means "alone", which Prism doesn't notice
+ * - `added`, `wrong`: Prism thinks that it says more, or something else
+ * @param {Caption} caption @param {Pick<ScriptLine, 'type' | 'kn'>} line @returns {'unchecked' | 'speaker' | 'alone' | 'added' | 'wrong' | null}
  */
-export function doubtIn({ en, by, added, same }, type) {
+export function doubtIn({ en, by, added, wrong }, { type, kn }) {
   if (by === 'person') return null;
-  if (added === null || same === null) return 'unchecked';
+  if (added === null || wrong === null) return 'unchecked';
   if (type === 'book' && saysI(en)) return 'speaker';
-  return added < PASS.whole ? 'added' : same < PASS.whole ? 'changed' : null;
+  if (/ಒಬ್ಬ(ಳೇ|ನೇ|ರೇ)/u.test(kn) && /\bonly\b/iu.test(en)) return 'alone';
+  return added >= CAPTION_DOUBT.added ? 'added' : wrong >= CAPTION_DOUBT.wrong ? 'wrong' : null;
 }
 
 /** Where all of it stands. @param {Book} book @param {number} episode @param {OpenScript} view */
@@ -126,7 +128,7 @@ export async function secondReviewOf(book, episode, view) {
   const captions = lines.map(({ part, line }) => {
     /** @type {Caption | null} */
     const caption = captioned.ready.get(line.id) ?? null;
-    return { part, line, caption, isApproved: caption !== null && isApproved(captionApproval(line.id), captionContent(line, caption.en)), doubt: caption && doubtIn(caption, line.type) };
+    return { part, line, caption, isApproved: caption !== null && isApproved(captionApproval(line.id), captionContent(line, caption.en)), doubt: caption && doubtIn(caption, line) };
   });
   const tags = lines.map(({ part, line }) => {
     /** @type {TagMade | null} */
