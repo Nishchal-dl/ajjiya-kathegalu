@@ -41,7 +41,8 @@ export async function openWorkshop() {
     env,
     async close() {
       await sarvam.close();
-      await rm(root, { recursive: true, force: true });
+      // Windows holds on to files for a moment after a program that used them has ended.
+      await rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
     },
     /** @param {string[]} path */
     path: (...path) => join(root, ...path),
@@ -160,10 +161,13 @@ export async function openReviewPage(shop, command, screen) {
 }
 /** @typedef {Awaited<ReturnType<typeof openReviewPage>>} ReviewPage */
 
-/** @param {number} count */
-export async function scanPdf(count) {
+/** @param {number} count @param {(scan: number) => Uint8Array} [picture] The JPEG that fills a page, as in a real scan. */
+export async function scanPdf(count, picture) {
   const pdf = await PDFDocument.create();
-  for (let n = 1; n <= count; n++) pdf.addPage([WIDTH + n, 600]);
+  for (let n = 1; n <= count; n++) {
+    const page = pdf.addPage([WIDTH + n, 600]);
+    if (picture) page.drawImage(await pdf.embedJpg(picture(n)), { width: WIDTH + n, height: 600 });
+  }
   return pdf.save();
 }
 
