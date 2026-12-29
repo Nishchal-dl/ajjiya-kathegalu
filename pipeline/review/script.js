@@ -73,7 +73,8 @@ async function show(book, number) {
   const { episode, view } = await open(book, number);
   const checks = await checksOf(book, episode, view);
   const { plan, chosen, moment } = view.open;
-  const kinds = /** @type {import('../made-for-lines.js').Kind[]} */ (Object.keys(KINDS));
+  // The second review says by itself which passages have not been compared with the page.
+  const kinds = /** @type {import('../made-for-lines.js').Kind[]} */ (Object.keys(KINDS)).filter((kind) => kind !== 'passages');
   const [made, changes, time, sentences] = await Promise.all([Promise.all(kinds.map((kind) => madeFor(book, episode, view, kind))), readChanges(book, episode), reviewTime(book, episode), citable(book, episode)]);
   return {
     data: {

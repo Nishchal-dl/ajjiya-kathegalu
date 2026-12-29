@@ -185,6 +185,7 @@ Most events in a life have little to do with one question, so most scores should
 
 Write one line for every event above, all ${events.length} of them, in the same order:
 SCORE | ID | number from 0 to 10 | why, in at most 12 English words`,
+    example: 'SCORE | E41 | 2 | It is only near the subject\nSCORE | E42 | 8 | It makes the answer less certain',
     maxTokens: 6_000,
     kinds: {
       SCORE: (id, number, why) => {
@@ -211,6 +212,7 @@ For each scene, write one line:
 CARD | scene number | where it happens | IDs that show the place | what she does in it | IDs that show the action
 Write the place and the action in short, plain English, the action in the present tense: "She counts the coins twice".
 Cite only sentences of that scene, written like ${scenes[0]?.sentences[0] ?? '1.1'} or ${scenes[0]?.sentences.slice(0, 2).join(', ') ?? '1.1, 1.2'}. If none of them shows the place, write - for the place and for its IDs. Never guess.`,
+    example: 'CARD | 1 | the bus stand | 41.2 | She counts her coins twice | 41.3, 41.4\nCARD | 2 | - | - | She waits for a letter | 41.9',
     maxTokens: 3_000,
     /** @param {{ scene: number }[]} lines */
     missing: (lines) => scenes.flatMap((_, i) => (lines.some((l) => l.scene === i + 1) ? [] : [`scene ${i + 1} has no line`])),
@@ -243,6 +245,7 @@ Two to four words of everyday spoken Kannada, as a grandmother would say them, t
 TITLE | in Kannada | in English
 ACT | 1 | in Kannada | in English
 and the same for acts 2, 3 and 4.`,
+    example: 'TITLE | ಹಳೇ ಪೆಟ್ಟಿಗೆ | The old trunk\nACT | 1 | ಬೀಗದ ಕೈ | The key\nACT | 2 | ಅತ್ತೆ ಮನೆ | Her aunt\'s house\nACT | 3 | ಮಳೆ ನಿಲ್ಲಲ್ಲ | The rain won\'t stop\nACT | 4 | ಖಾಲಿ ಕೋಣೆ | The empty room',
     maxTokens: 800,
     missing: (lines) => [
       ...(lines.some((l) => l.kind === 'episode') ? [] : ['there is no TITLE line']),

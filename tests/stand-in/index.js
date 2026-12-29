@@ -346,8 +346,10 @@ function pageCounts({ pages }) {
   return { pages_total: pages.length, pages_processed: pages.length, pages_succeeded: good, pages_failed: pages.length - good };
 }
 
-/** A noul is high unless something is wrong. These ask for a problem, and usually there is none. @type {Record<string, number>} */
-const USUAL = Object.fromEntries(['graphic', 'painful', 'wantsToDie', 'fact', 'verdict', 'memory', 'advice', 'cheerful'].map((id) => [id, 0.03]));
+/** A noul is high when nothing is wrong. These ask whether something is, or for something rare. @type {Record<string, number>} */
+const USUAL = Object.fromEntries(
+  ['graphic', 'whatSheIs', 'asks', 'guess', 'painful', 'wantsToDie', 'fact', 'verdict', 'memory', 'advice', 'cheerful', 'added', 'wrong'].map((id) => [id, 0.03]),
+);
 
 /** @param {{ type: string, criteria?: any }} question @param {any} wanted */
 function prismAnswer({ type, criteria }, wanted) {

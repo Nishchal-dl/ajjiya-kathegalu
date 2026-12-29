@@ -1,17 +1,23 @@
 // The pipeline's steps, in order. A new step is a file in `steps/` and a line here: that gives it a
 // command, its place in `status`, and the refusal to start before the steps it needs are done.
+import caption from './steps/caption.js';
 import checkPages from './steps/check-pages.js';
 import choose from './steps/choose.js';
 import confirmRights from './steps/confirm-rights.js';
 import { loadDraft, prepareDraft } from './steps/draft.js';
+import listen from './steps/listen.js';
 import map from './steps/map.js';
+import { loadPassages, preparePassages } from './steps/passages.js';
 import plan from './steps/plan.js';
 import read from './steps/read.js';
+import record from './steps/record.js';
 import { loadRecheck, prepareRecheck } from './steps/recheck.js';
 import score from './steps/score.js';
 import script from './steps/script.js';
+import secondReview from './steps/second-review.js';
 import settle from './steps/settle.js';
 import { loadSpoken, prepareSpoken } from './steps/spoken.js';
+import { loadTags, prepareTags } from './steps/tags.js';
 import translate from './steps/translate.js';
 
 /**
@@ -35,4 +41,9 @@ import translate from './steps/translate.js';
  */
 
 /** @type {Step[]} */
-export const steps = [read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken, prepareDraft, loadDraft, score, prepareRecheck, loadRecheck, settle, script];
+export const steps = [
+  ...[read, checkPages, confirmRights, map, choose, plan, translate, prepareSpoken, loadSpoken],
+  ...[prepareDraft, loadDraft, score, prepareRecheck, loadRecheck, settle, script],
+  // The passages first: a page that says something else sends its lines back, before their captions are paid for.
+  ...[preparePassages, loadPassages, caption, prepareTags, loadTags, secondReview, record, listen],
+];

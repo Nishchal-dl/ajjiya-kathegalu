@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { act, all, approve, edited, EPISODE, linesOf, scripting, swap } from './scripting.js';
+import { act, all, approve, edited, EPISODE, linesOf, scripting, shorter, swap } from './scripting.js';
 import { reviewPage, workshop } from './workshop.js';
 
 /** @typedef {import('./workshop.js').ReviewPage} ReviewPage */
@@ -18,9 +18,6 @@ const LAWYER = 'ಅವಳು ವಕೀಲಿ ಓದೋಕೆ ಹೊರಡ್ತ�
 /** The page never holds the word for the listener, so Prism doesn't see it. */
 const LAWYER_ASKED = 'ಅವಳು ವಕೀಲಿ ಓದೋಕೆ ಹೊರಡ್ತಾಳೆ.';
 const NIGHT = 'ರಾತ್ರಿ ಪೂರ್ತಿ ಅವಳು ಎದ್ದೇ ಇರ್ತಾಳೆ.';
-
-/** Fewer lines in every scene but 2.3, since each costs two requests. @param {import('./scripting.js').AnswerLine[]} lines */
-const shorter = (lines) => lines.filter((l, i) => l.kind !== 'BOOK' || l.part === '2.3' || !/^\d/.test(l.part) || lines.slice(0, i).filter((o) => o.part === l.part).length < 4);
 
 /** The invented script, with those four lines in it. */
 async function withDoubts() {

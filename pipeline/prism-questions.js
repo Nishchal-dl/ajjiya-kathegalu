@@ -56,3 +56,36 @@ export const contrast = {
     false: '`opening` does not show how she was, or shows her much as she is in `ending`, or the two have nothing to do with each other',
   },
 };
+
+/**
+ * Does a caption add nothing, and does it say what the line says? Both are asked together about one
+ * caption. State: `line`, in Kannada; `caption`; `before`, the lines just before it; `speaker`, who "I"
+ * is. Not measured on the real service yet.
+ */
+export const captionQuestions = {
+  added: /** @type {PrismQuestion} */ ({
+    type: 'noul',
+    instructions:
+      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Does the caption say something that is not in the line?',
+    criteria: {
+      true: 'It adds a detail, reason, feeling, explanation or fact that the line does not hold',
+      false: 'Everything in it is in the line, in other words or with a name for a pronoun',
+    },
+  }),
+  wrong: /** @type {PrismQuestion} */ ({
+    type: 'noul',
+    instructions:
+      '`caption` is the English of `line`, one sentence of a story told aloud in spoken Kannada. `before` holds the sentences told just before it and only shows who or what its pronouns mean. Where the line says "I", outside quoted words, it is `speaker`. Does the caption get something wrong or leave something out?',
+    criteria: {
+      true: 'Who, what, when, how many, or whether it is so differs from the line, or a part of the line is missing. "I live alone" turned into "I am the only one" is wrong',
+      false: 'Who reads only the caption understands what the line says',
+    },
+  }),
+};
+
+/**
+ * From these scores up, a person decides on a caption by itself. Of 16 good captions by the real 105B this
+ * flags one, and of 7 bad ones it finds 6. Asked whether a caption adds nothing and means the same, Prism
+ * doubted 9 of the good ones.
+ */
+export const CAPTION_DOUBT = { added: 0.35, wrong: 0.5 };

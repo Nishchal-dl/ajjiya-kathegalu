@@ -150,7 +150,7 @@ const inWords = ({ fits, count }) =>
     : `the book DOES NOT FIT: ${count} of the ${NEEDS.moments} moments it needs have enough scenes around them`;
 
 /** @param {Book} book @param {BookSentence[]} sentences */
-const inputsOf = async (book, sentences) => fingerprint([book.settings.title, book.settings.woman, sentences]);
+export const inputsOf = async (book, sentences) => fingerprint([book.settings.title, book.settings.woman, sentences]);
 
 /** @param {import('../run.js').Context} context @param {Book} book */
 async function clearChoices({ print }, book) {
@@ -210,6 +210,11 @@ CONTENT | IDs | subject | what the sentences mention
 Only for sentences about one of these subjects: sexual-content (also sexual exploitation), sexual-violence, domestic-violence, self-harm (also suicide), graphic-violence (also graphic death). Child marriage, ordinary deaths, insults and poverty do not count on their own. Leave these lines out if there are none.
 
 IDs are written like ${given[0]} or ${given[0]}, ${given.at(-1)}. If the part holds none of the four kinds, write only ${NOTHING}.`,
+    example: `PERSON | 41.2, 41.6 | ಕಮಲಮ್ಮ | her aunt, who runs a school
+PLACE | 41.3 | ಬಸ್ ನಿಲ್ದಾಣ | where she waits for her brother
+EVENT | 41.1-41.4 | NEXT | age ten | the bus stand | She waits all day for her brother.
+EVENT | 41.5-41.6 | NEXT | that evening | her aunt's house | Her aunt takes her in.
+EVENT | 41.7-41.9 | EARLIER | the year before | - | Her brother leaves for the city.`,
     maxTokens: 5_000,
     kinds: {
       PERSON: named('person'),
@@ -250,6 +255,7 @@ after is the opposite, once it has happened.
 question is what a listener would keep wondering until this moment. It must not give the moment away.
 
 If there is no real moment here, write only ${NOTHING}.`,
+    example: 'MOMENT | 41.8 | She gives her aunt back the key. | She does as her aunt says | She decides for herself | Will she ever leave that house?',
     maxTokens: 2_000,
     kinds: {
       MOMENT: (id, en, before, after, question) => {
@@ -361,6 +367,7 @@ HOOK | in Kannada | in English
 
 2. Some episodes carry a short note naming a painful subject. For each of these five subjects, write how such a note would name it: one to four words that anyone would understand and that shame nobody. Kannada, then English. Name the subject only, nothing from this book.
 ${contentSubjects.map((s) => `NOTE | ${s} | in Kannada | in English`).join('\n')}`,
+    example: 'HOOK | ಒಂದು ಪೆಟ್ಟಿಗೆ ಹಿಡ್ಕೊಂಡು ಊರು ಬಿಟ್ಟ ಹುಡುಗಿ ಇವಳು. | A girl who left home with one trunk.\nNOTE | self-harm | ಆತ್ಮಹತ್ಯೆಯ ವಿಷಯ | Suicide',
     maxTokens: 1_200,
     kinds: {
       HOOK: (kn, en) => ({ kind: 'hook', words: both(kn, en) }),

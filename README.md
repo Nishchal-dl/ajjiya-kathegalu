@@ -54,6 +54,14 @@ node pipeline prepare-recheck <book> <n> # writes instructions for Claude Code, 
 node pipeline load-recheck <book> <n>    # checks what Claude said, and loads its fixes; then run score again
 node pipeline settle <book> <n>          # opens the lines still flagged, and the dramatised ones, which you rewrite, cut or pass
 node pipeline script <book> <n>         # opens the script, which you read, reword and approve one act at a time
+node pipeline prepare-passages <book> <n> # writes instructions for Claude Code, which compares every cited sentence with its printed page
+node pipeline load-passages <book> <n>    # checks what Claude found, and loads it
+node pipeline caption <book> <n>          # writes the English captions, and checks that they add nothing
+node pipeline prepare-tags <book> <n>     # writes instructions for Claude Code, which suggests a few emotion tags
+node pipeline load-tags <book> <n>        # checks the tags, and loads them
+node pipeline second-review <book> <n>    # opens the passages, reading pages, captions and tags, which you approve
+node pipeline record <book> <n>           # voices every line that has no clip yet, and joins them; --line <id> for one line again
+node pipeline listen <book> <n>           # opens the recording: listen once, mark lines to record again, approve
 node pipeline review                  # the same page, for every book
 ```
 
@@ -72,6 +80,16 @@ node pipeline review                  # the same page, for every book
   - **Only pointed out:** a scene without a place or an action, an opening that doesn't contrast with the ending, and a scene where more than a third of the lines fail.
   - **Kept in `episodes/<n>/`:** `scores/` and `rechecks/` hold everything each run and each answer of Claude's said, and `passes.json` your reasons.
 - **First review:** complete when every act is approved, every line has been checked as it now stands, and none waits for a decision. Then `status` shows `script` as done, and later steps that need it can start. An act can't be approved while a line in it waits. What you settled isn't asked again there, and passing a line doesn't cancel its act's approval.
+- **Second review:** everything approved after the script is final. Its page says what is left, in the best order. Do the passages first, since a page that says something else sends lines back.
+  - **Passages:** Claude only reports differences, and you decide on each. A book that came as text without pictures has nothing to compare with, so you confirm its text yourself.
+  - **Correcting a page:** `page-corrections.json` keeps what it said before. If only the spelling changes, every approval and score stays. If the meaning changes, the lines that cite the sentence lose their score and approval, in every episode: run `translate` and `score`, then approve those lines again.
+  - **Captions:** Prism is asked whether each adds something, or gets something wrong. Those it doubts, a book line's caption that says "I" or "we" outside quotes, and "only" for a word that mostly means "alone", are left out of the button that approves an act's captions, so you decide on each.
+  - **Emotion tags:** at most one line in five, and only the four in `pipeline/tags.js`. v4 Pro reads any other tag aloud.
+- **Recording:** starts only when both reviews are complete. Each line is one request to v4 Pro.
+  - **Too long:** a line over 500 characters, tag included, stops the command before anything is paid for.
+  - **v4 Flash:** used, without tags, only when Sarvam says that v4 Pro itself is not available. If Pro is only busy or down, the command stops, and `--flash` is your own choice. `recording.json` says which model voiced each line.
+  - **Pauses:** 0.4 seconds after a line, 1 after a scene, and 10 after each of the two questions inside the episode. You can change any on the listening page, which costs nothing.
+  - **Kept:** every clip in `work/<book>/clips/<n>/`, and every joined recording in `work/<book>/recordings/<n>/<run>/`, with a `recording.json` that lists its clips and the time of each line. Your approval is for exactly those two MP3s.
 - **Word list:** `books/word-list.json` holds Ajji's everyday words, for all books. The script's page adds to it. It is built into the Worker, so the live answers use a new word only after the next deploy.
 - **Running a step again** keeps your edits, choices and approvals. `--replace` starts them afresh, and keeps the old ones in `work/<book>/replaced/`.
 

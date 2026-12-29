@@ -43,7 +43,7 @@ export async function printStatus(print, book, steps) {
     const statuses = await statusOf(book, step);
     all.set(step.name, statuses);
     for (const { state, note, episode } of statuses) {
-      print(`  ${[step.name, episode].filter(Boolean).join(' ').padEnd(18)}${inWords(state)}${note ? `: ${note}` : ''}`);
+      print(`  ${[step.name, episode].filter(Boolean).join(' ').padEnd(20)}${inWords(state)}${note ? `: ${note}` : ''}`);
       const ready = step.needs.every((name) => isDone(all.get(name) ?? [], episode));
       if (state !== 'done' && ready) next ??= command(step, book, episode);
     }
