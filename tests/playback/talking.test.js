@@ -326,7 +326,8 @@ describe('answering', () => {
     const recorded = send(again.state, [said, { type: 'answered', question: 3, answer: { recording: 'off-topic', asked: 'and rain?' } }, said, mic, hearing(4), mic]);
     expect(recorded.actions[0]).toMatchObject({ question: 4, previous: { question: 'and rain?', answer: 'off-topic 1' } });
     const later = send(after(...written).state, [carryOn, clock(4.5), mic, clock(5), hearing(2), mic]);
-    expect(later.actions[0]).toEqual({ type: 'send', question: 2, line: 'a1' });
+    // She had just asked them something herself.
+    expect(later.actions[0]).toEqual({ type: 'send', question: 2, line: 'a1', replyTo: 'a1' });
   });
 
   test('no shared recording is said twice in a row, also not in the next episode', () => {
@@ -399,6 +400,6 @@ test('a listener returning by private link can ask, with everything heard before
   const state = openEpisode(episode, { act: 'act-a2', scene: 'scene-a2', line: 'a4' }, { recordings });
   expect(send(state, [mic])).toMatchObject({ mode: 'ready', actions: [] });
   const asked = send(state, [play, clock(6.5), mic, clock(7), hearing(), mic]);
-  expect(asked.actions[0]).toEqual({ type: 'send', question: 1, line: 'a4' });
+  expect(asked.actions[0]).toEqual({ type: 'send', question: 1, line: 'a4', replyTo: 'a2' });
   expect(send(asked.state, [carryOn])).toMatchObject({ mode: 'playing', line: 'a3' });
 });

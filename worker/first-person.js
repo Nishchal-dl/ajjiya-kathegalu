@@ -7,18 +7,21 @@ const LETTERS = '\\p{Script=Kannada}*';
 /** I, we, my, our, to me and so on, but not ನಾನಾ (various), ನಮ್ರ (humble) or ನಾವೆ (boat). */
 const PRONOUN = new RegExp(`^(ನಾನ[ುೂೇ]?|ನಾನ(ಾಗ|ಂತ)${LETTERS}|ನನ್${LETTERS}|ನನಗ${LETTERS}|ನಂಗ${LETTERS}|ನಂದ[ುೂೇ]|ನಾವ[ುೂೇ]|ನಮ್(?!ರ)${LETTERS}|ನಮಗ${LETTERS})$`, 'u');
 
+/** @param {string} endings Those of a verb. @param {string} words Whole ones. */
+const verb = (endings, words) => new RegExp(`(${endings})$|^(${words})$`, 'u');
+/** I do, we do; and as they are written. */
+const DO = 'ತ[ೀಿ]ನಿ|ದೀನಿ|ತ[ೀಿ]ವಿ|ದೀವಿ|ತೇನೆ|ದ್ದೇನೆ|ತೇವೆ|ದ್ದೇವೆ|ತೀನಂತ';
+/** What I and we did. */
+const DONE = [
+  // As they are written.
+  '[ದಡಟತನ]್ವಿ|[ದಡಟತ]ೆವು|[ದಡಟತ]ೆನು',
+  // As they are spoken.
+  'ದ್ದೆ|[ಕಗ]ೊ?ಂಡೆ|ಿಟ್ಟೆ|ಇಟ್ಟೆ|ಕೊಟ್ಟೆ|ತೊಟ್ಟೆ|ಉಟ್ಟೆ|ಸುಟ್ಟೆ|ನೆಟ್ಟೆ|ಪಟ್ಟೆ|ಹೋದೆ|ಬಂದೆ|ತಿಂದೆ|ನೊಂದೆ|ಕೂತೆ|ನಿಂತೆ|ಕುಳಿತೆ|ಕಲಿತೆ|ಮರೆತೆ|ಸೋತೆ|ಹೊರಟೆ|[ರಡಳಗ]ೆದೆ',
+].join('|');
+const DONE_WORDS = 'ಅಂದೆ|ಆದೆ|ಸತ್ತೆ|ಹೊತ್ತೆ|ಕಿತ್ತೆ|ನಕ್ಕೆ';
 /** Endings that only "I" and "we" have, wherever they come. */
-const VERB = new RegExp(
-  `(${[
-    // I do, we do; and as they are written.
-    'ತ[ೀಿ]ನಿ|ದೀನಿ|ತ[ೀಿ]ವಿ|ದೀವಿ|ತೇನೆ|ದ್ದೇನೆ|ತೇವೆ|ದ್ದೇವೆ|ತೀನಂತ',
-    // We did, I did, as they are written.
-    '[ದಡಟತನ]್ವಿ|[ದಡಟತ]ೆವು|[ದಡಟತ]ೆನು',
-    // I did.
-    'ದ್ದೆ|[ಕಗ]ೊ?ಂಡೆ|ಿಟ್ಟೆ|ಇಟ್ಟೆ|ಕೊಟ್ಟೆ|ತೊಟ್ಟೆ|ಉಟ್ಟೆ|ಸುಟ್ಟೆ|ನೆಟ್ಟೆ|ಪಟ್ಟೆ|ಹೋದೆ|ಬಂದೆ|ತಿಂದೆ|ನೊಂದೆ|ಕೂತೆ|ನಿಂತೆ|ಕುಳಿತೆ|ಕಲಿತೆ|ಮರೆತೆ|ಸೋತೆ|ಹೊರಟೆ|[ರಡಳಗ]ೆದೆ|ನಕ್ಕೆ',
-  ].join('|')})$|^(ಅಂದೆ|ಆದೆ|ಸತ್ತೆ|ಹೊತ್ತೆ|ಕಿತ್ತೆ)$`,
-  'u',
-);
+const VERB = verb(`${DO}|${DONE}`, DONE_WORDS);
+const PAST = verb(DONE, DONE_WORDS);
 /** Things that end alike, also at the end of a longer word: sleep, field, ball of ragi, post, wet, butterfly. */
 const THING = /(ನಿದ್ದೆ|ಗದ್ದೆ|ಮುದ್ದೆ|ಹುದ್ದೆ|ಒದ್ದೆ|ಚಿಟ್ಟೆ)$/u;
 
@@ -37,16 +40,22 @@ function outsideQuotes(kn) {
   return outside.some((part) => wordsOf(part).length) ? outside : [kn];
 }
 
+/** @param {string} kn */
+const endsWithDid = (kn) =>
+  kn.split(END).some((said) => {
+    const last = wordsOf(said).at(-1) ?? '';
+    return DID.test(last) && !IT_HAS.test(last);
+  });
+
 /** Whether a line says "I" or "we" outside a quote. @param {string} kn */
 export const speaksAsHer = (kn) =>
-  outsideQuotes(kn).some(
-    (part) =>
-      wordsOf(part).some((word) => PRONOUN.test(word) || (VERB.test(word) && !THING.test(word))) ||
-      part.split(END).some((said) => {
-        const last = wordsOf(said).at(-1) ?? '';
-        return DID.test(last) && !IT_HAS.test(last);
-      }),
-  );
+  outsideQuotes(kn).some((part) => wordsOf(part).some((word) => isFirstPerson(word) || (VERB.test(word) && !THING.test(word))) || endsWithDid(part));
+
+/** I, we, my, our, to me and so on. @param {string} word */
+export const isFirstPerson = (word) => PRONOUN.test(word);
+
+/** Whether a line has a verb for what "I" or "we" did. In the spoken language "you did" ends the same. @param {string} kn */
+export const saysWhatIDid = (kn) => wordsOf(kn).some((word) => PAST.test(word) && !THING.test(word)) || endsWithDid(kn);
 
 /** From "I" to "she", and from "we" to "they". The first that fits a word is used. @type {[RegExp, string][]} */
 const CHANGES = [

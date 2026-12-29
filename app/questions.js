@@ -1,5 +1,5 @@
 // Carries out what the playback module asks when the listener talks with her: records them, sends it to
-// the Worker and reports back what she answers. Nothing they say is stored.
+// the Worker and reports back what she answers. Nothing they say is stored here.
 import { LONGEST_PREVIOUS, recordingTypes } from '../shared/live.js';
 import { NoMicrophone, record } from './microphone.js';
 
@@ -37,7 +37,7 @@ export function createQuestions({ book, episode, send }) {
   }
 
   /** @param {Extract<TalkAction, { type: 'send' }>} action */
-  async function ask({ question, line, previous }) {
+  async function ask({ question, line, replyTo, previous }) {
     const { signal } = current;
     /** @type {News | null} */
     let news;
@@ -48,13 +48,14 @@ export function createQuestions({ book, episode, send }) {
       form.append('book', book);
       form.append('episode', String(episode));
       form.append('line', line);
+      if (replyTo) form.append('replyTo', replyTo);
       if (previous) {
         form.append('previousQuestion', previous.question.slice(0, LONGEST_PREVIOUS.question));
         form.append('previousAnswer', previous.answer.slice(0, LONGEST_PREVIOUS.answer));
       }
       form.append('seconds', seconds.toFixed(2));
-      form.append('recording', sound, `question.${recordingTypes.find(({ type }) => sound.type.startsWith(type))?.extension ?? 'bin'}`);
-      news = await newsIn(await fetch('/api/question', { method: 'POST', body: form, signal }), question);
+      form.append('recording', sound, `speech.${recordingTypes.find(({ type }) => sound.type.startsWith(type))?.extension ?? 'bin'}`);
+      news = await newsIn(await fetch(replyTo ? '/api/reply' : '/api/question', { method: 'POST', body: form, signal }), question);
     } catch {
       news = { type: 'failed', question };
     }

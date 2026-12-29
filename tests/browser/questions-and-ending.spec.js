@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import galigudda from '../invented-books/galigudda.js';
 import holeyaDari from '../invented-books/holeya-dari.js';
 import { text } from '../../app/text.js';
-import { button, hearTo, hurryTo, line, mainLines, open } from './phone.js';
+import { button, hearTo, hurryTo, line, mainLines, open, questions, waitAfter } from './phone.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 /** @typedef {import('./phone.js').Episode} Episode */
@@ -20,23 +20,6 @@ const link = (page, words) => page.getByRole('link', { name: words.kn });
 const helpline = (page) => page.getByRole('link', { name: '14416' });
 /** @param {Page} page */
 const recording = (page) => page.evaluate(() => /** @type {any} */ (window).sound.src);
-
-/** The places of Ajji's three questions. @param {Episode} episode */
-const questions = (episode) => mainLines(episode).flatMap((l, place) => (l.question ? [place] : []));
-
-/** Quickly to the wait after one of Ajji's questions, which then passes slowly. @param {Page} page @param {Episode} episode @param {number} place */
-async function waitAfter(page, episode, place) {
-  await hearTo(page, episode, place);
-  await hurryTo(page, place + 1);
-  await page.waitForFunction((place) => {
-    if (!document.querySelector('.your-turn')) return false;
-    const phone = /** @type {any} */ (window);
-    phone.hurryTo = place;
-    phone.setSpeed();
-    return true;
-  }, place);
-  await expect(button(page, text.carryOn)).toBeVisible();
-}
 
 /** Quickly to the last screen, once she is playing. @param {Page} page @param {Episode} episode */
 async function finish(page, episode) {

@@ -2,6 +2,7 @@
 import { liveKeys } from '../shared/published.js';
 import { me, openPrivateLink, savePlace } from './listeners.js';
 import { askQuestion } from './questions.js';
+import { takeReply } from './replies.js';
 
 /** @typedef {import('../shared/published.js').BookFile} BookFile */
 /** @typedef {import('../shared/published.js').BookForApp} BookForApp */
@@ -12,6 +13,7 @@ import { askQuestion } from './questions.js';
 const changing = {
   'PUT /api/progress': savePlace,
   'POST /api/question': askQuestion,
+  'POST /api/reply': takeReply,
 };
 
 export default {

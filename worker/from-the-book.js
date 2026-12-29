@@ -3,7 +3,7 @@
 import { PASS, claimOf, wholeLine } from '../shared/checks.js';
 import { wordsOf } from '../shared/kannada.js';
 import { spokenLines } from '../shared/published.js';
-import { instructionsFor } from './answers.js';
+import { answersQuestions, instructionsFor } from './answers.js';
 import { speaksAsHer, toldAboutHer } from './first-person.js';
 
 /** A line that cites more than this shows no page that supports it. */
@@ -72,6 +72,7 @@ export function fromTheBook(woman, episode, { sentences, lifeMap }) {
   const cited = (numbers) => numbers.flatMap((number) => byNumber.get(number) ?? []);
   return {
     type: 'book',
+    ...answersQuestions('book'),
     instructions: instructions(woman),
     material: [
       `BOOK SENTENCES (number | sentence):\n${sentences.map(({ number, spoken }) => `${number} | ${toldAboutHer(spoken)}`).join('\n')}`,
