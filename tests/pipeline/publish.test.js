@@ -131,12 +131,8 @@ describe('a published episode', () => {
       const events = answers.lifeMap.timeline.map((/** @type {any} */ e) => scenes.indexOf(e.from));
       expect(events.some((/** @type {number} */ at) => at >= 0)).toBe(true);
       expect(answers.lifeMap.timeline.at(-1).from).toBe(null);
-      // Said to be coming only when a later episode was chosen for it.
-      const { episodes } = await shop.json('books/life/episodes.json');
-      const later = episodes.slice(1).map((/** @type {any} */ e) => e.moment.sentence);
-      const moments = lifeMap.moments.map((/** @type {any} */ m, /** @type {number} */ i) => ({ isLater: later.includes(m.sentence), ...answers.lifeMap.moments[i] }));
-      expect(moments.filter((/** @type {any} */ m) => m.isLater).length).toBeGreaterThan(0);
-      for (const { isLater, from, isComing } of moments) expect(isComing).toBe(isLater && from === null);
+      // The book's only episode, so nothing is ever "coming".
+      expect(Object.values(answers.lifeMap).flat().some((/** @type {any} */ e) => e.isComing)).toBe(false);
       expect(moment.passages[0].editionNote).toEqual(NOTE);
 
       // No public file holds the sentences, the spoken source, their English or the life map, except
@@ -159,6 +155,19 @@ describe('a published episode', () => {
         for (const path of [`/files/${hidden}`, `/files/../${hidden}`, `/files/%2e%2e/${hidden}`, `/${hidden}`]) expect((await app.ask(path)).status).toBe(404);
       }
       expect(await app.keys('private/')).toHaveLength(1);
+    });
+  });
+
+  test('says what is still to come only where a later episode was chosen for it', async () => {
+    await approved({ moments: ['26.4', '39.4'] });
+    expect(await publish()).toMatchObject({ code: 0 });
+    const { moments } = await shop.json('books/life/life-map.json');
+    await inApp(async (app) => {
+      const [key] = await app.keys('private/');
+      const { lifeMap } = JSON.parse(/** @type {string} */ (await app.text(key)));
+      const coming = moments.filter((/** @type {any} */ _, /** @type {number} */ i) => lifeMap.moments[i].isComing);
+      expect(coming.map((/** @type {any} */ m) => m.sentence)).toEqual(['39.4']);
+      expect(lifeMap.timeline.filter((/** @type {any} */ m) => m.from === null && !m.isComing).length).toBeGreaterThan(0);
     });
   });
 
