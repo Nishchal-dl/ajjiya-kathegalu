@@ -179,6 +179,13 @@ describe('what she never says about a reply', () => {
     expect(await used()).toEqual([]);
   });
 
+  test.each(['ನೀನು ಈಜು ಕಲ್ತಿದ್ದು ನಂಗೆ ಇನ್ನೂ ನೆನಪಿದೆ ಮಗು.', 'ನೀನು ಹೇಳಿದ ಮಾತು ನೆನಪಿದೆ ಮಗು.', 'ನಿನ್ನ ಮಾತು ಮನಸ್ಸಲ್ಲೇ ಇದೆ.'])('but she may say that she remembers: %s', async (kn) => {
+    await listener({ replies: { closing: CLOSING } });
+    await writes(aside(kn));
+    await finish();
+    expect(await says()).toEqual([GREETING, kn]);
+  });
+
   test.each(['added', 'fact', 'memory'])('whatever Prism finds a problem in: %s', async (problem) => {
     await listener({ replies: { closing: CLOSING } });
     await writes(aside(SAID));

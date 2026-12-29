@@ -142,6 +142,9 @@ const added = {
 /** The most of it that a line may have. NOT TUNED. */
 const MOST_ADDED = 0.5;
 
+/** "I remember it": of what the listener said, the one memory she has. */
+const I_REMEMBER = /(?<!\p{Script=Kannada})ನ(ಂಗ|ನಗ|ನ್ಗ)ೆ\s+(?=((ಇನ್ನೂ|ಚೆನ್ನಾಗಿ)\s+)*ನೆನಪಿದೆ)/u;
+
 /** @param {number} number @returns {PrismQuestion} */
 const speaksOfIt = (number) => ({
   type: 'noul',
@@ -162,7 +165,7 @@ export function mentionOf(to) {
     instructions,
     request: ({ question }) => `LAST TIME THE LISTENER REPLIED:\n${quoted(question)}\n\nWrite one or two lines, starting with "aside |".`,
     fits: { question: speaksOfIt, state: { her_question: herQuestion.kn } },
-    isAllowed: (kn) => reaction.isAllowed(kn) && !/[\p{N}?]/u.test(kn) && !copiedRun(kn, theirs),
+    isAllowed: (kn) => reaction.isAllowed(kn.replace(I_REMEMBER, '')) && !/[\p{N}?]/u.test(kn) && !copiedRun(kn, theirs),
     state: (line, before, numbers) => ({ ...reaction.state(line, before, numbers), reply }),
     behind: () => [`Some days ago she had asked: ${herQuestion.en}`],
     checks: { ...reaction.checks, added: { question: added, most: MOST_ADDED } },

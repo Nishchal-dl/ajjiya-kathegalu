@@ -30,6 +30,7 @@ const RETRY_WAIT = 10;
  * @property {string | null} scene Where to start next time. Null, like `act`, for the beginning.
  * @property {string | null} line The furthest line heard.
  * @property {boolean} finished
+ * @property {true} [opening] While she says their personal opening, which is then never played again.
  */
 /**
  * @typedef {object} Cue A line and where it is spoken.
@@ -67,15 +68,17 @@ const RETRY_WAIT = 10;
  * @property {Said[]} lines What she says now, in order.
  * @property {number} at Position of the current one in `lines`.
  * @property {boolean} speaking Whether she is still saying it.
- * @property {'bridge' | 'story' | 'retry'} then What follows the last of `lines`.
+ * @property {'bridge' | 'story' | 'retry' | 'start'} then What follows the last of `lines`. `start` is
+ *   the line she is on, which she hasn't said yet: only after a personal opening.
  */
 
 /**
+ * - `opening`: she says the listener's personal opening, before the story starts
  * - `finishing`: she ends her line before she listens
  * - `waiting`: the listener's turn, after one of Ajji's questions
  * - `answering`: anything she says back, up to the bridging line
  * - `refused`: there is no microphone, and only the listener can go on
- * @typedef {'ready' | 'playing' | 'finishing' | 'listening' | 'refused' | 'thinking' | 'answering' | 'waiting' | 'paused' | 'ended'} Mode
+ * @typedef {'ready' | 'opening' | 'playing' | 'finishing' | 'listening' | 'refused' | 'thinking' | 'answering' | 'waiting' | 'paused' | 'ended'} Mode
  */
 /**
  * @typedef {object} State
@@ -91,7 +94,8 @@ const RETRY_WAIT = 10;
  * @property {Turns} turns
  * @property {number} questions How many times the listener was listened to.
  * @property {boolean} noCredits No question can be answered any more. The story is not affected.
- * @property {Talk | null} talk Set from listening until the story goes on, also when an answer is paused.
+ * @property {Said[] | null} opening Their personal opening, until the episode is started.
+ * @property {Talk | null} talk Also set during a personal opening. Otherwise set from listening until the story goes on, also when an answer is paused.
  */
 /**
  * What came back for a question. `failed` is any failure but used-up credits.
@@ -102,6 +106,7 @@ const RETRY_WAIT = 10;
 
 /**
  * @typedef {{ type: 'play' }
+ *   | { type: 'opening', lines: import('../shared/live.js').VoicedLine[] }
  *   | { type: 'pause' }
  *   | { type: 'clock', audio: AudioName, at: number }
  *   | { type: 'audioEnded', audio: AudioName }
@@ -120,7 +125,7 @@ const RETRY_WAIT = 10;
  *   | News
  *   | { type: 'said' }
  *   | { type: 'hidden' }} PlaybackEvent
- *   `at` is in seconds; `place` is a line's position in `cues`. `seek` means that something outside
+ *   `opening`: a personal opening arrived. `at` is in seconds; `place` is a line's position in `cues`. `seek` means that something outside
  *   the app, such as the lock screen, moved the recording. `waitOver` answers the `wait` action, and
  *   `said` the `say` action. `mic` is a tap on the microphone button, whatever that means now.
  *   `hearing` and `noMicrophone` answer the `listen` action. `hidden`: the page can't be seen, or the
@@ -166,6 +171,7 @@ export function openEpisode(episode, saved, { recordings = null, turns = {} } = 
     turns,
     questions: 0,
     noCredits: false,
+    opening: null,
     talk: null,
   };
 }
@@ -177,7 +183,7 @@ export const openEnded = (episode, shared) => atTheEnd(openEpisode(episode, unde
 export function placeOf({ mode, cues, at, heard }) {
   const finished = mode === 'ended';
   const { act, scene } = (!finished && cues[at].sceneAt) || { act: null, scene: null };
-  return { act, scene, line: cues[heard].line.id, finished };
+  return { act, scene, line: cues[heard].line.id, finished, ...(mode === 'opening' && { opening: true }) };
 }
 
 /** Whether a step reached a place to save: she begins, comes to another scene, is paused or finishes. @param {State} before @param {State} after */
@@ -201,7 +207,7 @@ export function openedLine(state) {
 }
 
 /** Whether her voice is what is heard now. @param {State} state */
-export const isSpeaking = ({ mode, talk }) => mode === 'playing' || mode === 'finishing' || ((mode === 'thinking' || mode === 'answering') && Boolean(talk?.speaking));
+export const isSpeaking = ({ mode, talk }) => mode === 'playing' || mode === 'finishing' || ((mode === 'thinking' || mode === 'answering' || mode === 'opening') && Boolean(talk?.speaking));
 
 /** Whether a tap on the microphone would do something. @param {State} state */
 export const canAsk = ({ mode, recordings, noCredits, talk }) =>
@@ -287,8 +293,11 @@ const soundOn = {
   },
 };
 
-/** On with the next line. After the last there is only the end. @type {(state: State) => Step} */
-const carryOn = (state) => (state.at + 1 < state.cues.length ? playLine(state, state.at + 1) : { state: atTheEnd(state), actions: [{ type: 'stop' }] });
+/** On with the next line, which after a personal opening is the first. After the last there is only the end. @type {(state: State) => Step} */
+const carryOn = (state) => {
+  const next = state.talk?.then === 'start' ? state.at : state.at + 1;
+  return next < state.cues.length ? playLine(state, next) : { state: atTheEnd(state), actions: [{ type: 'stop' }] };
+};
 
 /** The same, giving up on the question. @type {(state: State) => Step} */
 const dropAndCarryOn = (state) => alsoDrop(carryOn(state));
@@ -321,7 +330,16 @@ const hearNews = ofThisQuestion((state, /** @type {News} */ news) =>
 const rules = {
   ready: {
     ...lookingBack,
-    play: (state) => playLine(state, state.at),
+    // One that comes after she has started is too late.
+    opening: (state, { lines }) => stay({ ...state, opening: lines.length ? lines.map(saidOf) : null }),
+    play: (state) => (state.opening ? sayOpening(state, state.opening) : playLine(state, state.at)),
+  },
+  // The story waits before its first line. There is nothing to ask about yet.
+  opening: {
+    carryOn,
+    pause: (state) => ({ state: { ...state, mode: 'paused' }, actions: [{ type: 'stop' }] }),
+    previousLine: (state) => sayLine(state, Math.max(0, (state.talk?.at ?? 0) - 1)),
+    said: (state) => (state.talk && state.talk.at + 1 < state.talk.lines.length ? sayLine(state, state.talk.at + 1) : carryOn(state)),
   },
   playing: {
     ...lookingBack,
@@ -415,7 +433,7 @@ const rules = {
   paused: {
     ...lookingBack,
     openSaidPassage: (state) => (saidNow(state)?.line.type === 'book' ? stay({ ...state, passage: { place: null, restart: false } }) : stay(state)),
-    play: (state) => (state.talk ? sayLine({ ...state, mode: 'answering' }, state.talk.at) : playLine(state, state.at)),
+    play: (state) => (state.talk ? sayLine({ ...state, mode: state.talk.then === 'start' ? 'opening' : 'answering' }, state.talk.at) : playLine(state, state.at)),
     carryOn: (state) => (state.talk ? carryOn(state) : stay(state)),
   },
   ended: {
@@ -464,7 +482,7 @@ function answer(state, news) {
     return state.talk.again ? say(state, 'apology', 'story') : say(state, 'not-heard', 'retry');
   }
   const { asked, replied = false } = news.answer;
-  const what = 'recording' in news.answer ? news.answer.recording : news.answer.lines.map(({ line, mp3, seconds }) => ({ line, sound: { mp3 }, seconds }));
+  const what = 'recording' in news.answer ? news.answer.recording : news.answer.lines.map(saidOf);
   // Only an answer needs words that lead back to the story.
   const { state: answering, actions } = say(state, what, replied ? 'story' : 'bridge');
   const talk = /** @type {Talk} */ (answering.talk);
@@ -482,14 +500,24 @@ function say(state, what, then, mode = 'answering') {
   return sayLine({ ...state, mode, turns, talk: { .../** @type {Talk} */ (state.talk), news: null, lines: said, then } }, 0);
 }
 
+/** A line written for this listener, as something to say. @param {import('../shared/live.js').VoicedLine} voiced @returns {Said} */
+export const saidOf = ({ line, mp3, seconds }) => ({ line, sound: { mp3 }, seconds });
+
+/** @param {State} state @param {Said[]} lines @returns {Step} */
+function sayOpening(state, lines) {
+  /** @type {Talk} */
+  const talk = { question: 0, again: false, hearing: false, noMicrophone: null, replyTo: null, replied: false, news: null, lines, at: 0, speaking: true, then: 'start' };
+  return sayLine({ ...state, mode: 'opening', opening: null, talk }, 0);
+}
+
 /** @param {State} state @param {number} at @returns {Step} */
 function sayLine(state, at) {
   const talk = { .../** @type {Talk} */ (state.talk), at, speaking: true };
   return { state: { ...state, passage: null, talk }, actions: [{ type: 'say', said: talk.lines[at] }] };
 }
 
-/** The versions of a shared recording take turns, so none comes twice in a row. @param {State} state @param {RecordingKind} kind */
-function nextVersion({ recordings, turns }, kind) {
+/** The versions of a shared recording take turns, so none comes twice in a row. @param {Pick<State, 'recordings' | 'turns'>} state @param {RecordingKind} kind */
+export function nextVersion({ recordings, turns }, kind) {
   const versions = /** @type {Recordings} */ (recordings)[kind];
   const turn = ((turns[kind] ?? -1) + 1) % versions.length;
   const { kn, en, file, seconds } = versions[turn];
@@ -502,7 +530,7 @@ function nextVersion({ recordings, turns }, kind) {
 function playLine(state, at) {
   const { audio, start } = state.cues[at];
   return {
-    state: { ...state, mode: 'playing', at, heard: Math.max(state.heard, at), between: false, passage: null, talk: null },
+    state: { ...state, mode: 'playing', at, heard: Math.max(state.heard, at), between: false, passage: null, opening: null, talk: null },
     actions: [{ type: 'playFrom', audio, at: start }],
   };
 }
